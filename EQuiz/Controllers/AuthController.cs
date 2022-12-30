@@ -1,0 +1,593 @@
+﻿using EQuiz.BAL.Services;
+using EQuiz.Objects;
+using EQuiz.StringHelper;
+using EQuiz.Utility;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Configuration;
+using Microsoft.IdentityModel.Tokens;
+using System.IdentityModel.Tokens.Jwt;
+using System.Net;
+using System.Security.Claims;
+using System.Security.Cryptography;
+using System.Text;
+
+namespace EQuiz.Controllers
+{
+    [Route("api")]
+    [ApiController]
+    public class AuthController : ControllerBase
+    {
+        private readonly IConfiguration _configuration;
+        private IHttpContextAccessor _httpContextAccessor;
+
+        private readonly UserService _userService;
+        private readonly RefreshTokenService _refreshTokenService;
+        private readonly ILogger<AdministratorController> _logger;
+
+        private readonly JWTValidator _JWTValidator;
+
+        public AuthController(UserService userService, RefreshTokenService refreshTokenService, IConfiguration configuration, IHttpContextAccessor httpContextAccessor, ILogger<AdministratorController> logger, JWTValidator jWTValidator)
+        {
+            _userService = userService;
+            _refreshTokenService = refreshTokenService;
+            _configuration = configuration;
+            _httpContextAccessor = httpContextAccessor;
+            _logger = logger;
+            _JWTValidator = jWTValidator;
+        }
+
+        #region CMS Auth Region
+
+        [HttpPost]
+        [Route("cms/auth")]
+        public async Task<IActionResult> Login(string Email, string Password, string? ipAddress = "")
+        {
+            var user = await _userService.GetAsyncByEmail(Email);
+
+            Password = DataEncryptor.Encrypt("KaJ541IH3sg7TDYZ3Nn2Idd10DipISuxSXzH6/I0Klc=", Password, true);
+
+            if (user != null && await _userService.GetAsyncByEmailPassword(Email, Password) != null)
+            {
+
+                var roleName = (Roles)user.RoleId;
+
+                var claims = _JWTValidator.ClaimsToList(user, roleName.ToString());
+
+                var token = _JWTValidator.CreateToken(claims);
+                var refToken = _JWTValidator.GenerateRefreshToken();
+
+                _ = int.TryParse(_configuration["JWT:RefreshTokenValidityInDays"], out int refreshTokenValidityInDays);
+
+                RefreshToken refreshTokenInfo = await _refreshTokenService.GetAsyncByUser(user.Id);
+
+                if (refreshTokenInfo == null)
+                {
+                    refreshTokenInfo = new RefreshToken();
+                    refreshTokenInfo.Id = string.Empty;
+                }
+                else
+                {
+                    refreshTokenInfo.ReplacedByToken = refreshTokenInfo.Token;
+                }
+
+                refreshTokenInfo.Token = refToken;
+                refreshTokenInfo.Expires = DateTime.UtcNow.AddDays(refreshTokenValidityInDays);
+                refreshTokenInfo.IsExpired = false;
+                refreshTokenInfo.Created = DateTime.UtcNow;
+                refreshTokenInfo.CreatedByIp = ipAddress;
+                refreshTokenInfo.Revoked = null;
+
+                refreshTokenInfo.IsActive = true;
+                refreshTokenInfo.UserId = user.Id;
+
+                if (!string.IsNullOrEmpty(refreshTokenInfo.Id))
+                {
+
+                    await _refreshTokenService.UpdateAsync(refreshTokenInfo.Id, refreshTokenInfo);
+                }
+                else
+                {
+                    await _refreshTokenService.CreateAsync(refreshTokenInfo);
+                }
+
+                return Ok(new
+                {
+                    accessToken = new JwtSecurityTokenHandler().WriteToken(token),
+                    refreshToken = refToken,
+                    status_code = "LOGIN_SUCCESS"
+                });
+            }
+
+            Response.StatusCode = (int)HttpStatusCode.Unauthorized;
+
+            return Unauthorized(new
+            {
+                message = "Incorrect Login credentials. Please try again!",
+                status_code = "LOGIN_FAILURE"
+            });
+        }
+
+        [HttpPatch]
+        [Route("cms/auth/refreshToken")]
+        public async Task<IActionResult> MakeRefreshTokenVoid(string? refreshToken, string? ipAddress = "")
+        {
+            try
+            {
+                ClaimsPrincipal? principal = null;
+                bool isValidToken = false;
+                var accessToken = _httpContextAccessor.HttpContext.Request.Headers["Authorization"].ToString().Replace("Bearer ", string.Empty);
+                try
+                {
+                    principal = _JWTValidator.GetPrincipalFromExpiredToken(accessToken);
+
+                    var claims = principal.Claims.ToList();
+
+                    var exp = claims?.FirstOrDefault(x => x.Type.Equals("exp", StringComparison.OrdinalIgnoreCase))?.Value;
+                    long expTime = !string.IsNullOrWhiteSpace(exp) ? Convert.ToInt64(exp) : 0;
+
+                    var tokenExpiryTime = DateTimeOffset.FromUnixTimeSeconds(expTime);
+
+                    if (tokenExpiryTime > DateTimeOffset.UtcNow)
+                    {
+                        isValidToken = true;
+                    }
+                }
+                catch (Exception)
+                {
+                    isValidToken = false;
+                    principal = null;
+                }
+                RefreshToken _refreshToken = new RefreshToken();
+                if (principal != null && isValidToken)
+                {
+                    if (!string.IsNullOrEmpty(refreshToken))
+                    {
+                        _refreshToken = await _refreshTokenService.GetAsyncByToken(refreshToken);
+                        if (_refreshToken != null && _refreshToken.Token == refreshToken && _refreshToken.Expires >= DateTime.Now && _refreshToken.IsExpired == false)
+                        {
+                            _refreshToken.IsExpired = true;
+                            _refreshToken.IsActive = false;
+                            _refreshToken.Revoked = DateTime.UtcNow;
+                            _refreshToken.RevokedByIp = ipAddress;
+                            _refreshToken.Token = null;
+                            await _refreshTokenService.UpdateAsync(_refreshToken.Id, _refreshToken);
+
+                            AuthManager.SignOut(new JwtSecurityToken(accessToken));
+
+                            return Ok(new
+                            {
+                                status_code = "LOGOUT_SUCCESS",
+                            });
+                        }
+                        else
+                        {
+                            var claims = principal.Claims.ToList();
+
+                            var userId = claims?.FirstOrDefault(x => x.Type.Equals("Id", StringComparison.OrdinalIgnoreCase))?.Value;
+
+                            _refreshToken = await _refreshTokenService.GetAsyncByUser(userId);
+                            _refreshToken.IsExpired = true;
+                            _refreshToken.IsActive = false;
+                            _refreshToken.Revoked = DateTime.UtcNow;
+                            _refreshToken.RevokedByIp = ipAddress;
+                            _refreshToken.Token = null;
+                            await _refreshTokenService.UpdateAsync(_refreshToken.Id, _refreshToken);
+
+                            AuthManager.SignOut(new JwtSecurityToken(accessToken));
+                            return Ok(new
+                            {
+                                status_code = "LOGOUT_SUCCESS_ACCESSTOKEN",
+                            });
+                        }
+
+                    }
+                    else
+                    {
+                        AuthManager.SignOut(new JwtSecurityToken(accessToken));
+                        return Ok(new
+                        {
+                            status_code = "LOGOUT_SUCCESS_REFRESH_ACCESSTOKEN",
+                        });
+                    }
+                }
+                else
+                {
+                    _refreshToken = await _refreshTokenService.GetAsyncByToken(refreshToken);
+                    if (_refreshToken != null && _refreshToken.Token == refreshToken && _refreshToken.Expires >= DateTime.Now)
+                    {
+                        _refreshToken.IsExpired = true;
+                        _refreshToken.IsActive = false;
+                        _refreshToken.Revoked = DateTime.UtcNow;
+                        _refreshToken.RevokedByIp = ipAddress;
+                        _refreshToken.Token = null;
+                        await _refreshTokenService.UpdateAsync(_refreshToken.Id, _refreshToken);
+
+                        _JWTValidator.TokenExpiry();
+                        return Ok(new
+                        {
+                            status_code = "LOGOUT_SUCCESS_REFRESHTOKEN",
+                        });
+                    }
+                }
+                _JWTValidator.TokenExpiry();
+                return Ok(new
+                {
+                    status_code = "LOGOUT_SUCCESS",
+                });
+            }
+            catch (Exception)
+            {
+                return BadRequest(new
+                {
+                    message = "Something went wrong",
+                    status_code = "LOGOUT_FAILED"
+                });
+            }
+        }
+
+        [HttpPost]
+        [Route("cms/auth/refreshToken")]
+        public async Task<IActionResult> RegenrateTokenUsingRefreshToken(string refreshToken, string? ipAddress = "")
+        {
+            try
+            {
+                var _refreshToken = await _refreshTokenService.GetAsyncByToken(refreshToken);
+
+#pragma warning disable CS8600 // Converting null literal or possible null value to non-nullable type.
+#pragma warning disable CS8602 // Dereference of a possibly null reference.
+#pragma warning restore CS8602 // Dereference of a possibly null reference.
+#pragma warning restore CS8600 // Converting null literal or possible null value to non-nullable type.
+
+                //var user = await _userManager.FindByNameAsync(username);
+
+                if (_refreshToken == null || _refreshToken.Token != refreshToken || _refreshToken.Expires <= DateTime.Now || _refreshToken.IsExpired == true)
+                {
+                    return BadRequest(new
+                    {
+                        message = "Invalid refresh token",
+                        status_code = "TOKENS_RENEWED_FAILED"
+                    });
+                }
+
+                var userid = _refreshToken.UserId;
+                var user = await _userService.GetAsync(userid);
+
+                var roleName = (Roles)user.RoleId;
+
+                var claims = _JWTValidator.ClaimsToList(user, roleName.ToString());
+
+                var newAccessToken = _JWTValidator.CreateToken(claims);
+                var newRefreshToken = _JWTValidator.GenerateRefreshToken();
+
+                _ = int.TryParse(_configuration["JWT:RefreshTokenValidityInDays"], out int refreshTokenValidityInDays);
+
+                _refreshToken.Token = newRefreshToken;
+                _refreshToken.Expires = DateTime.UtcNow.AddDays(refreshTokenValidityInDays);
+                _refreshToken.IsExpired = false;
+                _refreshToken.CreatedByIp = ipAddress;
+
+                await _refreshTokenService.UpdateAsync(_refreshToken.Id, _refreshToken);
+
+                return new ObjectResult(new
+                {
+                    accessToken = new JwtSecurityTokenHandler().WriteToken(newAccessToken),
+                    refreshToken = newRefreshToken,
+                    status_code = "TOKENS_RENEWED_SUCCESS",
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogInformation("HttpPost auth/refreshToken Exception:: " + ex.Message);
+                return BadRequest(new
+                {
+                    message = "Invalid refresh token",
+                    status_code = "TOKENS_RENEWED_FAILED"
+                });
+            }
+        }
+
+        [HttpPost]
+        [Route("cms/register")]
+        public async Task<IActionResult> Register([FromBody] User model)
+        {
+            var userExists = await _userService.GetAsyncByEmail(model.Email);
+            var Identifier = await IdentifierExists(Helper.RandomString(12));
+
+            if (userExists != null)
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "User already exists!" });
+
+            model.Password = DataEncryptor.Encrypt("KaJ541IH3sg7TDYZ3Nn2Idd10DipISuxSXzH6/I0Klc=", model.Password, true);
+
+            model.Identifier = Identifier;
+            var result = await _userService.CreateAsync(model);
+            if (!result)
+                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "User creation failed! Please check user details and try again." });
+
+            return Ok(new
+            {
+                Status = "Success",
+                Identifier = "Identifier",
+                Message = "User created successfully!"
+            });
+        }
+
+        [HttpGet]
+        public async Task<string> IdentifierExists(string Identifier)
+        {
+            var user = await _userService.GetAsyncByEmail(Identifier);
+            if (user != null)
+            {
+                Identifier = Helper.RandomString(12);
+                IdentifierExists(Identifier);
+            }
+            return Identifier;
+        }
+
+        [HttpPost]
+        public IActionResult LogOut([FromHeader(Name = "Authorization")] string authorization)
+        {
+            if (string.IsNullOrWhiteSpace(authorization)) return Ok();
+
+            string bearerToken =
+               authorization.Replace("Bearer ", string.Empty, StringComparison.InvariantCultureIgnoreCase);
+
+            AuthManager.SignOut(new JwtSecurityToken(bearerToken));
+
+            return Ok();
+        }
+
+        #endregion
+
+        #region Frontend Auth Region
+
+        [HttpPost]
+        [Route("frontend/auth")]
+        public async Task<IActionResult> FrontendLogin(string Identifier, string? ipAddress = "")
+        {
+            var user = await _userService.GetAsyncByIdentifier(Identifier);
+
+            if (user != null)
+            {
+                var roleName = (Roles)user.RoleId;
+
+                var claims = _JWTValidator.ClaimsToList(user, roleName.ToString());
+
+                var token = _JWTValidator.CreateToken(claims);
+                var refToken = _JWTValidator.GenerateRefreshToken();
+
+                _ = int.TryParse(_configuration["JWT:RefreshTokenValidityInDays"], out int refreshTokenValidityInDays);
+
+                RefreshToken refreshTokenInfo = await _refreshTokenService.GetAsyncByUser(user.Id);
+
+                if (refreshTokenInfo == null)
+                {
+                    refreshTokenInfo = new RefreshToken();
+                    refreshTokenInfo.Id = string.Empty;
+                }
+                else
+                {
+                    refreshTokenInfo.ReplacedByToken = refreshTokenInfo.Token;
+                }
+
+                refreshTokenInfo.Token = refToken;
+                refreshTokenInfo.Expires = DateTime.UtcNow.AddDays(refreshTokenValidityInDays);
+                refreshTokenInfo.IsExpired = false;
+                refreshTokenInfo.Created = DateTime.UtcNow;
+                refreshTokenInfo.CreatedByIp = ipAddress;
+                refreshTokenInfo.Revoked = null;
+
+                refreshTokenInfo.IsActive = true;
+                refreshTokenInfo.UserId = user.Id;
+
+                if (!string.IsNullOrEmpty(refreshTokenInfo.Id))
+                {
+
+                    await _refreshTokenService.UpdateAsync(refreshTokenInfo.Id, refreshTokenInfo);
+                }
+                else
+                {
+                    await _refreshTokenService.CreateAsync(refreshTokenInfo);
+                }
+
+                return Ok(new
+                {
+                    accessToken = new JwtSecurityTokenHandler().WriteToken(token),
+                    refreshToken = refToken,
+                    status_code = "LOGIN_SUCCESS"
+                });
+            }
+
+            Response.StatusCode = (int)HttpStatusCode.Unauthorized;
+
+            return Unauthorized(new
+            {
+                message = "Incorrect Login credentials. Please try again!",
+                status_code = "LOGIN_FAILURE"
+            });
+        }
+
+        [HttpPatch]
+        [Route("frontend/auth/refreshToken")]
+        public async Task<IActionResult> MakeFrontendRefreshTokenVoid(string? refreshToken, string? ipAddress = "")
+        {
+            try
+            {
+                ClaimsPrincipal? principal = null;
+                bool isValidToken = false;
+                var accessToken = _httpContextAccessor.HttpContext.Request.Headers["Authorization"].ToString().Replace("Bearer ", string.Empty);
+                try
+                {
+                    principal = _JWTValidator.GetPrincipalFromExpiredToken(accessToken);
+
+                    var claims = principal.Claims.ToList();
+
+                    var exp = claims?.FirstOrDefault(x => x.Type.Equals("exp", StringComparison.OrdinalIgnoreCase))?.Value;
+                    long expTime = !string.IsNullOrWhiteSpace(exp) ? Convert.ToInt64(exp) : 0;
+
+                    var tokenExpiryTime = DateTimeOffset.FromUnixTimeSeconds(expTime);
+
+                    if (tokenExpiryTime > DateTimeOffset.UtcNow)
+                    {
+                        isValidToken = true;
+                    }
+                }
+                catch (Exception)
+                {
+                    isValidToken = false;
+                    principal = null;
+                }
+                RefreshToken _refreshToken = new RefreshToken();
+                if (principal != null && isValidToken)
+                {
+                    if (!string.IsNullOrEmpty(refreshToken))
+                    {
+                        _refreshToken = await _refreshTokenService.GetAsyncByToken(refreshToken);
+                        if (_refreshToken != null && _refreshToken.Token == refreshToken && _refreshToken.Expires >= DateTime.Now && _refreshToken.IsExpired == false)
+                        {
+                            _refreshToken.IsExpired = true;
+                            _refreshToken.IsActive = false;
+                            _refreshToken.Revoked = DateTime.UtcNow;
+                            _refreshToken.RevokedByIp = ipAddress;
+                            _refreshToken.Token = null;
+                            await _refreshTokenService.UpdateAsync(_refreshToken.Id, _refreshToken);
+
+                            AuthManager.SignOut(new JwtSecurityToken(accessToken));
+
+                            return Ok(new
+                            {
+                                status_code = "LOGOUT_SUCCESS",
+                            });
+                        }
+                        else
+                        {
+                            var claims = principal.Claims.ToList();
+
+                            var userId = claims?.FirstOrDefault(x => x.Type.Equals("Id", StringComparison.OrdinalIgnoreCase))?.Value;
+
+                            _refreshToken = await _refreshTokenService.GetAsyncByUser(userId);
+                            _refreshToken.IsExpired = true;
+                            _refreshToken.IsActive = false;
+                            _refreshToken.Revoked = DateTime.UtcNow;
+                            _refreshToken.RevokedByIp = ipAddress;
+                            _refreshToken.Token = null;
+                            await _refreshTokenService.UpdateAsync(_refreshToken.Id, _refreshToken);
+
+                            AuthManager.SignOut(new JwtSecurityToken(accessToken));
+                            return Ok(new
+                            {
+                                status_code = "LOGOUT_SUCCESS_ACCESSTOKEN",
+                            });
+                        }
+
+                    }
+                    else
+                    {
+                        AuthManager.SignOut(new JwtSecurityToken(accessToken));
+                        return Ok(new
+                        {
+                            status_code = "LOGOUT_SUCCESS_REFRESH_ACCESSTOKEN",
+                        });
+                    }
+                }
+                else
+                {
+                    _refreshToken = await _refreshTokenService.GetAsyncByToken(refreshToken);
+                    if (_refreshToken != null && _refreshToken.Token == refreshToken && _refreshToken.Expires >= DateTime.Now)
+                    {
+                        _refreshToken.IsExpired = true;
+                        _refreshToken.IsActive = false;
+                        _refreshToken.Revoked = DateTime.UtcNow;
+                        _refreshToken.RevokedByIp = ipAddress;
+                        _refreshToken.Token = null;
+                        await _refreshTokenService.UpdateAsync(_refreshToken.Id, _refreshToken);
+
+                        _JWTValidator.TokenExpiry();
+                        return Ok(new
+                        {
+                            status_code = "LOGOUT_SUCCESS_REFRESHTOKEN",
+                        });
+                    }
+                }
+                _JWTValidator.TokenExpiry();
+                return Ok(new
+                {
+                    status_code = "LOGOUT_SUCCESS",
+                });
+            }
+            catch (Exception)
+            {
+                return BadRequest(new
+                {
+                    message = "Something went wrong",
+                    status_code = "LOGOUT_FAILED"
+                });
+            }
+        }
+
+        [HttpPost]
+        [Route("frontend/auth/refreshToken")]
+        public async Task<IActionResult> RegenrateFrontendTokenUsingRefreshToken(string refreshToken, string? ipAddress = "")
+        {
+            try
+            {
+                var _refreshToken = await _refreshTokenService.GetAsyncByToken(refreshToken);
+
+#pragma warning disable CS8600 // Converting null literal or possible null value to non-nullable type.
+#pragma warning disable CS8602 // Dereference of a possibly null reference.
+#pragma warning restore CS8602 // Dereference of a possibly null reference.
+#pragma warning restore CS8600 // Converting null literal or possible null value to non-nullable type.
+
+                //var user = await _userManager.FindByNameAsync(username);
+
+                if (_refreshToken == null || _refreshToken.Token != refreshToken || _refreshToken.Expires <= DateTime.Now || _refreshToken.IsExpired == true)
+                {
+                    return BadRequest(new
+                    {
+                        message = "Invalid refresh token",
+                        status_code = "TOKENS_RENEWED_FAILED"
+                    });
+                }
+
+                var userid = _refreshToken.UserId;
+                var user = await _userService.GetAsync(userid);
+
+                var roleName = (Roles)user.RoleId;
+
+                var claims = _JWTValidator.ClaimsToList(user, roleName.ToString());
+
+                var newAccessToken = _JWTValidator.CreateToken(claims);
+                var newRefreshToken = _JWTValidator.GenerateRefreshToken();
+
+                _ = int.TryParse(_configuration["JWT:RefreshTokenValidityInDays"], out int refreshTokenValidityInDays);
+
+                _refreshToken.Token = newRefreshToken;
+                _refreshToken.Expires = DateTime.UtcNow.AddDays(refreshTokenValidityInDays);
+                _refreshToken.IsExpired = false;
+                _refreshToken.CreatedByIp = ipAddress;
+
+                await _refreshTokenService.UpdateAsync(_refreshToken.Id, _refreshToken);
+
+                return new ObjectResult(new
+                {
+                    accessToken = new JwtSecurityTokenHandler().WriteToken(newAccessToken),
+                    refreshToken = newRefreshToken,
+                    status_code = "TOKENS_RENEWED_SUCCESS",
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogInformation("HttpPost auth/refreshToken Exception:: " + ex.Message);
+                return BadRequest(new
+                {
+                    message = "Invalid refresh token",
+                    status_code = "TOKENS_RENEWED_FAILED"
+                });
+            }
+        }
+        #endregion
+    }
+}

@@ -1,0 +1,86 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace EQuiz.DAL.Contracts
+{
+    public interface IRepository<T>
+    {
+        public Task<T> Create(T _object);
+        public void Delete(T _object);
+
+        public void Update(T _object);
+
+        public IEnumerable<T> GetAll();
+
+        public T GetById(int Id);
+
+    }
+
+    public interface IRepositoryEQuiz<T>
+    {
+        public Task CreateAsync(T _object);
+        public Task RemoveAsync(string id);
+
+        public Task UpdateAsync(string id, T _object);
+
+        public Task<List<T>> GetAsync();
+
+        public Task<T> GetAsync(string id);
+
+    }
+
+    public interface IRepositoryUser<T>
+    {
+        public Task CreateAsync(T _object);
+        public Task RemoveAsync(string id);
+
+        public Task UpdateAsync(string id, T _object);
+
+        public Task<List<T>> GetAsync();
+
+        public Task<T> GetAsync(string id);
+
+        public Task<T> GetAsyncByUsername(string Username);
+
+        public Task<T> GetAsyncByEmail(string Email);
+
+        public Task<T> GetAsyncByIdentifier(string Identifier);
+
+        public Task<T> GetAsyncByEmailPassword(string Email, string Password);
+    }
+
+    public interface IRepositoryParticipant<T>
+    {
+        public Task CreateAsync(T _object);
+
+        public Task RemoveAsync(string id);
+
+        public Task UpdateAsync(string id, T _object);
+
+        public Task<List<T>> GetAsync();
+
+        public Task<T> GetAsync(string id);
+
+        public Task<T> GetAsyncByIdentifier(string Identifier);
+    }
+
+    public interface IRepositoryRefreshToken<T>
+    {
+        public Task CreateAsync(T _object);
+        public Task RemoveAsync(string id);
+
+        public Task UpdateAsync(string id, T _object);
+
+        public Task<List<T>> GetAsync();
+
+        public Task<T> GetAsync(string id);
+
+        public Task<T> GetAsyncByToken(string Token);
+
+        public Task<T> GetAsyncByUser(string UserId);
+
+    }
+}
