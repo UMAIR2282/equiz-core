@@ -23,9 +23,9 @@ namespace EQuiz.Controllers
     public class CMSController : ControllerBase
     {
         private readonly ParticipantService _participantService;
-        private readonly ILogger<AdministratorController> _logger;
+        private readonly ILogger<CMSController> _logger;
 
-        public CMSController(ParticipantService participantService, ILogger<AdministratorController> logger)
+        public CMSController(ParticipantService participantService, ILogger<CMSController> logger)
         {
             _participantService = participantService;
             _logger = logger;
