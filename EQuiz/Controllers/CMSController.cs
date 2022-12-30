@@ -69,7 +69,7 @@ namespace EQuiz.Controllers
         }
 
         [HttpGet]
-        [Route("cms/participant{identifier}")]
+        [Route("cms/participant/{identifier}")]
         [Authorize(Roles = "Administrator,Teacher")]
         public async Task<IActionResult> GetParticipantByIdentifier(string identifier)
         {

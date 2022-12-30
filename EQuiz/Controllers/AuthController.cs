@@ -26,11 +26,11 @@ namespace EQuiz.Controllers
 
         private readonly UserService _userService;
         private readonly RefreshTokenService _refreshTokenService;
-        private readonly ILogger<AdministratorController> _logger;
+        private readonly ILogger<AuthController> _logger;
 
         private readonly JWTValidator _JWTValidator;
 
-        public AuthController(UserService userService, RefreshTokenService refreshTokenService, IConfiguration configuration, IHttpContextAccessor httpContextAccessor, ILogger<AdministratorController> logger, JWTValidator jWTValidator)
+        public AuthController(UserService userService, RefreshTokenService refreshTokenService, IConfiguration configuration, IHttpContextAccessor httpContextAccessor, ILogger<AuthController> logger, JWTValidator jWTValidator)
         {
             _userService = userService;
             _refreshTokenService = refreshTokenService;
@@ -327,18 +327,6 @@ namespace EQuiz.Controllers
             return Identifier;
         }
 
-        [HttpPost]
-        public IActionResult LogOut([FromHeader(Name = "Authorization")] string authorization)
-        {
-            if (string.IsNullOrWhiteSpace(authorization)) return Ok();
-
-            string bearerToken =
-               authorization.Replace("Bearer ", string.Empty, StringComparison.InvariantCultureIgnoreCase);
-
-            AuthManager.SignOut(new JwtSecurityToken(bearerToken));
-
-            return Ok();
-        }
 
         #endregion
 
