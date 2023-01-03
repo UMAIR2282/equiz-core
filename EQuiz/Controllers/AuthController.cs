@@ -327,7 +327,6 @@ namespace EQuiz.Controllers
             return Identifier;
         }
 
-
         #endregion
 
         #region Frontend Auth Region
