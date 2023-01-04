@@ -10,7 +10,11 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.VisualBasic;
+using System;
+using System.Data;
+using System.Formats.Asn1;
 using System.IdentityModel.Tokens.Jwt;
+using System.IO;
 using System.Net;
 using System.Security.Claims;
 using System.Security.Cryptography;
@@ -24,6 +28,7 @@ namespace EQuiz.Controllers
     {
         private readonly ParticipantService _participantService;
         private readonly ILogger<CMSController> _logger;
+
 
         public CMSController(ParticipantService participantService, ILogger<CMSController> logger)
         {
@@ -44,7 +49,7 @@ namespace EQuiz.Controllers
                     string[] phoneArray = participants.Select(r => r.Identifier.ToString()).ToArray();
                     return Ok(new
                     {
-                        status_code = "GET_ALL_PARTICIPANTS_IDENTIFIER",
+                        status_code = Resources.Resources.CMSParticipantGetSuccessStatusCode,
                         users = string.Join(",", phoneArray),
                         total = participants.Count(),
                     });
@@ -53,18 +58,19 @@ namespace EQuiz.Controllers
                 {
                     return NotFound(new
                     {
-                        message = "NO_PARTICIPANT_EXISTS",
-                        status_code = "GET_ALL_PARTICIPANTS_IDENTIFIER_FAILED"
+                        message = Resources.Resources.CMSParticipantGetFailureMessage,
+                        status_code = Resources.Resources.CMSParticipantGetFailureStatusCode
                     });
                 }
             }
             catch (Exception ex)
             {
-                return BadRequest(new
-                {
-                    message = ex.Message,
-                    status_code = "GET_ALL_PARTICIPANTS_IDENTIFIER_FAILED",
-                });
+                //return BadRequest(new
+                //{
+                //    message = ex.Message,
+                //    status_code = "GET_ALL_PARTICIPANTS_IDENTIFIER_FAILED",
+                //});
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.StackTrace);
             }
         }
 
@@ -87,7 +93,7 @@ namespace EQuiz.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.StackTrace);
             }
         }
 
@@ -103,28 +109,30 @@ namespace EQuiz.Controllers
                 {
                     return Conflict(new
                     {
-                        message = "PARTICIPANT_ALREADY_EXISTS_WITH_THIS_IDENTIFIER"
+                        message = Resources.Resources.CMSParticipantPostAlreadyExistsMessage
                     });
                 }
                 else
                 {
                     Participant newParticipant = new Participant();
                     newParticipant.Identifier = identifier;
-
+                    newParticipant.CreatedDateTime = DateTime.UtcNow;
+                    newParticipant.UpdatedDateTime = null;
                     await _participantService.CreateAsync(newParticipant);
                     return Ok(new
                     {
-                        status_code = "PARTICIPANT_CREATION_SUCCESS"
+                        status_code = Resources.Resources.CMSParticipantPostSuccessStatusCode
                     });
                 }
             }
             catch (Exception ex)
             {
-                return BadRequest(new
-                {
-                    message = ex.Message,
-                    status_code = "USERS_CREATE_WITH_FILE_FAILED",
-                });
+                //return BadRequest(new
+                //{
+                //    message = ex.Message,
+                //    status_code = "USERS_CREATE_WITH_FILE_FAILED",
+                //});
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.StackTrace);
             }
 
 
@@ -133,7 +141,77 @@ namespace EQuiz.Controllers
         [HttpPost]
         [Route("cms/bulk/participant")]
         [Authorize(Roles = "Administrator,Teacher")]
-        public async Task<IActionResult> CreateBulkParticipants(string pids)
+        public async Task<IActionResult> CreateBulkParticipants(IFormFile pids)
+        {
+            try
+            {
+                List<string> existingParticipants = new List<string>();
+                List<string> participants = new List<string>();
+
+                var data = pids.CSVToList();
+
+                if (data != null && data.Rows.Count > 0)
+                {
+                    var rows = data.Rows;
+                    foreach (DataRow row in data.Rows)
+                    {
+                        foreach (DataColumn col in data.Columns)
+                        {
+                            var datavalue = row[col].ToString();
+                            if (!string.IsNullOrEmpty(datavalue))
+                            {
+                                datavalue = datavalue.Trim().Replace("\\", "").Replace("\"", "");
+
+                                var participant = await _participantService.GetAsyncByIdentifier(datavalue);
+                                if (participant != null)
+                                {
+                                    existingParticipants.Add(datavalue);
+                                }
+                                else
+                                {
+                                    Participant newParticipant = new Participant();
+                                    newParticipant.Identifier = datavalue;
+                                    newParticipant.CreatedDateTime = DateTime.UtcNow;
+                                    newParticipant.UpdatedDateTime = null;
+
+                                    await _participantService.CreateAsync(newParticipant);
+                                    participants.Add(datavalue);
+                                }
+                            }
+                        }
+
+                    }
+
+                    return Ok(new
+                    {
+                        status_code = Resources.Resources.CMSBulkParticipantPostSuccessStatusCode,
+                        users = string.Join(",", participants),
+                        total = participants.Count(),
+                        existing_users = string.Join(",", existingParticipants),
+                        existing_total = existingParticipants.Count(),
+                    });
+                }
+                return BadRequest(new
+                {
+                    status_code = Resources.Resources.CMSBulkParticipantPostFailureStatusCode
+                });
+            }
+            catch (Exception ex)
+            {
+                //return BadRequest(new
+                //{
+                //    message = ex.Message,
+                //    status_code = "USERS_CREATE_WITH_FILE_FAILED",
+                //});
+
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.StackTrace);
+            }
+        }
+
+        [HttpPost]
+        [Route("cms/bulk/participantString")]
+        [Authorize(Roles = "Administrator,Teacher")]
+        public async Task<IActionResult> CreateBulkParticipantsFromStrings(string pids)
         {
             try
             {
@@ -153,6 +231,9 @@ namespace EQuiz.Controllers
                         {
                             Participant newParticipant = new Participant();
                             newParticipant.Identifier = item;
+                            newParticipant.CreatedDateTime = DateTime.UtcNow;
+                            newParticipant.UpdatedDateTime = null;
+
                             await _participantService.CreateAsync(newParticipant);
                             participants.Add(item);
                         }
@@ -177,12 +258,16 @@ namespace EQuiz.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(new
-                {
-                    message = ex.Message,
-                    status_code = "USERS_CREATE_WITH_FILE_FAILED",
-                });
+                //return BadRequest(new
+                //{
+                //    message = ex.Message,
+                //    status_code = "USERS_CREATE_WITH_FILE_FAILED",
+                //});
+
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.StackTrace);
             }
         }
+
+
     }
 }

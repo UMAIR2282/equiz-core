@@ -47,5 +47,11 @@ namespace EQuiz.Objects
 
         [BsonElement("UserId")]
         public string? UserId { get; set; }
+
+        [BsonElement("CreatedDateTime")]
+        public DateTime? CreatedDateTime { get; set; }
+
+        [BsonElement("UpdatedDateTime")]
+        public DateTime? UpdatedDateTime { get; set; }
     }
 }

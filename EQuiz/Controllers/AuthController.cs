@@ -46,69 +46,78 @@ namespace EQuiz.Controllers
         [Route("cms/auth")]
         public async Task<IActionResult> Login(string Email, string Password, string? ipAddress = "")
         {
-            var user = await _userService.GetAsyncByEmail(Email);
-
-            Password = DataEncryptor.Encrypt("KaJ541IH3sg7TDYZ3Nn2Idd10DipISuxSXzH6/I0Klc=", Password, true);
-
-            if (user != null && await _userService.GetAsyncByEmailPassword(Email, Password) != null)
+            try
             {
 
-                var roleName = (Roles)user.RoleId;
 
-                var claims = _JWTValidator.ClaimsToList(user, roleName.ToString());
+                var user = await _userService.GetAsyncByEmail(Email);
 
-                var token = _JWTValidator.CreateToken(claims);
-                var refToken = _JWTValidator.GenerateRefreshToken();
+                Password = DataEncryptor.Encrypt("KaJ541IH3sg7TDYZ3Nn2Idd10DipISuxSXzH6/I0Klc=", Password, true);
 
-                _ = int.TryParse(_configuration["JWT:RefreshTokenValidityInDays"], out int refreshTokenValidityInDays);
-
-                RefreshToken refreshTokenInfo = await _refreshTokenService.GetAsyncByUser(user.Id);
-
-                if (refreshTokenInfo == null)
+                if (user != null && await _userService.GetAsyncByEmailPassword(Email, Password) != null)
                 {
-                    refreshTokenInfo = new RefreshToken();
-                    refreshTokenInfo.Id = string.Empty;
+
+                    var roleName = (Roles)user.RoleId;
+
+                    var claims = _JWTValidator.ClaimsToList(user, roleName.ToString());
+
+                    var token = _JWTValidator.CreateToken(claims);
+                    var refToken = _JWTValidator.GenerateRefreshToken();
+
+                    _ = int.TryParse(_configuration["JWT:RefreshTokenValidityInDays"], out int refreshTokenValidityInDays);
+
+                    RefreshToken refreshTokenInfo = await _refreshTokenService.GetAsyncByUser(user.Id);
+
+                    if (refreshTokenInfo == null)
+                    {
+                        refreshTokenInfo = new RefreshToken();
+                        refreshTokenInfo.Id = string.Empty;
+                    }
+                    else
+                    {
+                        refreshTokenInfo.ReplacedByToken = refreshTokenInfo.Token;
+                    }
+
+                    refreshTokenInfo.Token = refToken;
+                    refreshTokenInfo.Expires = DateTime.UtcNow.AddDays(refreshTokenValidityInDays);
+                    refreshTokenInfo.IsExpired = false;
+                    refreshTokenInfo.Created = DateTime.UtcNow;
+                    refreshTokenInfo.CreatedByIp = ipAddress;
+                    refreshTokenInfo.Revoked = null;
+
+                    refreshTokenInfo.IsActive = true;
+                    refreshTokenInfo.UserId = user.Id;
+
+                    if (!string.IsNullOrEmpty(refreshTokenInfo.Id))
+                    {
+
+                        await _refreshTokenService.UpdateAsync(refreshTokenInfo.Id, refreshTokenInfo);
+                    }
+                    else
+                    {
+                        await _refreshTokenService.CreateAsync(refreshTokenInfo);
+                    }
+
+                    return Ok(new
+                    {
+                        accessToken = new JwtSecurityTokenHandler().WriteToken(token),
+                        refreshToken = refToken,
+                        status_code = Resources.Resources.CMSAuthSuccessStatusCode
+                    });
                 }
-                else
+
+                Response.StatusCode = (int)HttpStatusCode.Unauthorized;
+
+                return Unauthorized(new
                 {
-                    refreshTokenInfo.ReplacedByToken = refreshTokenInfo.Token;
-                }
-
-                refreshTokenInfo.Token = refToken;
-                refreshTokenInfo.Expires = DateTime.UtcNow.AddDays(refreshTokenValidityInDays);
-                refreshTokenInfo.IsExpired = false;
-                refreshTokenInfo.Created = DateTime.UtcNow;
-                refreshTokenInfo.CreatedByIp = ipAddress;
-                refreshTokenInfo.Revoked = null;
-
-                refreshTokenInfo.IsActive = true;
-                refreshTokenInfo.UserId = user.Id;
-
-                if (!string.IsNullOrEmpty(refreshTokenInfo.Id))
-                {
-
-                    await _refreshTokenService.UpdateAsync(refreshTokenInfo.Id, refreshTokenInfo);
-                }
-                else
-                {
-                    await _refreshTokenService.CreateAsync(refreshTokenInfo);
-                }
-
-                return Ok(new
-                {
-                    accessToken = new JwtSecurityTokenHandler().WriteToken(token),
-                    refreshToken = refToken,
-                    status_code = "LOGIN_SUCCESS"
+                    message = Resources.Resources.CMSAuthFailureMessage,
+                    status_code = Resources.Resources.CMSAuthFailureStatusCode
                 });
             }
-
-            Response.StatusCode = (int)HttpStatusCode.Unauthorized;
-
-            return Unauthorized(new
+            catch (Exception ex)
             {
-                message = "Incorrect Login credentials. Please try again!",
-                status_code = "LOGIN_FAILURE"
-            });
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.StackTrace);
+            }
         }
 
         [HttpPatch]
@@ -160,7 +169,7 @@ namespace EQuiz.Controllers
 
                             return Ok(new
                             {
-                                status_code = "LOGOUT_SUCCESS",
+                                status_code = Resources.Resources.CMSAuthRefreshTokenPatchValidTokenValidRefreshTokenSuccssStatusCode,
                             });
                         }
                         else
@@ -180,7 +189,7 @@ namespace EQuiz.Controllers
                             AuthManager.SignOut(new JwtSecurityToken(accessToken));
                             return Ok(new
                             {
-                                status_code = "LOGOUT_SUCCESS_ACCESSTOKEN",
+                                status_code = Resources.Resources.CMSAuthRefreshTokenPatchValidTokenInvalidRefreshTokenSuccessStatusCode,
                             });
                         }
 
@@ -190,7 +199,7 @@ namespace EQuiz.Controllers
                         AuthManager.SignOut(new JwtSecurityToken(accessToken));
                         return Ok(new
                         {
-                            status_code = "LOGOUT_SUCCESS_REFRESH_ACCESSTOKEN",
+                            status_code = Resources.Resources.CMSAuthRefreshTokenPatchValidTokenNoRefreshTokenSuccessStatusCode,
                         });
                     }
                 }
@@ -209,23 +218,19 @@ namespace EQuiz.Controllers
                         _JWTValidator.TokenExpiry();
                         return Ok(new
                         {
-                            status_code = "LOGOUT_SUCCESS_REFRESHTOKEN",
+                            status_code = Resources.Resources.CMSAuthRefreshTokenPatchInvalidTokenValidRefreshTokenSuccessStatusCode,
                         });
                     }
                 }
-                _JWTValidator.TokenExpiry();
+                //_JWTValidator.TokenExpiry();
                 return Ok(new
                 {
-                    status_code = "LOGOUT_SUCCESS",
+                    status_code = Resources.Resources.CMSAuthRefreshTokenPatchFailureStatusCode,
                 });
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                return BadRequest(new
-                {
-                    message = "Something went wrong",
-                    status_code = "LOGOUT_FAILED"
-                });
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.StackTrace);
             }
         }
 
@@ -248,8 +253,8 @@ namespace EQuiz.Controllers
                 {
                     return BadRequest(new
                     {
-                        message = "Invalid refresh token",
-                        status_code = "TOKENS_RENEWED_FAILED"
+                        message = Resources.Resources.CMSAuthRefreshTokenPostInvalidTokenMessage,
+                        status_code = Resources.Resources.CMSAuthRefreshTokenPostInvalidTokenMessage
                     });
                 }
 
@@ -276,17 +281,13 @@ namespace EQuiz.Controllers
                 {
                     accessToken = new JwtSecurityTokenHandler().WriteToken(newAccessToken),
                     refreshToken = newRefreshToken,
-                    status_code = "TOKENS_RENEWED_SUCCESS",
+                    status_code = Resources.Resources.CMSAuthRefreshTokenPostSuccessStatusCode,
                 });
             }
             catch (Exception ex)
             {
                 _logger.LogInformation("HttpPost auth/refreshToken Exception:: " + ex.Message);
-                return BadRequest(new
-                {
-                    message = "Invalid refresh token",
-                    status_code = "TOKENS_RENEWED_FAILED"
-                });
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.StackTrace);
             }
         }
 
@@ -294,25 +295,34 @@ namespace EQuiz.Controllers
         [Route("cms/register")]
         public async Task<IActionResult> Register([FromBody] User model)
         {
-            var userExists = await _userService.GetAsyncByEmail(model.Email);
-            var Identifier = await IdentifierExists(Helper.RandomString(12));
-
-            if (userExists != null)
-                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "User already exists!" });
-
-            model.Password = DataEncryptor.Encrypt("KaJ541IH3sg7TDYZ3Nn2Idd10DipISuxSXzH6/I0Klc=", model.Password, true);
-
-            model.Identifier = Identifier;
-            var result = await _userService.CreateAsync(model);
-            if (!result)
-                return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "User creation failed! Please check user details and try again." });
-
-            return Ok(new
+            try
             {
-                Status = "Success",
-                Identifier = "Identifier",
-                Message = "User created successfully!"
-            });
+                var userExists = await _userService.GetAsyncByEmail(model.Email);
+                var Identifier = await IdentifierExists(Helper.RandomString(12));
+
+                if (userExists != null)
+                    return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "User already exists!" });
+
+                model.Password = DataEncryptor.Encrypt("KaJ541IH3sg7TDYZ3Nn2Idd10DipISuxSXzH6/I0Klc=", model.Password, true);
+
+                model.Identifier = Identifier;
+                model.CreatedDateTime = DateTime.UtcNow;
+                model.UpdatedDateTime = null;
+                var result = await _userService.CreateAsync(model);
+                if (!result)
+                    return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "User creation failed! Please check user details and try again." });
+
+                return Ok(new
+                {
+                    Status = "Success",
+                    Identifier = "Identifier",
+                    Message = "User created successfully!"
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.StackTrace);
+            }
         }
 
         [HttpGet]
@@ -335,66 +345,73 @@ namespace EQuiz.Controllers
         [Route("frontend/auth")]
         public async Task<IActionResult> FrontendLogin(string Identifier, string? ipAddress = "")
         {
-            var user = await _userService.GetAsyncByIdentifier(Identifier);
-
-            if (user != null)
+            try
             {
-                var roleName = (Roles)user.RoleId;
+                var user = await _userService.GetAsyncByIdentifier(Identifier);
 
-                var claims = _JWTValidator.ClaimsToList(user, roleName.ToString());
-
-                var token = _JWTValidator.CreateToken(claims);
-                var refToken = _JWTValidator.GenerateRefreshToken();
-
-                _ = int.TryParse(_configuration["JWT:RefreshTokenValidityInDays"], out int refreshTokenValidityInDays);
-
-                RefreshToken refreshTokenInfo = await _refreshTokenService.GetAsyncByUser(user.Id);
-
-                if (refreshTokenInfo == null)
+                if (user != null)
                 {
-                    refreshTokenInfo = new RefreshToken();
-                    refreshTokenInfo.Id = string.Empty;
+                    var roleName = (Roles)user.RoleId;
+
+                    var claims = _JWTValidator.ClaimsToList(user, roleName.ToString());
+
+                    var token = _JWTValidator.CreateToken(claims);
+                    var refToken = _JWTValidator.GenerateRefreshToken();
+
+                    _ = int.TryParse(_configuration["JWT:RefreshTokenValidityInDays"], out int refreshTokenValidityInDays);
+
+                    RefreshToken refreshTokenInfo = await _refreshTokenService.GetAsyncByUser(user.Id);
+
+                    if (refreshTokenInfo == null)
+                    {
+                        refreshTokenInfo = new RefreshToken();
+                        refreshTokenInfo.Id = string.Empty;
+                    }
+                    else
+                    {
+                        refreshTokenInfo.ReplacedByToken = refreshTokenInfo.Token;
+                    }
+
+                    refreshTokenInfo.Token = refToken;
+                    refreshTokenInfo.Expires = DateTime.UtcNow.AddDays(refreshTokenValidityInDays);
+                    refreshTokenInfo.IsExpired = false;
+                    refreshTokenInfo.Created = DateTime.UtcNow;
+                    refreshTokenInfo.CreatedByIp = ipAddress;
+                    refreshTokenInfo.Revoked = null;
+
+                    refreshTokenInfo.IsActive = true;
+                    refreshTokenInfo.UserId = user.Id;
+
+                    if (!string.IsNullOrEmpty(refreshTokenInfo.Id))
+                    {
+
+                        await _refreshTokenService.UpdateAsync(refreshTokenInfo.Id, refreshTokenInfo);
+                    }
+                    else
+                    {
+                        await _refreshTokenService.CreateAsync(refreshTokenInfo);
+                    }
+
+                    return Ok(new
+                    {
+                        accessToken = new JwtSecurityTokenHandler().WriteToken(token),
+                        refreshToken = refToken,
+                        status_code = Resources.Resources.FrontendAuthSuccessStatusCode
+                    });
                 }
-                else
+
+                Response.StatusCode = (int)HttpStatusCode.Unauthorized;
+
+                return Unauthorized(new
                 {
-                    refreshTokenInfo.ReplacedByToken = refreshTokenInfo.Token;
-                }
-
-                refreshTokenInfo.Token = refToken;
-                refreshTokenInfo.Expires = DateTime.UtcNow.AddDays(refreshTokenValidityInDays);
-                refreshTokenInfo.IsExpired = false;
-                refreshTokenInfo.Created = DateTime.UtcNow;
-                refreshTokenInfo.CreatedByIp = ipAddress;
-                refreshTokenInfo.Revoked = null;
-
-                refreshTokenInfo.IsActive = true;
-                refreshTokenInfo.UserId = user.Id;
-
-                if (!string.IsNullOrEmpty(refreshTokenInfo.Id))
-                {
-
-                    await _refreshTokenService.UpdateAsync(refreshTokenInfo.Id, refreshTokenInfo);
-                }
-                else
-                {
-                    await _refreshTokenService.CreateAsync(refreshTokenInfo);
-                }
-
-                return Ok(new
-                {
-                    accessToken = new JwtSecurityTokenHandler().WriteToken(token),
-                    refreshToken = refToken,
-                    status_code = "LOGIN_SUCCESS"
+                    message = Resources.Resources.FrontendAuthFailureMessage,
+                    status_code = Resources.Resources.FrontendAuthSuccessStatusCode
                 });
             }
-
-            Response.StatusCode = (int)HttpStatusCode.Unauthorized;
-
-            return Unauthorized(new
+            catch (Exception ex)
             {
-                message = "Incorrect Login credentials. Please try again!",
-                status_code = "LOGIN_FAILURE"
-            });
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.StackTrace);
+            }
         }
 
         [HttpPatch]
@@ -446,7 +463,7 @@ namespace EQuiz.Controllers
 
                             return Ok(new
                             {
-                                status_code = "LOGOUT_SUCCESS",
+                                status_code = Resources.Resources.FrontendAuthRefreshTokenPatchValidTokenValidRefreshTokenSuccssStatusCode,
                             });
                         }
                         else
@@ -466,7 +483,7 @@ namespace EQuiz.Controllers
                             AuthManager.SignOut(new JwtSecurityToken(accessToken));
                             return Ok(new
                             {
-                                status_code = "LOGOUT_SUCCESS_ACCESSTOKEN",
+                                status_code = Resources.Resources.FrontendAuthRefreshTokenPatchValidTokenInvalidRefreshTokenSuccessStatusCode,
                             });
                         }
 
@@ -476,7 +493,7 @@ namespace EQuiz.Controllers
                         AuthManager.SignOut(new JwtSecurityToken(accessToken));
                         return Ok(new
                         {
-                            status_code = "LOGOUT_SUCCESS_REFRESH_ACCESSTOKEN",
+                            status_code = Resources.Resources.FrontendAuthRefreshTokenPatchValidTokenNoRefreshTokenSuccessStatusCode,
                         });
                     }
                 }
@@ -495,23 +512,24 @@ namespace EQuiz.Controllers
                         _JWTValidator.TokenExpiry();
                         return Ok(new
                         {
-                            status_code = "LOGOUT_SUCCESS_REFRESHTOKEN",
+                            status_code = Resources.Resources.FrontendAuthRefreshTokenPatchInvalidTokenValidRefreshTokenSuccessStatusCode,
                         });
                     }
                 }
-                _JWTValidator.TokenExpiry();
+                //_JWTValidator.TokenExpiry();
                 return Ok(new
                 {
-                    status_code = "LOGOUT_SUCCESS",
+                    status_code = Resources.Resources.FrontendAuthRefreshTokenPatchFailureStatusCode,
                 });
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                return BadRequest(new
-                {
-                    message = "Something went wrong",
-                    status_code = "LOGOUT_FAILED"
-                });
+                //return BadRequest(new
+                //{
+                //    message = "Something went wrong",
+                //    status_code = "LOGOUT_FAILED"
+                //});
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.StackTrace);
             }
         }
 
@@ -534,8 +552,8 @@ namespace EQuiz.Controllers
                 {
                     return BadRequest(new
                     {
-                        message = "Invalid refresh token",
-                        status_code = "TOKENS_RENEWED_FAILED"
+                        message = Resources.Resources.FrontendAuthRefreshTokenPostInvalidTokenMessage,
+                        status_code = Resources.Resources.FrontendAuthRefreshTokenPostFailureStatusCode
                     });
                 }
 
@@ -562,17 +580,18 @@ namespace EQuiz.Controllers
                 {
                     accessToken = new JwtSecurityTokenHandler().WriteToken(newAccessToken),
                     refreshToken = newRefreshToken,
-                    status_code = "TOKENS_RENEWED_SUCCESS",
+                    status_code = Resources.Resources.FrontendAuthRefreshTokenPostSuccessStatusCode,
                 });
             }
             catch (Exception ex)
             {
                 _logger.LogInformation("HttpPost auth/refreshToken Exception:: " + ex.Message);
-                return BadRequest(new
-                {
-                    message = "Invalid refresh token",
-                    status_code = "TOKENS_RENEWED_FAILED"
-                });
+                //return BadRequest(new
+                //{
+                //    message = "Invalid refresh token",
+                //    status_code = "TOKENS_RENEWED_FAILED"
+                //});
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.StackTrace);
             }
         }
         #endregion

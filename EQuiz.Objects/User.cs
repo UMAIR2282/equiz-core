@@ -32,6 +32,12 @@ namespace EQuiz.Objects
 
         [BsonElement("Identifier")]
         public string Identifier { get; set; } = null!;
+
+        [BsonElement("CreatedDateTime")]
+        public DateTime? CreatedDateTime { get; set; }
+
+        [BsonElement("UpdatedDateTime")]
+        public DateTime? UpdatedDateTime { get; set; }
     }
 
     [BsonCollection("Participants")]
@@ -46,5 +52,11 @@ namespace EQuiz.Objects
 
         [BsonElement("Identifier")]
         public string Identifier { get; set; } = null!;
+
+        [BsonElement("CreatedDateTime")]
+        public DateTime? CreatedDateTime { get; set; }
+
+        [BsonElement("UpdatedDateTime")]
+        public DateTime? UpdatedDateTime { get; set; }
     }
 }
