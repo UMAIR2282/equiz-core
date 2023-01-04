@@ -12,14 +12,14 @@ namespace EQuiz.Objects
     {
         public string name { get; set; }
         public string token { get; set; }
-        public AdditionalDetails additionalDetails { get; set; }
-        public List<Question> questions { get; set; }
+        public AdditionalDetails? additionalDetails { get; set; }
+        public List<Question>? questions { get; set; }
     }
 
     public class AdditionalDetails
     {
-        public Timer timer { get; set; }
-        public Deadline deadline { get; set; }
+        public Timer? timer { get; set; }
+        public Deadline? deadline { get; set; }
         public bool isRandomizeQuestions { get; set; }
         public bool isRandomizeChoices { get; set; }
         public int replaySoundLimit { get; set; }
@@ -46,23 +46,23 @@ namespace EQuiz.Objects
         public bool isRequired { get; set; }
         public int score { get; set; }
         public string interfaceTag { get; set; }
-        public WordItem wordItem { get; set; }
-        public WordItems wordItems { get; set; }
-        public List<Pair> pairs { get; set; }
-        public SourceItem sourceItem { get; set; }
+        public WordItem? wordItem { get; set; }
+        public WordItems? wordItems { get; set; }
+        public List<Pair>? pairs { get; set; }
+        public SourceItem? sourceItem { get; set; }
         public int sartingPos { get; set; }
         public int endingPos { get; set; }
         public bool isHideTheRest { get; set; }
-        public List<TargetItem> targetItems { get; set; }
-        public FirstHeader firstHeader { get; set; }
-        public SecondHeader secondHeader { get; set; }
-        public ThirdHeader thirdHeader { get; set; }
-        public FourthHeader fourthHeader { get; set; }
-        public List<FirstHeaderItem> firstHeaderItems { get; set; }
-        public List<SecondHeaderItem> secondHeaderItems { get; set; }
-        public List<ThirdHeaderItem> thirdHeaderItems { get; set; }
-        public List<FourthHeaderItem> fourthHeaderItems { get; set; }
-        public List<IncorrectHeaderItem> incorrectHeaderItems { get; set; }
+        public List<TargetItem>? targetItems { get; set; }
+        public FirstHeader? firstHeader { get; set; }
+        public SecondHeader? secondHeader { get; set; }
+        public ThirdHeader? thirdHeader { get; set; }
+        public FourthHeader? fourthHeader { get; set; }
+        public List<FirstHeaderItem>? firstHeaderItems { get; set; }
+        public List<SecondHeaderItem>? secondHeaderItems { get; set; }
+        public List<ThirdHeaderItem>? thirdHeaderItems { get; set; }
+        public List<FourthHeaderItem>? fourthHeaderItems { get; set; }
+        public List<IncorrectHeaderItem>? incorrectHeaderItems { get; set; }
     }
 
     public class Pair

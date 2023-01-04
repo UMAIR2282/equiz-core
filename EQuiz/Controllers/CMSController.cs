@@ -36,6 +36,8 @@ namespace EQuiz.Controllers
             _logger = logger;
         }
 
+        #region Participant
+
         [HttpGet]
         [Route("cms/participant")]
         [Authorize(Roles = "Administrator,Teacher")]
@@ -268,6 +270,22 @@ namespace EQuiz.Controllers
             }
         }
 
+        #endregion
 
+
+        #region Test
+
+        [HttpPost]
+        [Route("cms/test")]
+        //[Authorize(Roles = "Administrator,Teacher")]
+        public async Task<IActionResult> CreateTest(Test test)
+        {
+            return Ok(new
+            {
+                status = ""
+            });
+        }
+
+        #endregion
     }
 }
