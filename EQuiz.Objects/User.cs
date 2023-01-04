@@ -58,5 +58,6 @@ namespace EQuiz.Objects
 
         [BsonElement("UpdatedDateTime")]
         public DateTime? UpdatedDateTime { get; set; }
+
     }
 }
