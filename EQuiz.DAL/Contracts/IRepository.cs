@@ -83,4 +83,17 @@ namespace EQuiz.DAL.Contracts
         public Task<T> GetAsyncByUser(string UserId);
 
     }
+
+    public interface IRepositoryTest<T>
+    {
+        public Task CreateAsync(T _object);
+        public Task RemoveAsync(string id);
+
+        public Task UpdateAsync(string id, T _object);
+
+        public Task<List<T>> GetAsync();
+
+        public Task<T> GetAsync(string id);
+
+    }
 }

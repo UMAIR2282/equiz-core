@@ -19,6 +19,7 @@ using System.Net;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
+using WMPLib;
 
 namespace EQuiz.Controllers
 {
@@ -27,13 +28,22 @@ namespace EQuiz.Controllers
     public class CMSController : ControllerBase
     {
         private readonly ParticipantService _participantService;
+        private readonly TestsService _testsService;
         private readonly ILogger<CMSController> _logger;
 
+        private Microsoft.AspNetCore.Hosting.IHostingEnvironment _hostingEnvironment;
+        private string projectRootFolder;
 
-        public CMSController(ParticipantService participantService, ILogger<CMSController> logger)
+        private readonly AudioFilesProcessor _audioFileProcessor;
+
+        public CMSController(ParticipantService participantService, TestsService testsService, ILogger<CMSController> logger, Microsoft.AspNetCore.Hosting.IHostingEnvironment hostingEnvironment, AudioFilesProcessor audioFileProcessor)
         {
             _participantService = participantService;
+            _testsService = testsService;
             _logger = logger;
+            _hostingEnvironment = hostingEnvironment;
+            projectRootFolder = hostingEnvironment.ContentRootPath;
+            _audioFileProcessor = audioFileProcessor; 
         }
 
         #region Participant
@@ -275,15 +285,196 @@ namespace EQuiz.Controllers
 
         #region Test
 
-        [HttpPost]
+        [HttpGet]
         [Route("cms/test")]
         //[Authorize(Roles = "Administrator,Teacher")]
+        public async Task<IActionResult> GetAllTest()
+        {
+            var tests = await _testsService.GetAsync();
+
+
+
+            return Ok(new
+            {
+                status = "",
+                testsList = tests
+            });
+        }
+
+        [HttpPost]
+        [Route("cms/test")]
+        [Authorize(Roles = "Administrator,Teacher")]
         public async Task<IActionResult> CreateTest(Test test)
         {
+            if (test != null && test.questions != null && test.questions.Count > 0)
+            {
+                foreach (var item in test.questions)
+                {
+                    item.Id = Guid.NewGuid().ToString();//Helper.RandomIdString(24);
+                   
+                    if (item.wordItem != null && !string.IsNullOrWhiteSpace(item.wordItem.audioClip))
+                    {
+                        _audioFileProcessor.ConvertBase64ToFile(item.Id.ToString(), item.wordItem.fileName, item.wordItem.audioClip);
+                    }
+                    if (item.wordItems != null && !string.IsNullOrWhiteSpace(item.wordItems.audioClip))
+                    {
+                        _audioFileProcessor.ConvertBase64ToFile(item.Id.ToString(), item.wordItems.fileName, item.wordItems.audioClip);
+                    }
+
+                    if(item.pairs!=null && item.pairs.Count > 0)
+                    {
+                        foreach (var pairItem in item.pairs)
+                        {
+                            if (!string.IsNullOrWhiteSpace(pairItem.firstAudioClip))
+                            {
+                                _audioFileProcessor.ConvertBase64ToFile(item.Id.ToString(), pairItem.firstFileName, pairItem.firstAudioClip);
+                            }
+                            if (!string.IsNullOrWhiteSpace(pairItem.secondAudioClip))
+                            {
+                                _audioFileProcessor.ConvertBase64ToFile(item.Id.ToString(), pairItem.secondFileName, pairItem.secondAudioClip);
+                            }
+                        }
+                    }
+
+                    if (item.sourceItem != null && !string.IsNullOrWhiteSpace(item.sourceItem.audioClip))
+                    {
+                        _audioFileProcessor.ConvertBase64ToFile(item.Id.ToString(), item.sourceItem.fileName, item.sourceItem.audioClip);
+                    }
+
+                    if (item.targetItems != null && item.targetItems.Count > 0)
+                    {
+                        foreach (var targetItem in item.targetItems)
+                        {
+                            if (!string.IsNullOrWhiteSpace(targetItem.audioClip))
+                            {
+                                _audioFileProcessor.ConvertBase64ToFile(item.Id.ToString(), targetItem.fileName, targetItem.audioClip);
+                            }
+                        }
+                    }
+
+                    if (item.firstHeader != null && !string.IsNullOrWhiteSpace(item.firstHeader.audioClip))
+                    {
+                        _audioFileProcessor.ConvertBase64ToFile(item.Id.ToString(), item.firstHeader.fileName, item.firstHeader.audioClip);
+                    }
+
+                    if (item.secondHeader != null && !string.IsNullOrWhiteSpace(item.secondHeader.audioClip))
+                    {
+                        _audioFileProcessor.ConvertBase64ToFile(item.Id.ToString(), item.secondHeader.fileName, item.secondHeader.audioClip);
+                    }
+
+                    if (item.thirdHeader != null && !string.IsNullOrWhiteSpace(item.thirdHeader.audioClip))
+                    {
+                        _audioFileProcessor.ConvertBase64ToFile(item.Id.ToString(), item.thirdHeader.fileName, item.thirdHeader.audioClip);
+                    }
+
+                    if (item.fourthHeader != null && !string.IsNullOrWhiteSpace(item.fourthHeader.audioClip))
+                    {
+                        _audioFileProcessor.ConvertBase64ToFile(item.Id.ToString(), item.fourthHeader.fileName, item.fourthHeader.audioClip);
+                    }
+
+                    if (item.firstHeaderItems != null && item.firstHeaderItems.Count > 0)
+                    {
+                        foreach (var firstHeaderItem in item.firstHeaderItems)
+                        {
+                            if (!string.IsNullOrWhiteSpace(firstHeaderItem.audioClip))
+                            {
+                                _audioFileProcessor.ConvertBase64ToFile(item.Id.ToString(), firstHeaderItem.fileName, firstHeaderItem.audioClip);
+                            }
+                        }
+                    }
+
+                    if (item.secondHeaderItems != null && item.secondHeaderItems.Count > 0)
+                    {
+                        foreach (var secondHeaderItem in item.secondHeaderItems)
+                        {
+                            if (!string.IsNullOrWhiteSpace(secondHeaderItem.audioClip))
+                            {
+                                _audioFileProcessor.ConvertBase64ToFile(item.Id.ToString(), secondHeaderItem.fileName, secondHeaderItem.audioClip);
+                            }
+                        }
+                    }
+
+                    if (item.thirdHeaderItems != null && item.thirdHeaderItems.Count > 0)
+                    {
+                        foreach (var thirdHeaderItem in item.thirdHeaderItems)
+                        {
+                            if (!string.IsNullOrWhiteSpace(thirdHeaderItem.audioClip))
+                            {
+                                _audioFileProcessor.ConvertBase64ToFile(item.Id.ToString(), thirdHeaderItem.fileName, thirdHeaderItem.audioClip);
+                            }
+                        }
+                    }
+
+                    if (item.fourthHeaderItems != null && item.fourthHeaderItems.Count > 0)
+                    {
+                        foreach (var fourthHeaderItem in item.fourthHeaderItems)
+                        {
+                            if (!string.IsNullOrWhiteSpace(fourthHeaderItem.audioClip))
+                            {
+                                _audioFileProcessor.ConvertBase64ToFile(item.Id.ToString(), fourthHeaderItem.fileName, fourthHeaderItem.audioClip);
+                            }
+                        }
+                    }
+
+                    if (item.incorrectHeaderItems != null && item.incorrectHeaderItems.Count > 0)
+                    {
+                        foreach (var incorrectHeaderItem in item.incorrectHeaderItems)
+                        {
+                            if (!string.IsNullOrWhiteSpace(incorrectHeaderItem.audioClip))
+                            {
+                                _audioFileProcessor.ConvertBase64ToFile(item.Id.ToString(), incorrectHeaderItem.fileName, incorrectHeaderItem.audioClip);
+                            }
+                        }
+                    }
+                }
+            }
+            await _testsService.CreateAsync(test);
             return Ok(new
             {
                 status = ""
             });
+        }
+
+        [HttpPost]
+        //[Route("cms/audiotofile")]
+        public void PlaySoud(string? base64String)
+        {
+            try
+            {
+                string filename = @"C:\Users\Zafarullah\Downloads\Music\HomeTwitter.mp3";
+                string tmp = "";
+
+                if (System.IO.File.Exists(filename))
+                {
+                    byte[] filebytes = System.IO.File.ReadAllBytes(filename);
+                    var path = projectRootFolder;
+
+                    string guidPath = Guid.NewGuid().ToString();
+                    string folderPath = Path.Combine(path.ToString(), "Resources", guidPath);
+                    if (!Directory.Exists(folderPath))
+                    {
+                        Directory.CreateDirectory(folderPath);
+                    }
+                    string resourcesPath = Path.Combine(folderPath, "Ping.wav");
+
+                    System.IO.File.WriteAllBytes(resourcesPath, filebytes);
+                }
+
+                    //System.IO.File.WriteAllBytes(@"C:\Wrokspace\EQuiz Workspace\EQuiz\Logs", Convert.FromBase64String(base64String));
+            }
+            catch (Exception ex)
+            {
+
+                throw;
+            }
+
+            //byte[] audioBuffer = Convert.FromBase64String(base64String);
+
+            //using (MemoryStream ms = new MemoryStream(audioBuffer))
+            //{
+            //    //System.Media.SoundPlayer player = new System.Media.SoundPlayer(ms);
+            //    //player.Play();
+            //}
         }
 
         #endregion

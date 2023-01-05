@@ -37,6 +37,9 @@ builder.Services.AddSingleton<ParticipantService, ParticipantService>();
 builder.Services.AddSingleton<IRepositoryRefreshToken<RefreshToken>, RefreshTokenRepository>();
 builder.Services.AddSingleton<RefreshTokenService, RefreshTokenService>();
 
+//Test Repositry
+builder.Services.AddSingleton<IRepositoryTest<Test>, TestRepository>();
+builder.Services.AddSingleton<TestsService, TestsService>();
 
 //BookRepository : 
 builder.Services.AddSingleton<IRepositoryEQuiz<Book>, BookRepository>();
@@ -44,7 +47,11 @@ builder.Services.AddSingleton<BooksService, BooksService>();
 
 builder.Services.AddSingleton<JWTValidator, JWTValidator>();
 
+builder.Services.AddSingleton<AudioFilesProcessor, AudioFilesProcessor>();
+
 builder.Services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
+
+
 
 #endregion
 

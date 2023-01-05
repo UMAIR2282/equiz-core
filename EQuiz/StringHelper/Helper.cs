@@ -27,6 +27,21 @@ namespace EQuiz.StringHelper
 
             return str;
         }
+
+        public static string RandomIdString(int length)
+        {
+            //const string chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+            //int charLength = (length / 2);
+            //var str = new string(Enumerable.Repeat(chars, charLength)
+            //    .Select(s => s[random.Next(s.Length)]).ToArray());
+
+            var smallchars = "abcdefghijklmnopqrstuvwxyz1234567890";
+            int charSmallLength = length;
+            var str = new string(Enumerable.Repeat(smallchars, charSmallLength)
+                .Select(s => s[random.Next(s.Length)]).ToArray());
+
+            return str;
+        }
     }
 
     public class KeyGenerator
