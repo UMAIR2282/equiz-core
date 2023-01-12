@@ -22,6 +22,8 @@ ConfigurationManager configuration = builder.Configuration;
 builder.Services.Configure<DatabaseSettings>(
     builder.Configuration.GetSection("EQuizDatabase"));
 
+ConfigFile.eQuizAPIBase = builder.Configuration.GetValue<string>("ProjConfig:eQuizAPI");
+ConfigFile.AudioRootFolder = builder.Configuration.GetValue<string>("ProjConfig:AudioRootFolder");
 
 #region Services Singleton
 

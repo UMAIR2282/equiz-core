@@ -9,6 +9,13 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using MongoDB.Bson;
+using System.Xml.Linq;
+using MongoDB.Driver.Core.Misc;
+using System.Reflection;
+using System.Collections;
+using static System.Net.Mime.MediaTypeNames;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace EQuiz.DAL.Repositories
 {
@@ -42,6 +49,74 @@ namespace EQuiz.DAL.Repositories
             return await _TestsCollection.Find(x => x.Id == id).FirstOrDefaultAsync();
         }
 
+        public async Task<Test> GetAsyncByToken(string Token)
+        {
+            return await _TestsCollection.Find(x => x.token == Token).FirstOrDefaultAsync();
+        }
+
+        public async Task<string> UpsertTestAsync(Test test)
+        {
+            try
+            {
+                var filters = Builders<Test>.Filter.Eq("token", test.token);
+
+                var update = Builders<Test>.Update
+                    .Set(p => p.name, test.name)
+                    .Set(p => p.additionalDetails, test.additionalDetails)
+                    .Set(p => p.token, test.token)
+                    .Set(p => p.questions, test.questions);
+                UpdateResult result = await _TestsCollection.UpdateOneAsync(filters, update, new UpdateOptions { IsUpsert = true });
+
+                
+
+                string testID = string.Empty;
+
+                if (result.UpsertedId != null)
+                {
+                    testID= result.UpsertedId.ToString();
+                }
+                else
+                {
+                    var latestTestData = _TestsCollection.Find(filters).SingleOrDefault();
+                    testID = latestTestData.Id;
+                }
+                return testID;
+            }
+            catch (Exception ex)
+            {
+                return null;
+            }
+        }
+
+        public async Task UpdateTestQuestion(Test test)
+        {
+            try
+            {
+                var filter = Builders<Test>.Filter;
+                var testIdAndQuestionIdFilter = filter.And(
+                      filter.Eq(x => x.token, test.token));
+
+                var latestTestData = _TestsCollection.Find(testIdAndQuestionIdFilter).SingleOrDefault();
+
+                var data = ObjectExtensions.CopyAllTestFieldsTo(latestTestData, test);
+
+                var update = Builders<Test>.Update
+                    .Set(p => p.name, data.name)
+                    .Set(p => p.additionalDetails, data.additionalDetails)
+                    .Set(p => p.token, data.token)
+                    .Set(p => p.questions, data.questions);
+
+                await _TestsCollection.UpdateOneAsync(testIdAndQuestionIdFilter, update);
+
+            }
+            catch (Exception ex)
+            {
+
+                throw;
+            }
+
+        }
+
         public async Task CreateAsync(Test newTest)
         {
             await _TestsCollection.InsertOneAsync(newTest);
@@ -52,9 +127,133 @@ namespace EQuiz.DAL.Repositories
             await _TestsCollection.ReplaceOneAsync(x => x.Id == id, updatedTest);
         }
 
-        public async Task RemoveAsync(string id)
+        public async Task RemoveAsync(string token)
         {
-            await _TestsCollection.DeleteOneAsync(x => x.Id == id);
+            await _TestsCollection.DeleteOneAsync(x => x.token == token);
+        }
+    }
+
+    static class ObjectExtensions
+    {
+        public static Test CopyAllTestFieldsTo(object obj, object src)
+        {
+            Test updatedTest = new Test();
+            object? quesionsList = null;
+            object? additionalDetails = null;
+            Type tModelType = src.GetType();
+            BindingFlags flags = BindingFlags.Public | BindingFlags.Instance |
+                BindingFlags.SetField | BindingFlags.SetProperty;
+            PropertyInfo[] arrayPropertyInfos = tModelType.GetProperties(flags);
+
+            foreach (PropertyInfo property in arrayPropertyInfos)
+            {
+                PropertyInfo pi = obj.GetType().GetProperty(property.Name);
+                if (pi != null && pi.CanWrite && Convert.ChangeType(property.GetValue(src, null), pi.PropertyType) != null)
+                {
+                    if (property.Name == "questions")
+                    {
+                        quesionsList = Convert.ChangeType(property.GetValue(src, null), pi.PropertyType);
+                    }
+                    else if (property.Name == "additionalDetails")
+                    {
+                        additionalDetails = Convert.ChangeType(property.GetValue(src, null), pi.PropertyType);
+                    }
+                    else
+                    {
+                        pi.SetValue(obj, Convert.ChangeType(property.GetValue(src, null), pi.PropertyType), null);
+                    }
+                }
+            }
+
+            try
+            {
+                //List<Question> collection = new List<Question>((IEnumerable)quesionsList);
+
+                var newQuestions = ((IEnumerable)quesionsList).Cast<Question>().ToList();
+
+                var newAdditionalDetails = ((AdditionalDetails)additionalDetails);
+
+                updatedTest = ((Test)obj);
+
+                if (newQuestions != null)
+                {
+                    foreach (var item in newQuestions)
+                    {
+                        updatedTest.questions.Where(x => x.Id == item.Id).FirstOrDefault().CopyAllFieldsTo(item);
+                    }
+                }
+                if (newAdditionalDetails != null)
+                {
+                    //updatedTest.additionalDetails = newAdditionalDetails;
+                    updatedTest.additionalDetails.CopyAllFieldsTo(newAdditionalDetails);
+                }
+                var aaa = "";
+                return updatedTest;
+            }
+            catch (Exception ex)
+            {
+                return null;
+            }
+
+        }
+
+        public static void CopyAllFieldsTo(this object obj, object src)
+        {
+            object? quesionsList = null;
+            object? additionalDetails = null;
+            Type tModelType = src.GetType();
+            BindingFlags flags = BindingFlags.Public | BindingFlags.Instance |
+                BindingFlags.SetField | BindingFlags.SetProperty;
+            PropertyInfo[] arrayPropertyInfos = tModelType.GetProperties(flags);
+
+            foreach (PropertyInfo property in arrayPropertyInfos)
+            {
+                PropertyInfo pi = obj.GetType().GetProperty(property.Name);
+
+                /*If we want to replace only not null values*/
+
+                //if (pi != null && pi.CanWrite && Convert.ChangeType(property.GetValue(src, null), pi.PropertyType) != null)
+
+
+                if (pi != null && pi.CanWrite)
+                {
+                    pi.SetValue(obj, Convert.ChangeType(property.GetValue(src, null), pi.PropertyType), null);
+                }
+            }
+        }
+
+        public static int Replace<T>(this IList<T> source, T oldValue, T newValue)
+        {
+            if (source == null)
+                throw new ArgumentNullException(nameof(source));
+
+            var index = source.IndexOf(oldValue);
+            if (index != -1)
+                source[index] = newValue;
+            return index;
+        }
+
+        public static void ReplaceAll<T>(this IList<T> source, T oldValue, T newValue)
+        {
+            if (source == null)
+                throw new ArgumentNullException(nameof(source));
+
+            int index = -1;
+            do
+            {
+                index = source.IndexOf(oldValue);
+                if (index != -1)
+                    source[index] = newValue;
+            } while (index != -1);
+        }
+
+
+        public static IEnumerable<T> Replace<T>(this IEnumerable<T> source, T oldValue, T newValue)
+        {
+            if (source == null)
+                throw new ArgumentNullException(nameof(source));
+
+            return source.Select(x => EqualityComparer<T>.Default.Equals(x, oldValue) ? newValue : x);
         }
     }
 }

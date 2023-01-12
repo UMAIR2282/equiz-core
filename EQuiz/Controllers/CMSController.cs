@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.VisualBasic;
+using Serilog.Parsing;
 using System;
 using System.Data;
 using System.Formats.Asn1;
@@ -20,6 +21,7 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using WMPLib;
+using static System.Net.Mime.MediaTypeNames;
 
 namespace EQuiz.Controllers
 {
@@ -43,7 +45,7 @@ namespace EQuiz.Controllers
             _logger = logger;
             _hostingEnvironment = hostingEnvironment;
             projectRootFolder = hostingEnvironment.ContentRootPath;
-            _audioFileProcessor = audioFileProcessor; 
+            _audioFileProcessor = audioFileProcessor;
         }
 
         #region Participant
@@ -287,156 +289,213 @@ namespace EQuiz.Controllers
 
         [HttpGet]
         [Route("cms/test")]
-        //[Authorize(Roles = "Administrator,Teacher")]
         public async Task<IActionResult> GetAllTest()
         {
-            var tests = await _testsService.GetAsync();
-
-
-
-            return Ok(new
+            try
             {
-                status = "",
-                testsList = tests
-            });
+                var tests = await _testsService.GetAsync();
+                return Ok(new
+                {
+                    status = "",
+                    testsList = tests
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.StackTrace);
+            }
+        }
+
+        [HttpGet]
+        [Route("cms/test{token}")]
+        public async Task<IActionResult> GetTestDetails(string token)
+        {
+            try
+            {
+                var test = await _testsService.GetAsyncByToken(token);
+                return Ok(new
+                {
+                    test
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.StackTrace);
+            }
         }
 
         [HttpPost]
         [Route("cms/test")]
-        [Authorize(Roles = "Administrator,Teacher")]
         public async Task<IActionResult> CreateTest(Test test)
         {
-            if (test != null && test.questions != null && test.questions.Count > 0)
+            try
             {
-                foreach (var item in test.questions)
+                if (test != null && test.questions != null && test.questions.Count > 0)
                 {
-                    item.Id = Guid.NewGuid().ToString();//Helper.RandomIdString(24);
-                   
-                    if (item.wordItem != null && !string.IsNullOrWhiteSpace(item.wordItem.audioClip))
+                    foreach (var item in test.questions)
                     {
-                        _audioFileProcessor.ConvertBase64ToFile(item.Id.ToString(), item.wordItem.fileName, item.wordItem.audioClip);
-                    }
-                    if (item.wordItems != null && !string.IsNullOrWhiteSpace(item.wordItems.audioClip))
-                    {
-                        _audioFileProcessor.ConvertBase64ToFile(item.Id.ToString(), item.wordItems.fileName, item.wordItems.audioClip);
-                    }
-
-                    if(item.pairs!=null && item.pairs.Count > 0)
-                    {
-                        foreach (var pairItem in item.pairs)
+                        if (string.IsNullOrWhiteSpace(item.Id))
                         {
-                            if (!string.IsNullOrWhiteSpace(pairItem.firstAudioClip))
-                            {
-                                _audioFileProcessor.ConvertBase64ToFile(item.Id.ToString(), pairItem.firstFileName, pairItem.firstAudioClip);
-                            }
-                            if (!string.IsNullOrWhiteSpace(pairItem.secondAudioClip))
-                            {
-                                _audioFileProcessor.ConvertBase64ToFile(item.Id.ToString(), pairItem.secondFileName, pairItem.secondAudioClip);
-                            }
+                            item.Id = Guid.NewGuid().ToString();
                         }
                     }
+                    var testID = await _testsService.UpsertTestAsync(test);
 
-                    if (item.sourceItem != null && !string.IsNullOrWhiteSpace(item.sourceItem.audioClip))
-                    {
-                        _audioFileProcessor.ConvertBase64ToFile(item.Id.ToString(), item.sourceItem.fileName, item.sourceItem.audioClip);
-                    }
+                    test = await _testsService.GetAsyncByToken(test.token);
 
-                    if (item.targetItems != null && item.targetItems.Count > 0)
+                    string folderPath = Path.Combine(projectRootFolder.ToString(), ConfigFile.AudioRootFolder, testID);
+
+                    _audioFileProcessor.DeleteDirectory(folderPath);
+
+                    _audioFileProcessor.ProccessQuestions(test.questions, testID);
+
+                    return Ok(new
                     {
-                        foreach (var targetItem in item.targetItems)
+                        token = test.token,
+                        status_code = "CREATE_TEST_SUCCESS"
+                    });
+                }
+
+                return Ok(new
+                {
+                    token = test.token,
+                    status_code = "CREATE_TEST_FAILED"
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.StackTrace);
+            }
+        }
+
+        [HttpPut]
+        [Route("cms/test")]
+        public async Task<IActionResult> UpdateTest(Test test)
+        {
+            try
+            {
+                if (test != null && test.questions != null && test.questions.Count > 0)
+                {
+                    foreach (var item in test.questions)
+                    {
+                        if (string.IsNullOrWhiteSpace(item.Id))
                         {
-                            if (!string.IsNullOrWhiteSpace(targetItem.audioClip))
-                            {
-                                _audioFileProcessor.ConvertBase64ToFile(item.Id.ToString(), targetItem.fileName, targetItem.audioClip);
-                            }
+                            item.Id = Guid.NewGuid().ToString();
                         }
                     }
+                    var testID = await _testsService.UpsertTestAsync(test);
 
-                    if (item.firstHeader != null && !string.IsNullOrWhiteSpace(item.firstHeader.audioClip))
+                    test = await _testsService.GetAsyncByToken(test.token);
+
+                    string folderPath = Path.Combine(projectRootFolder.ToString(), ConfigFile.AudioRootFolder, testID);
+
+                    _audioFileProcessor.DeleteDirectory(folderPath);
+
+                    _audioFileProcessor.ProccessQuestions(test.questions, testID);
+
+                    return Ok(new
                     {
-                        _audioFileProcessor.ConvertBase64ToFile(item.Id.ToString(), item.firstHeader.fileName, item.firstHeader.audioClip);
+                        token = test.token,
+                        status_code = "CREATE_TEST_SUCCESS"
+                    });
+                }
+
+                return Ok(new
+                {
+                    token = test.token,
+                    status_code = "CREATE_TEST_FAILED"
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.StackTrace);
+            }
+        }
+
+        [HttpPatch]
+        [Route("cms/test/{token}")]
+        public async Task<IActionResult> UpdateTestFields(Test test, string token)
+        {
+            try
+            {
+                if (test != null)
+                {
+                    //if (test != null && test.questions != null && test.questions.Count > 0)
+                    //{
+                    //    foreach (var item in test.questions)
+                    //    {
+                    //        item.Id = Guid.NewGuid().ToString();
+                    //    }
+                    //}
+
+                    await _testsService.UpdateTestQuestion(test, token);
+
+                    var newTest = await _testsService.GetAsyncByToken(test.token);
+
+                    if (newTest != null && newTest.questions != null && newTest.questions.Count > 0)
+                    {
+                        string folderPath = Path.Combine(projectRootFolder.ToString(), ConfigFile.AudioRootFolder, newTest.Id);
+
+                        _audioFileProcessor.DeleteDirectory(folderPath);
                     }
+                    _audioFileProcessor.ProccessQuestions(newTest.questions, newTest.Id);
+                }
 
-                    if (item.secondHeader != null && !string.IsNullOrWhiteSpace(item.secondHeader.audioClip))
-                    {
-                        _audioFileProcessor.ConvertBase64ToFile(item.Id.ToString(), item.secondHeader.fileName, item.secondHeader.audioClip);
-                    }
+                return Ok(new
+                {
+                    token = token,
+                    status_code = "UPDATE_TEST_PATCH_PASSED"
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.StackTrace);
+            }
+        }
 
-                    if (item.thirdHeader != null && !string.IsNullOrWhiteSpace(item.thirdHeader.audioClip))
-                    {
-                        _audioFileProcessor.ConvertBase64ToFile(item.Id.ToString(), item.thirdHeader.fileName, item.thirdHeader.audioClip);
-                    }
 
-                    if (item.fourthHeader != null && !string.IsNullOrWhiteSpace(item.fourthHeader.audioClip))
-                    {
-                        _audioFileProcessor.ConvertBase64ToFile(item.Id.ToString(), item.fourthHeader.fileName, item.fourthHeader.audioClip);
-                    }
+        [HttpDelete]
+        [Route("cms/test{token}")]
+        public async Task<IActionResult> DeleteTest(string token)
+        {
+            try
+            {
+                var test = await _testsService.GetAsyncByToken(token);
 
-                    if (item.firstHeaderItems != null && item.firstHeaderItems.Count > 0)
+                await _testsService.RemoveAsync(token);
+
+                if (test != null && test.questions != null && test.questions.Count > 0)
+                {
+                    foreach (var item in test.questions)
                     {
-                        foreach (var firstHeaderItem in item.firstHeaderItems)
+                        string folderPath = Path.Combine(projectRootFolder.ToString(), ConfigFile.AudioRootFolder, item.Id);
+
+                        System.IO.DirectoryInfo di = new DirectoryInfo(folderPath);
+                        if (di.Exists)
                         {
-                            if (!string.IsNullOrWhiteSpace(firstHeaderItem.audioClip))
+                            foreach (FileInfo file in di.GetFiles())
                             {
-                                _audioFileProcessor.ConvertBase64ToFile(item.Id.ToString(), firstHeaderItem.fileName, firstHeaderItem.audioClip);
+                                file.Delete();
                             }
-                        }
-                    }
+                            foreach (DirectoryInfo dir in di.GetDirectories())
+                            {
+                                dir.Delete(true);
+                            }
 
-                    if (item.secondHeaderItems != null && item.secondHeaderItems.Count > 0)
-                    {
-                        foreach (var secondHeaderItem in item.secondHeaderItems)
-                        {
-                            if (!string.IsNullOrWhiteSpace(secondHeaderItem.audioClip))
-                            {
-                                _audioFileProcessor.ConvertBase64ToFile(item.Id.ToString(), secondHeaderItem.fileName, secondHeaderItem.audioClip);
-                            }
-                        }
-                    }
-
-                    if (item.thirdHeaderItems != null && item.thirdHeaderItems.Count > 0)
-                    {
-                        foreach (var thirdHeaderItem in item.thirdHeaderItems)
-                        {
-                            if (!string.IsNullOrWhiteSpace(thirdHeaderItem.audioClip))
-                            {
-                                _audioFileProcessor.ConvertBase64ToFile(item.Id.ToString(), thirdHeaderItem.fileName, thirdHeaderItem.audioClip);
-                            }
-                        }
-                    }
-
-                    if (item.fourthHeaderItems != null && item.fourthHeaderItems.Count > 0)
-                    {
-                        foreach (var fourthHeaderItem in item.fourthHeaderItems)
-                        {
-                            if (!string.IsNullOrWhiteSpace(fourthHeaderItem.audioClip))
-                            {
-                                _audioFileProcessor.ConvertBase64ToFile(item.Id.ToString(), fourthHeaderItem.fileName, fourthHeaderItem.audioClip);
-                            }
-                        }
-                    }
-
-                    if (item.incorrectHeaderItems != null && item.incorrectHeaderItems.Count > 0)
-                    {
-                        foreach (var incorrectHeaderItem in item.incorrectHeaderItems)
-                        {
-                            if (!string.IsNullOrWhiteSpace(incorrectHeaderItem.audioClip))
-                            {
-                                _audioFileProcessor.ConvertBase64ToFile(item.Id.ToString(), incorrectHeaderItem.fileName, incorrectHeaderItem.audioClip);
-                            }
+                            Directory.Delete(folderPath);
                         }
                     }
                 }
+                return Ok();
             }
-            await _testsService.CreateAsync(test);
-            return Ok(new
+            catch (Exception ex)
             {
-                status = ""
-            });
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.StackTrace);
+            }
         }
 
+
         [HttpPost]
-        //[Route("cms/audiotofile")]
         public void PlaySoud(string? base64String)
         {
             try
@@ -460,7 +519,7 @@ namespace EQuiz.Controllers
                     System.IO.File.WriteAllBytes(resourcesPath, filebytes);
                 }
 
-                    //System.IO.File.WriteAllBytes(@"C:\Wrokspace\EQuiz Workspace\EQuiz\Logs", Convert.FromBase64String(base64String));
+                //System.IO.File.WriteAllBytes(@"C:\Wrokspace\EQuiz Workspace\EQuiz\Logs", Convert.FromBase64String(base64String));
             }
             catch (Exception ex)
             {

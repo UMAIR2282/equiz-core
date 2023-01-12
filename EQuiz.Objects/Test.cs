@@ -24,7 +24,7 @@ namespace EQuiz.Objects
         public AdditionalDetails? additionalDetails { get; set; }
 
         //[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-        public List<Question> questions { get; set; }
+        public List<Question>? questions { get; set; }
     }
 
     public class AdditionalDetails
@@ -56,7 +56,6 @@ namespace EQuiz.Objects
     public class Question
     {
         public string? Id { get; set; }
-
         public string? promptEn { get; set; }
         public string? promptJa { get; set; }
         public bool isRequired { get; set; }
@@ -101,9 +100,11 @@ namespace EQuiz.Objects
         public string? firstAudioClip { get; set; }
         public string? firstName { get; set; }
         public string? firstFileName { get; set; }
+        public string? firstUrl { get; set; }
         public string? secondAudioClip { get; set; }
         public string? secondName { get; set; }
         public string? secondFileName { get; set; }
+        public string? secondUrl { get; set; }
         public bool isRhymed { get; set; }
     }
 
@@ -112,6 +113,7 @@ namespace EQuiz.Objects
         public string? audioClip { get; set; }
         public string? name { get; set; }
         public string? fileName { get; set; }
+        public string? url { get; set; }
     }
 
     public class WordItems
@@ -122,6 +124,7 @@ namespace EQuiz.Objects
         public string? name { get; set; }
         //[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? fileName { get; set; }
+        public string? url { get; set; }
     }
 
     public class SourceItem
@@ -129,6 +132,7 @@ namespace EQuiz.Objects
         public string? audioClip { get; set; }
         public string? fileName { get; set; }
         public string? name { get; set; }
+        public string? url { get; set; }
     }
 
     public class TargetItem
@@ -136,6 +140,7 @@ namespace EQuiz.Objects
         public string? audioClip { get; set; }
         public string? fileName { get; set; }
         public string? name { get; set; }
+        public string? url { get; set; }
     }
 
     public class FirstHeader
@@ -143,6 +148,7 @@ namespace EQuiz.Objects
         public string? audioClip { get; set; }
         public string? name { get; set; }
         public string? fileName { get; set; }
+        public string? url { get; set; }
     }
 
     public class FirstHeaderItem
@@ -150,6 +156,7 @@ namespace EQuiz.Objects
         public string? audioClip { get; set; }
         public string? name { get; set; }
         public string? fileName { get; set; }
+        public string? url { get; set; }
     }
 
     public class FourthHeader
@@ -157,6 +164,7 @@ namespace EQuiz.Objects
         public string? audioClip { get; set; }
         public string? name { get; set; }
         public string? fileName { get; set; }
+        public string? url { get; set; }
     }
 
     public class FourthHeaderItem
@@ -164,6 +172,7 @@ namespace EQuiz.Objects
         public string? audioClip { get; set; }
         public string? name { get; set; }
         public string? fileName { get; set; }
+        public string? url { get; set; }
     }
 
     public class IncorrectHeaderItem
@@ -171,6 +180,7 @@ namespace EQuiz.Objects
         public string? audioClip { get; set; }
         public string? name { get; set; }
         public string? fileName { get; set; }
+        public string? url { get; set; }
     }
 
     public class SecondHeader
@@ -178,6 +188,7 @@ namespace EQuiz.Objects
         public string? audioClip { get; set; }
         public string? name { get; set; }
         public string? fileName { get; set; }
+        public string? url { get; set; }
     }
 
     public class SecondHeaderItem
@@ -185,6 +196,7 @@ namespace EQuiz.Objects
         public string? audioClip { get; set; }
         public string? name { get; set; }
         public string? fileName { get; set; }
+        public string? url { get; set; }
     }
 
     public class ThirdHeader
@@ -192,6 +204,7 @@ namespace EQuiz.Objects
         public string? audioClip { get; set; }
         public string? name { get; set; }
         public string? fileName { get; set; }
+        public string? url { get; set; }
     }
 
     public class ThirdHeaderItem
@@ -199,5 +212,6 @@ namespace EQuiz.Objects
         public string? audioClip { get; set; }
         public string? name { get; set; }
         public string? fileName { get; set; }
+        public string? url { get; set; }
     }
 }

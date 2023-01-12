@@ -18,7 +18,12 @@ public class TestsService
     {
         try
         {
-            return await _repository.GetAsync();
+            List<Test> lstTests = await _repository.GetAsync();
+            if (lstTests != null && lstTests.Count > 0)
+            {
+                lstTests = AudioFilesURL(lstTests);
+            }
+            return lstTests;
         }
         catch (Exception)
         {
@@ -26,11 +31,166 @@ public class TestsService
         }
     }
 
+    public List<Test> AudioFilesURL(List<Test> lstTests)
+    {
+        var rootPath = ConfigFile.eQuizAPIBase + ConfigFile.AudioRootFolder;
+        if (lstTests != null && lstTests.Count > 0)
+        {
+            foreach (var item in lstTests)
+            {
+                if (item.questions != null && item.questions.Count > 0)
+                {
+                    foreach (var ques in item.questions)
+                    {
+                        if (ques.pairs != null && ques.pairs.Count > 0)
+                        {
+                            foreach (var pair in ques.pairs)
+                            {
+                                pair.firstUrl = rootPath + "/" + ques.Id + "/" + pair.firstFileName;
+                                pair.secondUrl = rootPath + "/" + ques.Id + "/" + pair.secondFileName;
+                            }
+                        }
+                        if (ques.wordItem != null)
+                        {
+                            ques.wordItem.url = rootPath + "/" + ques.Id + "/" + ques.wordItem.fileName;
+                        }
+
+                        if (ques.wordItems != null)
+                        {
+                            ques.wordItems.url = rootPath + "/" + ques.Id + "/" + ques.wordItems.fileName;
+                        }
+
+                        if (ques.sourceItem != null)
+                        {
+                            ques.sourceItem.url = rootPath + "/" + ques.Id + "/" + ques.sourceItem.fileName;
+                        }
+
+                        if (ques.targetItems != null && ques.targetItems.Count > 0)
+                        {
+                            foreach (var target in ques.targetItems)
+                            {
+                                target.url = rootPath + "/" + ques.Id + "/" + target.fileName;
+                            }
+                        }
+
+                        if (ques.firstHeader != null)
+                        {
+                            ques.firstHeader.url = rootPath + "/" + ques.Id + "/" + ques.firstHeader.fileName;
+                        }
+
+                        if (ques.firstHeaderItems != null && ques.firstHeaderItems.Count > 0)
+                        {
+                            foreach (var head in ques.firstHeaderItems)
+                            {
+                                head.url = rootPath + "/" + ques.Id + "/" + head.fileName;
+                            }
+                        }
+
+                        if (ques.secondHeader != null)
+                        {
+                            ques.secondHeader.url = rootPath + "/" + ques.Id + "/" + ques.secondHeader.fileName;
+                        }
+
+                        if (ques.secondHeaderItems != null && ques.secondHeaderItems.Count > 0)
+                        {
+                            foreach (var head in ques.secondHeaderItems)
+                            {
+                                head.url = rootPath + "/" + ques.Id + "/" + head.fileName;
+                            }
+                        }
+
+                        if (ques.thirdHeader != null)
+                        {
+                            ques.thirdHeader.url = rootPath + "/" + ques.Id + "/" + ques.thirdHeader.fileName;
+                        }
+
+                        if (ques.thirdHeaderItems != null && ques.thirdHeaderItems.Count > 0)
+                        {
+                            foreach (var head in ques.thirdHeaderItems)
+                            {
+                                head.url = rootPath + "/" + ques.Id + "/" + head.fileName;
+                            }
+                        }
+
+                        if (ques.fourthHeader != null)
+                        {
+                            ques.fourthHeader.url = rootPath + "/" + ques.Id + "/" + ques.fourthHeader.fileName;
+                        }
+
+                        if (ques.fourthHeaderItems != null && ques.fourthHeaderItems.Count > 0)
+                        {
+                            foreach (var head in ques.fourthHeaderItems)
+                            {
+                                head.url = rootPath + "/" + ques.Id + "/" + head.fileName;
+                            }
+                        }
+
+                        if (ques.incorrectHeaderItems != null && ques.incorrectHeaderItems.Count > 0)
+                        {
+                            foreach (var head in ques.incorrectHeaderItems)
+                            {
+                                head.url = rootPath + "/" + ques.Id + "/" + head.fileName;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return lstTests;
+    }
+
     public async Task<Test> GetAsync(string id)
     {
         try
         {
             return await _repository.GetAsync(id);
+        }
+        catch (Exception)
+        {
+            throw;
+        }
+    }
+
+    public async Task<Test> GetAsyncByToken(string token)
+    {
+        try
+        {
+            Test test = new Test();
+            test = await _repository.GetAsyncByToken(token);
+            if (test != null && test.Id != null)
+            {
+                List<Test> lstTest = new List<Test>();
+                lstTest.Add(test);
+
+                test = AudioFilesURL(lstTest).FirstOrDefault();
+            }
+            return test;
+        }
+        catch (Exception)
+        {
+            throw;
+        }
+    }
+
+    public async Task<string> UpsertTestAsync(Test test)
+    {
+        try
+        {
+            var testID = await _repository.UpsertTestAsync(test);
+            return testID;
+        }
+        catch (Exception)
+        {
+            return null;
+        }
+    }
+
+    public async Task UpdateTestQuestion(Test test, string token)
+    {
+        try
+        {
+            test.token = token;
+            await _repository.UpdateTestQuestion(test);
         }
         catch (Exception)
         {
@@ -62,11 +222,11 @@ public class TestsService
         }
     }
 
-    public async Task RemoveAsync(string id)
+    public async Task RemoveAsync(string token)
     {
         try
         {
-            await _repository.RemoveAsync(id);
+            await _repository.RemoveAsync(token);
         }
         catch (Exception)
         {

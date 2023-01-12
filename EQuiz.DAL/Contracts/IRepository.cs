@@ -86,14 +86,21 @@ namespace EQuiz.DAL.Contracts
 
     public interface IRepositoryTest<T>
     {
+        public Task<string> UpsertTestAsync(T _object);
+
+        public Task UpdateTestQuestion(T _object);
+
         public Task CreateAsync(T _object);
-        public Task RemoveAsync(string id);
+        
+        public Task RemoveAsync(string token);
 
         public Task UpdateAsync(string id, T _object);
 
         public Task<List<T>> GetAsync();
 
         public Task<T> GetAsync(string id);
+
+        public Task<T> GetAsyncByToken(string token);
 
     }
 }
