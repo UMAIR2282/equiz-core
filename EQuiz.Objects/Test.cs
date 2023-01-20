@@ -19,6 +19,11 @@ namespace EQuiz.Objects
         public string? Id { get; set; }
         public string? name { get; set; }
         public string? token { get; set; }
+        public DateTime? lastModifiedDate { get; set; }
+
+        [BsonRepresentation(BsonType.ObjectId)]
+        [BsonElement("UserId")]
+        public string? UserId { get; set; }
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public AdditionalDetails? additionalDetails { get; set; }
@@ -213,5 +218,22 @@ namespace EQuiz.Objects
         public string? name { get; set; }
         public string? fileName { get; set; }
         public string? url { get; set; }
+    }
+
+    public class TestViewModel
+    {
+        public string? name { get; set; }
+        public string? oldname { get; set; }
+        public string? token { get; set; }
+        public string? oldtoken { get; set; }
+        public DateTime? lastModifiedDate { get; set; }
+    }
+
+    public class TestClassProps
+    {
+        public string Name { get; set; }
+        public string YearStr { get; set; }
+        public string ClassStr { get; set; }
+        public string BlockStr { get; set; }
     }
 }

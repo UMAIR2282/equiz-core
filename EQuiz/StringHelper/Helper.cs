@@ -1,5 +1,7 @@
-﻿using System.Security.Cryptography;
+﻿using EQuiz.Objects;
+using System.Security.Cryptography;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace EQuiz.StringHelper
 {
@@ -42,6 +44,58 @@ namespace EQuiz.StringHelper
 
             return str;
         }
+
+        public static IEnumerable<string> SplitBy(string input, char separator, int n)
+        {
+            int lastindex = 0;
+            int curr = 0;
+
+            while (curr < input.Length)
+            {
+                int count = 0;
+                while (curr < input.Length && count < n)
+                {
+                    if (input[curr++] == separator) count++;
+                }
+                yield return input.Substring(lastindex, curr - lastindex - (curr < input.Length ? 1 : 0));
+                lastindex = curr;
+            }
+        }
+
+        public static TestClassProps SplitTestName(string input)
+        {
+            TestClassProps testClassProps = new TestClassProps();
+            try
+            {
+
+                string text = Regex.Match(input, @"^[^0-9]*").Value;
+
+                string yearTitle = text.Trim().Split(' ').LastOrDefault();
+
+                var name = text.Replace(yearTitle, string.Empty).Trim();
+
+                var remainingString = input.Replace(name, string.Empty).Trim();
+
+
+                //string name = input.Substring(0, input.IndexOf(' '));
+                //string remainingStr = input.Substring(input.IndexOf(' ') + 1);
+
+                var strSplit = SplitBy(remainingString, ' ', 2).ToList();
+
+                testClassProps.Name = name;
+                testClassProps.YearStr = strSplit != null && strSplit.Count > 0 ? strSplit[0] : null;
+                testClassProps.ClassStr = strSplit != null && strSplit.Count > 1 ? strSplit[1] : null;
+                testClassProps.BlockStr = strSplit != null && strSplit.Count > 2 ? strSplit[2] : null;
+                return testClassProps;
+            }
+            catch (Exception ex)
+            {
+                testClassProps = new TestClassProps();
+                return testClassProps;
+            }
+        }
+
+
     }
 
     public class KeyGenerator

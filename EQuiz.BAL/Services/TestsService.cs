@@ -31,6 +31,23 @@ public class TestsService
         }
     }
 
+    public async Task<List<Test>> GetAsyncByUser(string UserId)
+    {
+        try
+        {
+            List<Test> lstTests = await _repository.GetAsyncByUser(UserId);
+            if (lstTests != null && lstTests.Count > 0)
+            {
+                lstTests = AudioFilesURL(lstTests);
+            }
+            return lstTests;
+        }
+        catch (Exception)
+        {
+            throw;
+        }
+    }
+
     public List<Test> AudioFilesURL(List<Test> lstTests)
     {
         var rootPath = ConfigFile.eQuizAPIBase + ConfigFile.AudioRootFolder;
@@ -151,12 +168,12 @@ public class TestsService
         }
     }
 
-    public async Task<Test> GetAsyncByToken(string token)
+    public async Task<Test> GetAsyncByToken(string token, string UserId)
     {
         try
         {
             Test test = new Test();
-            test = await _repository.GetAsyncByToken(token);
+            test = await _repository.GetAsyncByToken(token, UserId);
             if (test != null && test.Id != null)
             {
                 List<Test> lstTest = new List<Test>();
@@ -165,6 +182,19 @@ public class TestsService
                 test = AudioFilesURL(lstTest).FirstOrDefault();
             }
             return test;
+        }
+        catch (Exception)
+        {
+            throw;
+        }
+    }
+
+    public async Task<List<Test>> GetAsyncBatchCloneTests(string tokenPrefix, string UserId)
+    {
+        try
+        {
+            var lstTests = await _repository.GetAsyncBatchCloneTests(tokenPrefix, UserId);
+            return lstTests;
         }
         catch (Exception)
         {

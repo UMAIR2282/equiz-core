@@ -46,6 +46,9 @@ namespace EQuiz.Utility
             claims.Add(new Claim("FullName", user.FullName));
             claims.Add(new Claim("Identifier", user.Identifier.ToString()));
             claims.Add(new Claim("Id", user.Id.ToString()));
+            claims.Add(new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()));
+            claims.Add(new Claim(ClaimTypes.Name, user.Email));
+
             claims.Add(new Claim(ClaimTypes.Role, roleName.ToString()));
             return claims;
         }

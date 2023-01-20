@@ -44,14 +44,19 @@ namespace EQuiz.DAL.Repositories
             return await _TestsCollection.Find(_ => true).ToListAsync();
         }
 
+        public async Task<List<Test>> GetAsyncByUser(string UserId)
+        {
+            return await _TestsCollection.Find(x => x.UserId == UserId).ToListAsync();
+        }
+
         public async Task<Test> GetAsync(string id)
         {
             return await _TestsCollection.Find(x => x.Id == id).FirstOrDefaultAsync();
         }
 
-        public async Task<Test> GetAsyncByToken(string Token)
+        public async Task<Test> GetAsyncByToken(string Token, string UserId)
         {
-            return await _TestsCollection.Find(x => x.token == Token).FirstOrDefaultAsync();
+            return await _TestsCollection.Find(x => x.token == Token && x.UserId == UserId).FirstOrDefaultAsync();
         }
 
         public async Task<string> UpsertTestAsync(Test test)
@@ -64,16 +69,18 @@ namespace EQuiz.DAL.Repositories
                     .Set(p => p.name, test.name)
                     .Set(p => p.additionalDetails, test.additionalDetails)
                     .Set(p => p.token, test.token)
+                    .Set(p => p.UserId, test.UserId)
+                    .Set(p => p.lastModifiedDate, DateTime.UtcNow)
                     .Set(p => p.questions, test.questions);
                 UpdateResult result = await _TestsCollection.UpdateOneAsync(filters, update, new UpdateOptions { IsUpsert = true });
 
-                
+
 
                 string testID = string.Empty;
 
                 if (result.UpsertedId != null)
                 {
-                    testID= result.UpsertedId.ToString();
+                    testID = result.UpsertedId.ToString();
                 }
                 else
                 {
@@ -104,6 +111,8 @@ namespace EQuiz.DAL.Repositories
                     .Set(p => p.name, data.name)
                     .Set(p => p.additionalDetails, data.additionalDetails)
                     .Set(p => p.token, data.token)
+                    .Set(p => p.UserId, data.UserId)
+                    .Set(p => p.lastModifiedDate, DateTime.UtcNow)
                     .Set(p => p.questions, data.questions);
 
                 await _TestsCollection.UpdateOneAsync(testIdAndQuestionIdFilter, update);
@@ -130,6 +139,22 @@ namespace EQuiz.DAL.Repositories
         public async Task RemoveAsync(string token)
         {
             await _TestsCollection.DeleteOneAsync(x => x.token == token);
+        }
+
+        public async Task<List<Test>> GetAsyncBatchCloneTests(string tokenPrefix, string userId)
+        {
+            try
+            {
+                var userFilter = Builders<Test>.Filter.Eq("UserId", userId);
+                var tokenFilter = Builders<Test>.Filter.Regex("token", "^" + tokenPrefix + ".*");
+                var lstTests = await _TestsCollection.Find(Builders<Test>.Filter.And(userFilter, tokenFilter)).ToListAsync();
+
+                return lstTests;
+            }
+            catch (Exception ex)
+            {
+                return null;
+            }
         }
     }
 
