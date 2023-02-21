@@ -65,7 +65,7 @@ namespace EQuiz.Controllers
             try
             {
                 Test test = new Test();
-                string userId = "63b41fc16e17a0e72105d164";//User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
+                string userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
 
                 UserTest usertest = await _testsService.GetUserTestAsyncByToken(token, userId);
 
@@ -138,60 +138,22 @@ namespace EQuiz.Controllers
             }
         }
 
-        [HttpHead]
-        [Route("UserTestcms/test/{token}")]
-        public async Task<IActionResult> CheckTestExists(string token)
-        {
-            try
-            {
-                string userId = string.Empty;
-                if (_hostingEnvironment.IsDevelopment())
-                {
-                    userId = "63b41fc16e17a0e72105d164";
-                }
-                else
-                {
-                    userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
-                }
-                var test = await _testsService.GetAsyncByToken(token, userId);
-                if (test != null && !string.IsNullOrWhiteSpace(test.Id))
-                {
-                    return Ok();
-                }
-                else
-                {
-                    return NotFound();
-                }
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(StatusCodes.Status500InternalServerError, ex.StackTrace);
-            }
-        }
 
         [HttpPost]
         [Route("frontend/response/{token}")]
-        public async Task<IActionResult> CreateTest(string token, UserTest test)
+        public async Task<IActionResult> CreateTest(string token, UserTest response)
         {
             try
             {
-                string userId = string.Empty;
-                if (_hostingEnvironment.IsDevelopment())
-                {
-                    userId = "63b41fc16e17a0e72105d164";
-                }
-                else
-                {
-                    userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
-                }
+                string userId = userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
 
                 UserTest usertest = await _testsService.GetUserTestAsyncByToken(token, userId);
 
-                if (test != null && test.token != null)
+                if (response != null && response.token != null)
                 {
-                    if (test.questions != null && test.questions.Count > 0)
+                    if (response.questions != null && response.questions.Count > 0)
                     {
-                        foreach (var item in test.questions)
+                        foreach (var item in response.questions)
                         {
                             var question = usertest.questions.Where(x => x.sequenceId == item.sequenceId).FirstOrDefault();
                             if (question != null)
@@ -258,7 +220,7 @@ namespace EQuiz.Controllers
                         }
                     }
 
-                    var testID = await _testsService.UpsertUserTestAsync(test);
+                    var testID = await _testsService.UpsertUserTestAsync(response);
 
                     return Ok(new
                     {
@@ -280,370 +242,6 @@ namespace EQuiz.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, ex.StackTrace);
             }
         }
-
-        [HttpPut]
-        [Route("UserTestcms/test")]
-        public async Task<IActionResult> UpdateTest(Test test)
-        {
-            try
-            {
-                if (test != null && test.token != null)
-                {
-                    if (test.questions != null && test.questions.Count > 0)
-                    {
-                        foreach (var item in test.questions)
-                        {
-                            if (string.IsNullOrWhiteSpace(item.Id))
-                            {
-                                item.Id = Guid.NewGuid().ToString();
-                            }
-                        }
-                    }
-
-                    string userId = string.Empty;
-                    if (_hostingEnvironment.IsDevelopment())
-                    {
-                        userId = "63b41fc16e17a0e72105d164";
-                    }
-                    else
-                    {
-                        userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
-                    }
-                    test.UserId = userId;
-                    var testID = await _testsService.UpsertTestAsync(test);
-
-                    test = await _testsService.GetAsyncByToken(test.token, userId);
-
-                    string folderPath = Path.Combine(projectRootFolder.ToString(), ConfigFile.AudioRootFolder, testID);
-
-                    _audioFileProcessor.DeleteDirectory(folderPath);
-
-                    _audioFileProcessor.ProccessQuestions(test.questions, testID);
-
-                    return Ok(new
-                    {
-                        token = test.token,
-                        status_code = "UPDATE_TEST_PASSED"
-                    });
-                }
-
-                return Ok(new
-                {
-
-                    status_code = "UPDATE_TEST_FAILED"
-                });
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(StatusCodes.Status500InternalServerError, ex.StackTrace);
-            }
-        }
-
-        [HttpPatch]
-        [Route("UserTestcms/test/{token}")]
-        public async Task<IActionResult> UpdateTestFields(Test test, string token)
-        {
-            try
-            {
-                if (test != null)
-                {
-                    //if (test != null && test.questions != null && test.questions.Count > 0)
-                    //{
-                    //    foreach (var item in test.questions)
-                    //    {
-                    //        item.Id = Guid.NewGuid().ToString();
-                    //    }
-                    //}
-
-                    await _testsService.UpdateTestQuestion(test, token);
-                    string userId = string.Empty;
-                    if (_hostingEnvironment.IsDevelopment())
-                    {
-                        userId = "63b41fc16e17a0e72105d164";
-                    }
-                    else
-                    {
-                        userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
-                    }
-                    var newTest = await _testsService.GetAsyncByToken(test.token, userId);
-
-                    if (newTest != null && newTest.questions != null && newTest.questions.Count > 0)
-                    {
-                        string folderPath = Path.Combine(projectRootFolder.ToString(), ConfigFile.AudioRootFolder, newTest.Id);
-
-                        _audioFileProcessor.DeleteDirectory(folderPath);
-                    }
-                    _audioFileProcessor.ProccessQuestions(newTest.questions, newTest.Id);
-                    return Ok(new
-                    {
-                        token = token,
-                        status_code = "UPDATE_TEST_PATCH_PASSED"
-                    });
-                }
-                else
-                {
-                    return Ok(new
-                    {
-                        token = token,
-                        status_code = "UPDATE_TEST_PATCH_FAILED"
-                    });
-                }
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(StatusCodes.Status500InternalServerError, ex.StackTrace);
-            }
-        }
-
-        [HttpPost]
-        [Route("UserTestcms/test/clone/{token}")]
-        public async Task<IActionResult> CloneTest(string token, string testName, string testToken)
-        {
-            try
-            {
-                string userId = string.Empty;
-                if (_hostingEnvironment.IsDevelopment())
-                {
-                    userId = "63b41fc16e17a0e72105d164";
-                }
-                else
-                {
-                    userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
-                }
-
-                Test test = await _testsService.GetAsyncByToken(token, userId);
-
-                Test existingCloneTest = await _testsService.GetAsyncByToken(testToken, userId);
-                if (existingCloneTest != null && !string.IsNullOrWhiteSpace(existingCloneTest.Id))
-                {
-                    return Conflict(new
-                    {
-                        message = "Test alraedy exists with same token",
-                        status = "TEST_CLONE_FAILED"
-                    });
-                }
-                if (test != null)
-                {
-                    if (test.questions != null && test.questions.Count > 0)
-                    {
-                        foreach (var item in test.questions)
-                        {
-                            item.Id = Guid.NewGuid().ToString();
-                        }
-                    }
-                    test.Id = null;
-                    test.token = testToken;
-                    test.name = testName;
-                    var testID = await _testsService.UpsertTestAsync(test);
-
-                    test = await _testsService.GetAsyncByToken(testToken, userId);
-
-                    string folderPath = Path.Combine(projectRootFolder.ToString(), ConfigFile.AudioRootFolder, testID);
-
-                    _audioFileProcessor.DeleteDirectory(folderPath);
-
-                    _audioFileProcessor.ProccessQuestions(test.questions, testID);
-
-                    return Ok(new
-                    {
-                        token = test.token,
-                        status_code = "CLONE_TEST_SUCCESS"
-                    });
-                }
-                else
-                {
-                    return BadRequest(new
-                    {
-                        token = token,
-                        status_code = "CLONE_TEST_FAILED"
-                    });
-                }
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(StatusCodes.Status500InternalServerError, ex.StackTrace);
-            }
-        }
-
-        [HttpPost]
-        [Route("UserTestcms/test/batch/clone/{token}")]
-        public async Task<IActionResult> BatchCloneTest(string token, string titleCaption, string yearCaption, string classCaption, string blockCaption, string testTokenPrefix, int copiedTestTokenPrefixPoint)
-        {
-            try
-            {
-
-
-                string userId = string.Empty;
-                if (_hostingEnvironment.IsDevelopment())
-                {
-                    userId = "63b41fc16e17a0e72105d164";
-                }
-                else
-                {
-                    userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
-                }
-                string tokenPrefix = token.Substring(0, copiedTestTokenPrefixPoint);
-                List<Test> lstTest = await _testsService.GetAsyncBatchCloneTests(tokenPrefix, userId);
-
-                List<string> lstTokens = new List<string>();
-
-                if (lstTest != null && lstTest.Count > 0)
-                {
-                    foreach (var test in lstTest)
-                    {
-                        var props = Helper.SplitTestName(test.name);
-                        var newName = test.name;
-                        if ((char.IsDigit(test.token[test.token.Length - 1]) && string.Concat(test.token.Where(char.IsNumber)).Length == 3) && (props != null && props.ClassStr != null && props.YearStr != null && props.BlockStr != null) &&
-
-                            string.Concat(test.token.Where(char.IsNumber)) == string.Concat(props.YearStr.Where(char.IsNumber)) + string.Concat(props.ClassStr.Where(char.IsNumber)) + string.Concat(props.BlockStr.Where(char.IsNumber))
-                            )
-                        {
-                            newName = titleCaption + " " + yearCaption + " " + string.Concat(props.YearStr.Where(char.IsNumber)) + " " + classCaption + " " + string.Concat(props.ClassStr.Where(char.IsNumber)) + " " + blockCaption + " " + string.Concat(props.BlockStr.Where(char.IsNumber));
-                        }
-
-                        if (test.questions != null && test.questions.Count > 0)
-                        {
-                            foreach (var item in test.questions)
-                            {
-                                if (string.IsNullOrWhiteSpace(item.Id))
-                                {
-                                    item.Id = Guid.NewGuid().ToString();
-                                }
-                            }
-                        }
-                        test.UserId = userId;
-                        test.token = test.token.Replace(tokenPrefix, testTokenPrefix);
-                        test.name = newName;
-
-                        var testID = await _testsService.UpsertTestAsync(test);
-
-                        lstTokens.Add(test.token.Replace(tokenPrefix, testTokenPrefix));
-
-                        var newtest = await _testsService.GetAsyncByToken(test.token, userId);
-
-                        string folderPath = Path.Combine(projectRootFolder.ToString(), ConfigFile.AudioRootFolder, testID);
-
-                        _audioFileProcessor.DeleteDirectory(folderPath);
-
-                        _audioFileProcessor.ProccessQuestions(test.questions, testID);
-                    }
-                }
-                if (lstTokens != null && lstTokens.Count > 0)
-                {
-                    var tokensss = string.Join(",", lstTokens);
-                    return Ok(new
-                    {
-                        token = tokensss,
-                        total = lstTokens.Count,
-                        status_code = "CLONE_BATCH_TEST_SUCCESS"
-                    });
-                }
-                else
-                {
-                    return Ok(new
-                    {
-                        status_code = "CLONE_BATCH_TEST_FAILED",
-                    });
-                }
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(StatusCodes.Status500InternalServerError, ex.StackTrace);
-            }
-        }
-
-        [HttpDelete]
-        [Route("UserTestcms/test/{token}")]
-        public async Task<IActionResult> DeleteTest(string token)
-        {
-            try
-            {
-                string userId = string.Empty;
-                if (_hostingEnvironment.IsDevelopment())
-                {
-                    userId = "63b41fc16e17a0e72105d164";
-                }
-                else
-                {
-                    userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
-                }
-                var test = await _testsService.GetAsyncByToken(token, userId);
-
-                await _testsService.RemoveAsync(token);
-
-                if (test != null && test.questions != null && test.questions.Count > 0)
-                {
-                    foreach (var item in test.questions)
-                    {
-                        string folderPath = Path.Combine(projectRootFolder.ToString(), ConfigFile.AudioRootFolder, item.Id);
-
-                        System.IO.DirectoryInfo di = new DirectoryInfo(folderPath);
-                        if (di.Exists)
-                        {
-                            foreach (FileInfo file in di.GetFiles())
-                            {
-                                file.Delete();
-                            }
-                            foreach (DirectoryInfo dir in di.GetDirectories())
-                            {
-                                dir.Delete(true);
-                            }
-
-                            Directory.Delete(folderPath);
-                        }
-                    }
-                }
-                return Ok();
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(StatusCodes.Status500InternalServerError, ex.StackTrace);
-            }
-        }
-
-        /*
-        [HttpPost]
-        public void PlaySoud(string? base64String)
-        {
-            try
-            {
-                string filename = @"C:\Users\Zafarullah\Downloads\Music\HomeTwitter.mp3";
-                string tmp = "";
-
-                if (System.IO.File.Exists(filename))
-                {
-                    byte[] filebytes = System.IO.File.ReadAllBytes(filename);
-                    var path = projectRootFolder;
-
-                    string guidPath = Guid.NewGuid().ToString();
-                    string folderPath = Path.Combine(path.ToString(), "Resources", guidPath);
-                    if (!Directory.Exists(folderPath))
-                    {
-                        Directory.CreateDirectory(folderPath);
-                    }
-                    string resourcesPath = Path.Combine(folderPath, "Ping.wav");
-
-                    System.IO.File.WriteAllBytes(resourcesPath, filebytes);
-                }
-
-                //System.IO.File.WriteAllBytes(@"C:\Wrokspace\EQuiz Workspace\EQuiz\Logs", Convert.FromBase64String(base64String));
-            }
-            catch (Exception ex)
-            {
-
-                throw;
-            }
-
-            //byte[] audioBuffer = Convert.FromBase64String(base64String);
-
-            //using (MemoryStream ms = new MemoryStream(audioBuffer))
-            //{
-            //    //System.Media.SoundPlayer player = new System.Media.SoundPlayer(ms);
-            //    //player.Play();
-            //}
-        }
-*/
-
         #endregion
     }
 }
