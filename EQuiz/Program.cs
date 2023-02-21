@@ -41,6 +41,7 @@ builder.Services.AddSingleton<RefreshTokenService, RefreshTokenService>();
 
 //Test Repositry
 builder.Services.AddSingleton<IRepositoryTest<Test>, TestRepository>();
+builder.Services.AddSingleton<IRepositoryUserTest<UserTest>, UserTestRepository>();
 builder.Services.AddSingleton<TestsService, TestsService>();
 
 //BookRepository : 

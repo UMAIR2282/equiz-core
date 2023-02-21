@@ -30,7 +30,9 @@ namespace EQuiz.Controllers
 
         private readonly JWTValidator _JWTValidator;
 
-        public AuthController(UserService userService, RefreshTokenService refreshTokenService, IConfiguration configuration, IHttpContextAccessor httpContextAccessor, ILogger<AuthController> logger, JWTValidator jWTValidator)
+        private readonly ParticipantService _participantService;
+
+        public AuthController(UserService userService, RefreshTokenService refreshTokenService, IConfiguration configuration, IHttpContextAccessor httpContextAccessor, ILogger<AuthController> logger, JWTValidator jWTValidator, ParticipantService participantService)
         {
             _userService = userService;
             _refreshTokenService = refreshTokenService;
@@ -38,6 +40,7 @@ namespace EQuiz.Controllers
             _httpContextAccessor = httpContextAccessor;
             _logger = logger;
             _JWTValidator = jWTValidator;
+            _participantService = participantService;
         }
 
         #region CMS Auth Region
@@ -347,13 +350,11 @@ namespace EQuiz.Controllers
         {
             try
             {
-                var user = await _userService.GetAsyncByIdentifier(Identifier);
-
+                //var user = await _userService.GetAsyncByIdentifier(Identifier);
+                var user = await _participantService.GetAsyncByIdentifier(Identifier);
                 if (user != null)
-                {
-                    var roleName = (Roles)user.RoleId;
-
-                    var claims = _JWTValidator.ClaimsToList(user, roleName.ToString());
+                {    
+                    var claims = _JWTValidator.ParticipantClaimsToList(user.Identifier, user.Id, "Participant");
 
                     var token = _JWTValidator.CreateToken(claims);
                     var refToken = _JWTValidator.GenerateRefreshToken();

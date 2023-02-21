@@ -59,6 +59,11 @@ namespace EQuiz.DAL.Repositories
             return await _TestsCollection.Find(x => x.token == Token && x.UserId == UserId).FirstOrDefaultAsync();
         }
 
+        public async Task<Test> GetAsyncByToken(string Token)
+        {
+            return await _TestsCollection.Find(x => x.token == Token).FirstOrDefaultAsync();
+        }
+
         public async Task<string> UpsertTestAsync(Test test)
         {
             try
@@ -222,6 +227,68 @@ namespace EQuiz.DAL.Repositories
 
         }
 
+        public static UserTest CopyAllUserTestFieldsTo(object obj, object src)
+        {
+            UserTest updatedTest = new UserTest();
+            object? quesionsList = null;
+            object? additionalDetails = null;
+            Type tModelType = src.GetType();
+            BindingFlags flags = BindingFlags.Public | BindingFlags.Instance |
+                BindingFlags.SetField | BindingFlags.SetProperty;
+            PropertyInfo[] arrayPropertyInfos = tModelType.GetProperties(flags);
+
+            foreach (PropertyInfo property in arrayPropertyInfos)
+            {
+                PropertyInfo pi = obj.GetType().GetProperty(property.Name);
+                if (pi != null && pi.CanWrite && Convert.ChangeType(property.GetValue(src, null), pi.PropertyType) != null)
+                {
+                    if (property.Name == "questions")
+                    {
+                        quesionsList = Convert.ChangeType(property.GetValue(src, null), pi.PropertyType);
+                    }
+                    else if (property.Name == "additionalDetails")
+                    {
+                        additionalDetails = Convert.ChangeType(property.GetValue(src, null), pi.PropertyType);
+                    }
+                    else
+                    {
+                        pi.SetValue(obj, Convert.ChangeType(property.GetValue(src, null), pi.PropertyType), null);
+                    }
+                }
+            }
+
+            try
+            {
+                //List<Question> collection = new List<Question>((IEnumerable)quesionsList);
+
+                var newQuestions = ((IEnumerable)quesionsList).Cast<Question>().ToList();
+
+                var newAdditionalDetails = ((AdditionalDetails)additionalDetails);
+
+                updatedTest = ((UserTest)obj);
+
+                if (newQuestions != null)
+                {
+                    foreach (var item in newQuestions)
+                    {
+                        updatedTest.questions.Where(x => x.Id == item.Id).FirstOrDefault().CopyAllFieldsTo(item);
+                    }
+                }
+                if (newAdditionalDetails != null)
+                {
+                    //updatedTest.additionalDetails = newAdditionalDetails;
+                    updatedTest.additionalDetails.CopyAllFieldsTo(newAdditionalDetails);
+                }
+                var aaa = "";
+                return updatedTest;
+            }
+            catch (Exception ex)
+            {
+                return null;
+            }
+
+        }
+
         public static void CopyAllFieldsTo(this object obj, object src)
         {
             object? quesionsList = null;
@@ -272,7 +339,6 @@ namespace EQuiz.DAL.Repositories
             } while (index != -1);
         }
 
-
         public static IEnumerable<T> Replace<T>(this IEnumerable<T> source, T oldValue, T newValue)
         {
             if (source == null)
@@ -281,4 +347,5 @@ namespace EQuiz.DAL.Repositories
             return source.Select(x => EqualityComparer<T>.Default.Equals(x, oldValue) ? newValue : x);
         }
     }
+
 }

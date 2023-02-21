@@ -11,6 +11,8 @@ namespace EQuiz.Objects
 {
     // Root myDeserializedClass = JsonConvert.DeserializeObject<Root>(myJsonResponse);
 
+    #region Admin Test Region
+
     [BsonCollection("Tests")]
     public class Test
     {
@@ -61,47 +63,63 @@ namespace EQuiz.Objects
     public class Question
     {
         public string? Id { get; set; }
+        public int? sequenceId { get; set; }
         public string? promptEn { get; set; }
         public string? promptJa { get; set; }
         public bool isRequired { get; set; }
         public int score { get; set; }
         public string? interfaceTag { get; set; }
+
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public WordItem? wordItem { get; set; }
+
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public WordItems? wordItems { get; set; }
+
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public List<Pair>? pairs { get; set; }
+
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public SourceItem? sourceItem { get; set; }
-        
+
         public int sartingPos { get; set; }
         public int endingPos { get; set; }
         public bool isHideTheRest { get; set; }
+
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public List<TargetItem>? targetItems { get; set; }
+
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public FirstHeader? firstHeader { get; set; }
+
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public SecondHeader? secondHeader { get; set; }
+
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public ThirdHeader? thirdHeader { get; set; }
+
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public FourthHeader? fourthHeader { get; set; }
+
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public List<FirstHeaderItem>? firstHeaderItems { get; set; }
+
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public List<SecondHeaderItem>? secondHeaderItems { get; set; }
+
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public List<ThirdHeaderItem>? thirdHeaderItems { get; set; }
+
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public List<FourthHeaderItem>? fourthHeaderItems { get; set; }
+
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public List<IncorrectHeaderItem>? incorrectHeaderItems { get; set; }
     }
 
     public class Pair
     {
+        public int? sequenceId { get; set; }
         public string? firstAudioClip { get; set; }
         public string? firstName { get; set; }
         public string? firstFileName { get; set; }
@@ -115,6 +133,7 @@ namespace EQuiz.Objects
 
     public class WordItem
     {
+        public int? sequenceId { get; set; }
         public string? audioClip { get; set; }
         public string? name { get; set; }
         public string? fileName { get; set; }
@@ -123,6 +142,7 @@ namespace EQuiz.Objects
 
     public class WordItems
     {
+        public int? sequenceId { get; set; }
         //[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? audioClip { get; set; }
         //[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -134,6 +154,7 @@ namespace EQuiz.Objects
 
     public class SourceItem
     {
+        public int? sequenceId { get; set; }
         public string? audioClip { get; set; }
         public string? fileName { get; set; }
         public string? name { get; set; }
@@ -142,6 +163,7 @@ namespace EQuiz.Objects
 
     public class TargetItem
     {
+        public int? sequenceId { get; set; }
         public string? audioClip { get; set; }
         public string? fileName { get; set; }
         public string? name { get; set; }
@@ -150,6 +172,7 @@ namespace EQuiz.Objects
 
     public class FirstHeader
     {
+        public int? sequenceId { get; set; }
         public string? audioClip { get; set; }
         public string? name { get; set; }
         public string? fileName { get; set; }
@@ -158,6 +181,7 @@ namespace EQuiz.Objects
 
     public class FirstHeaderItem
     {
+        public int? sequenceId { get; set; }
         public string? audioClip { get; set; }
         public string? name { get; set; }
         public string? fileName { get; set; }
@@ -166,6 +190,7 @@ namespace EQuiz.Objects
 
     public class FourthHeader
     {
+        public int? sequenceId { get; set; }
         public string? audioClip { get; set; }
         public string? name { get; set; }
         public string? fileName { get; set; }
@@ -174,6 +199,7 @@ namespace EQuiz.Objects
 
     public class FourthHeaderItem
     {
+        public int? sequenceId { get; set; }
         public string? audioClip { get; set; }
         public string? name { get; set; }
         public string? fileName { get; set; }
@@ -182,6 +208,7 @@ namespace EQuiz.Objects
 
     public class IncorrectHeaderItem
     {
+        public int? sequenceId { get; set; }
         public string? audioClip { get; set; }
         public string? name { get; set; }
         public string? fileName { get; set; }
@@ -190,6 +217,7 @@ namespace EQuiz.Objects
 
     public class SecondHeader
     {
+        public int? sequenceId { get; set; }
         public string? audioClip { get; set; }
         public string? name { get; set; }
         public string? fileName { get; set; }
@@ -198,6 +226,7 @@ namespace EQuiz.Objects
 
     public class SecondHeaderItem
     {
+        public int? sequenceId { get; set; }
         public string? audioClip { get; set; }
         public string? name { get; set; }
         public string? fileName { get; set; }
@@ -206,6 +235,7 @@ namespace EQuiz.Objects
 
     public class ThirdHeader
     {
+        public int? sequenceId { get; set; }
         public string? audioClip { get; set; }
         public string? name { get; set; }
         public string? fileName { get; set; }
@@ -214,6 +244,7 @@ namespace EQuiz.Objects
 
     public class ThirdHeaderItem
     {
+        public int? sequenceId { get; set; }
         public string? audioClip { get; set; }
         public string? name { get; set; }
         public string? fileName { get; set; }
@@ -236,4 +267,126 @@ namespace EQuiz.Objects
         public string ClassStr { get; set; }
         public string BlockStr { get; set; }
     }
+
+    #endregion
+
+    #region Front End Test Region
+
+    [BsonCollection("UserTests")]
+    public class UserTest
+    {
+        [BsonId]
+        [BsonRepresentation(BsonType.ObjectId)]
+        public string? Id { get; set; }
+
+        [BsonRepresentation(BsonType.ObjectId)]
+        [BsonElement("TestId")]
+        public string? TestId { get; set; }
+
+        public string? name { get; set; }
+        public string? token { get; set; }
+        public DateTime? lastModifiedDate { get; set; }
+
+        [BsonRepresentation(BsonType.ObjectId)]
+        [BsonElement("UserId")]
+        public string? UserId { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public AdditionalDetails? additionalDetails { get; set; }
+
+        //[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public List<UserTestQuestion>? questions { get; set; }
+    }
+
+    public class UserTestQuestion : Question
+    {
+        public double? gainScore { get; set; }
+        public List<UserAttemptedChoices>? attemptedChoices { get; set; }
+        private string[]? RandomizedLetters;
+        public string[]? randomizedLetters
+        {
+            get { return RandomizedLetters; }
+            set { RandomizedLetters = value; }
+        }
+        public string? answer { get; set; }
+        public List<UserAnswer>? answers { get; set; }
+        public List<UserUnAttemptedTagsDNDPlain>? unAttemptedTagsDNDPlain { get; set; }
+        public List<UserSourceTag>? sourceTag { get; set; }
+        public List<UserTargetTag>? targetTag { get; set; }
+        public List<UserIncorrectTagsDNDPlain>? incorrectTagsDNDPlain { get; set; }
+        public List<unAttemptedTagsDNDBucket>? unAttemptedTagsDNDBucket { get; set; }
+        public List<firstHeaderTags>? firstHeaderTags { get; set; }
+        public List<secondHeaderTags>? secondHeaderTags { get; set; }
+        public List<thirdHeaderTags>? thirdHeaderTags { get; set; }
+        public List<fourthHeaderTags>? fourthHeaderTags { get; set; }
+        public List<incorrectTagsDNDBucket>? incorrectTagsDNDBucket { get; set; }
+
+    }
+
+    public class unAttemptedTagsDNDBucket
+    {
+        public int? randomizedSequenceId { get; set; }
+    }
+
+    public class firstHeaderTags
+    {
+        public int? randomizedSequenceId { get; set; }
+    }
+    public class secondHeaderTags
+    {
+        public int? randomizedSequenceId { get; set; }
+    }
+
+    public class thirdHeaderTags
+    {
+        public int? randomizedSequenceId { get; set; }
+    }
+
+    public class fourthHeaderTags
+    {
+        public int? randomizedSequenceId { get; set; }
+    }
+
+    public class incorrectTagsDNDBucket
+    {
+        public int? randomizedSequenceId { get; set; }
+        public int? bucketNumber { get; set; }
+    }
+
+    public class UserUnAttemptedTagsDNDPlain
+    {
+        public int? randomizedSequenceId { get; set; }
+    }
+
+    public class UserSourceTag
+    {
+        public int? randomizedSequenceId { get; set; }
+    }
+
+    public class UserTargetTag
+    {
+        public int? randomizedSequenceId { get; set; }
+    }
+
+    public class UserIncorrectTagsDNDPlain
+    {
+        public int? randomizedSequenceId { get; set; }
+    }
+
+    public class UserAnswer
+    {
+        public string? chosenAnswer { get; set; }
+        public int? randomizedSequenceId { get; set; }
+    }
+
+    public class UserAttemptedChoices
+    {
+        public string? item { get; set; }
+    }
+
+
+
+    #endregion
+
+
 }

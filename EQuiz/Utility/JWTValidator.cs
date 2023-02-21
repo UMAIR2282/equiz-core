@@ -53,6 +53,17 @@ namespace EQuiz.Utility
             return claims;
         }
 
+        [HttpGet]
+        public List<Claim> ParticipantClaimsToList(string Identifier, string id, string roleName)
+        {
+            var claims = new List<Claim>();
+            claims.Add(new Claim("Identifier", Identifier));
+            claims.Add(new Claim("Id", id.ToString()));
+            claims.Add(new Claim(ClaimTypes.NameIdentifier, id.ToString()));
+            claims.Add(new Claim(ClaimTypes.Role, roleName.ToString()));
+            return claims;
+        }
+
         public JwtSecurityToken CreateToken(List<Claim> authClaims)
         {
             var authSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["JWT:Secret"]));

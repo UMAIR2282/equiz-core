@@ -190,11 +190,106 @@ namespace EQuiz.Controllers
                 {
                     if (test.questions != null && test.questions.Count > 0)
                     {
+                        //int seqID = 1;
                         foreach (var item in test.questions)
                         {
                             if (string.IsNullOrWhiteSpace(item.Id))
                             {
                                 item.Id = Guid.NewGuid().ToString();
+                                
+                                //item.sequenceId = seqID++;
+
+                                //if (item.wordItem != null)
+                                //{
+                                //    item.wordItem.sequenceId = 1;
+                                //}
+
+                                //if (item.wordItems != null)
+                                //{
+                                //    item.wordItems.sequenceId = 1;
+                                //}
+
+                                //if (item.pairs != null && item.pairs.Count > 0)
+                                //{
+                                //    int pSeqID = 1;
+                                //    foreach (var pair in item.pairs)
+                                //    {
+                                //        pair.sequenceId = pSeqID++;
+                                //    }
+                                //}
+
+                                //if (item.sourceItem != null)
+                                //{
+                                //    item.sourceItem.sequenceId = 1;
+                                //}
+
+                                //if (item.targetItems != null && item.targetItems.Count > 0)
+                                //{
+                                //    int pSeqID = 1;
+                                //    foreach (var targetItem in item.targetItems)
+                                //    {
+                                //        targetItem.sequenceId = pSeqID++;
+                                //    }
+                                //}
+
+                                //if (item.firstHeader != null)
+                                //{
+                                //    item.firstHeader.sequenceId = 1;
+                                //}
+
+                                //if (item.secondHeader != null)
+                                //{
+                                //    item.secondHeader.sequenceId = 1;
+                                //}
+                                //if (item.thirdHeader != null)
+                                //{
+                                //    item.thirdHeader.sequenceId = 1;
+                                //}
+                                //if (item.fourthHeader != null)
+                                //{
+                                //    item.fourthHeader.sequenceId = 1;
+                                //}
+
+                                //if (item.firstHeaderItems != null && item.firstHeaderItems.Count > 0)
+                                //{
+                                //    int hSeqID = 1;
+                                //    foreach (var headerItem in item.firstHeaderItems)
+                                //    {
+                                //        headerItem.sequenceId = hSeqID++;
+                                //    }
+                                //}
+                                //if (item.secondHeaderItems != null && item.secondHeaderItems.Count > 0)
+                                //{
+                                //    int hSeqID = 1;
+                                //    foreach (var headerItem in item.secondHeaderItems)
+                                //    {
+                                //        headerItem.sequenceId = hSeqID++;
+                                //    }
+                                //}
+                                //if (item.thirdHeaderItems != null && item.thirdHeaderItems.Count > 0)
+                                //{
+                                //    int hSeqID = 1;
+                                //    foreach (var headerItem in item.thirdHeaderItems)
+                                //    {
+                                //        headerItem.sequenceId = hSeqID++;
+                                //    }
+                                //}
+                                //if (item.fourthHeaderItems != null && item.fourthHeaderItems.Count > 0)
+                                //{
+                                //    int hSeqID = 1;
+                                //    foreach (var headerItem in item.fourthHeaderItems)
+                                //    {
+                                //        headerItem.sequenceId = hSeqID++;
+                                //    }
+                                //}
+                                //if (item.incorrectHeaderItems != null && item.incorrectHeaderItems.Count > 0)
+                                //{
+                                //    int hSeqID = 1;
+                                //    foreach (var headerItem in item.incorrectHeaderItems)
+                                //    {
+                                //        headerItem.sequenceId = hSeqID++;
+                                //    }
+                                //}
                             }
                         }
                     }

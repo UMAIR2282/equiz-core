@@ -104,7 +104,32 @@ namespace EQuiz.DAL.Contracts
 
         public Task<T> GetAsyncByToken(string token, string userId);
 
+        public Task<T> GetAsyncByToken(string token);
+
         public Task<List<T>> GetAsyncBatchCloneTests(string tokenPrefix, string userId);
 
+    }
+
+    public interface IRepositoryUserTest<T>
+    {
+        public Task<string> UpsertTestAsync(T _object);
+
+        public Task UpdateTestQuestion(T _object);
+
+        public Task CreateAsync(T _object);
+
+        public Task RemoveAsync(string token);
+
+        public Task UpdateAsync(string id, T _object);
+
+        public Task<List<T>> GetAsync();
+
+        public Task<List<T>> GetAsyncByUser(string userId);
+
+        public Task<T> GetAsync(string id);
+
+        public Task<T> GetAsyncByToken(string token, string userId);
+
+        public Task<List<T>> GetAsyncBatchCloneTests(string tokenPrefix, string userId);
     }
 }

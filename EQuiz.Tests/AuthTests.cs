@@ -20,6 +20,7 @@ namespace EQuiz.Tests
         private IHttpContextAccessor _httpContextAccessor;
 
         private UserService _userService;
+        private ParticipantService _participantService;
         private RefreshTokenService _refreshTokenService;
         private ILogger<AuthController> _logger;
 
@@ -31,19 +32,22 @@ namespace EQuiz.Tests
         {
             var mockLogger = new Mock<ILogger<AuthController>>();
             var mockUserRepository = new Mock<IRepositoryUser<User>>();
+            var mockParticipanRepository = new Mock<IRepositoryParticipant<Participant>>();
             var mockRefreshTokenRepository = new Mock<IRepositoryRefreshToken<RefreshToken>>();
             var mockUserService = new Mock<UserService>(mockUserRepository.Object);
+            var mockParticipantService = new Mock<ParticipantService>(mockUserRepository.Object);
             var mockRefreshTokenService = new Mock<RefreshTokenService>(mockRefreshTokenRepository.Object);
             var mockIConfiguration = new Mock<IConfiguration>();
             var mockIHttpContextAccessor = new Mock<IHttpContextAccessor>();
             var mockJWTValidator = new Mock<JWTValidator>(mockIConfiguration.Object);
             _userService = mockUserService.Object;
+            _participantService = mockParticipantService.Object;
             _refreshTokenService = mockRefreshTokenService.Object;
             _configuration = mockIConfiguration.Object;
             _httpContextAccessor = mockIHttpContextAccessor.Object;
             _logger = mockLogger.Object;
             _JWTValidator = mockJWTValidator.Object;
-            _authController = new AuthController(_userService, _refreshTokenService, _configuration, _httpContextAccessor, _logger, _JWTValidator);
+            _authController = new AuthController(_userService, _refreshTokenService, _configuration, _httpContextAccessor, _logger, _JWTValidator, _participantService);
             _authController.ControllerContext.HttpContext = new DefaultHttpContext();
         }
         [Fact]

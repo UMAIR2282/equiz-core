@@ -1,0 +1,161 @@
+﻿using EQuiz.Objects;
+using EQuiz.DAL.Contracts;
+using EQuiz.DAL.Data;
+using EQuiz.DAL.Models;
+using Microsoft.Extensions.Options;
+using MongoDB.Driver;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using MongoDB.Bson;
+using System.Xml.Linq;
+using MongoDB.Driver.Core.Misc;
+using System.Reflection;
+using System.Collections;
+using static System.Net.Mime.MediaTypeNames;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
+
+namespace EQuiz.DAL.Repositories
+{
+    public class UserTestRepository : IRepositoryUserTest<UserTest>
+    {
+        private readonly IMongoCollection<UserTest> _TestsCollection;
+
+        public UserTestRepository(
+            IOptions<DatabaseSettings> eQuizDatabaseSettings)
+        {
+            var mongoClient = new MongoClient(
+                eQuizDatabaseSettings.Value.ConnectionString);
+
+            var mongoDatabase = mongoClient.GetDatabase(
+                eQuizDatabaseSettings.Value.DatabaseName);
+
+            var collectionName = (typeof(UserTest).GetCustomAttributes(typeof(BsonCollectionAttribute), true).FirstOrDefault()
+            as BsonCollectionAttribute).CollectionName;
+
+            _TestsCollection = mongoDatabase.GetCollection<UserTest>(collectionName);
+        }
+
+
+        public async Task<List<UserTest>> GetAsync()
+        {
+            return await _TestsCollection.Find(_ => true).ToListAsync();
+        }
+
+        public async Task<List<UserTest>> GetAsyncByUser(string UserId)
+        {
+            return await _TestsCollection.Find(x => x.UserId == UserId).ToListAsync();
+        }
+
+        public async Task<UserTest> GetAsync(string id)
+        {
+            return await _TestsCollection.Find(x => x.Id == id).FirstOrDefaultAsync();
+        }
+
+        public async Task<UserTest> GetAsyncByToken(string Token, string UserId)
+        {
+            return await _TestsCollection.Find(x => x.token == Token && x.UserId == UserId).FirstOrDefaultAsync();
+        }
+
+        public async Task<string> UpsertTestAsync(UserTest test)
+        {
+            try
+            {
+                var filters = Builders<UserTest>.Filter.Eq("token", test.token);
+
+                var update = Builders<UserTest>.Update
+                    .Set(p => p.name, test.name)
+                    .Set(p => p.TestId, test.TestId)
+                    .Set(p => p.additionalDetails, test.additionalDetails)
+                    .Set(p => p.token, test.token)
+                    .Set(p => p.UserId, test.UserId)
+                    .Set(p => p.lastModifiedDate, DateTime.UtcNow)
+                    .Set(p => p.questions, test.questions);
+                UpdateResult result = await _TestsCollection.UpdateOneAsync(filters, update, new UpdateOptions { IsUpsert = true });
+
+                string testID = string.Empty;
+
+                if (result.UpsertedId != null)
+                {
+                    testID = result.UpsertedId.ToString();
+                }
+                else
+                {
+                    var latestTestData = _TestsCollection.Find(filters).SingleOrDefault();
+                    testID = latestTestData.Id;
+                }
+                return testID;
+            }
+            catch (Exception ex)
+            {
+                return null;
+            }
+        }
+
+        public async Task UpdateTestQuestion(UserTest test)
+        {
+            try
+            {
+                var filter = Builders<UserTest>.Filter;
+                var testIdAndQuestionIdFilter = filter.And(
+                      filter.Eq(x => x.token, test.token));
+
+                var latestTestData = _TestsCollection.Find(testIdAndQuestionIdFilter).SingleOrDefault();
+
+                var data = ObjectExtensions.CopyAllUserTestFieldsTo(latestTestData, test);
+
+                var update = Builders<UserTest>.Update
+                    .Set(p => p.name, data.name)
+                    .Set(p => p.additionalDetails, data.additionalDetails)
+                    .Set(p => p.token, data.token)
+                    .Set(p => p.UserId, data.UserId)
+                    .Set(p => p.lastModifiedDate, DateTime.UtcNow)
+                    .Set(p => p.questions, data.questions);
+
+                await _TestsCollection.UpdateOneAsync(testIdAndQuestionIdFilter, update);
+
+            }
+            catch (Exception ex)
+            {
+
+                throw;
+            }
+
+        }
+
+        public async Task CreateAsync(UserTest newTest)
+        {
+            await _TestsCollection.InsertOneAsync(newTest);
+        }
+
+        public async Task UpdateAsync(string id, UserTest updatedTest)
+        {
+            await _TestsCollection.ReplaceOneAsync(x => x.Id == id, updatedTest);
+        }
+
+        public async Task RemoveAsync(string token)
+        {
+            await _TestsCollection.DeleteOneAsync(x => x.token == token);
+        }
+
+        public async Task<List<UserTest>> GetAsyncBatchCloneTests(string tokenPrefix, string userId)
+        {
+            try
+            {
+                var userFilter = Builders<UserTest>.Filter.Eq("UserId", userId);
+                var tokenFilter = Builders<UserTest>.Filter.Regex("token", "^" + tokenPrefix + ".*");
+                var lstTests = await _TestsCollection.Find(Builders<UserTest>.Filter.And(userFilter, tokenFilter)).ToListAsync();
+
+                return lstTests;
+            }
+            catch (Exception ex)
+            {
+                return null;
+            }
+        }
+    }
+
+    
+}
