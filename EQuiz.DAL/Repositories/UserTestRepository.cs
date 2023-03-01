@@ -59,11 +59,26 @@ namespace EQuiz.DAL.Repositories
             return await _TestsCollection.Find(x => x.token == Token && x.UserId == UserId).FirstOrDefaultAsync();
         }
 
+        public async Task<List<UserTest>> GetAsyncAllByToken(string Token)
+        {
+            return await _TestsCollection.Find(x => x.token == Token).ToListAsync();
+        }
+
+        public async Task<long> GetCompSubmissionsCount(string Token)
+        {
+            return await _TestsCollection.Find(x => x.token == Token && x.isFinished == true).CountAsync();
+        }
+
+        public async Task<long> GetInprogressSubmissionsCount(string Token)
+        {
+            return await _TestsCollection.Find(x => x.token == Token && x.isFinished == false).CountAsync();
+        }
+
         public async Task<string> UpsertTestAsync(UserTest test)
         {
             try
             {
-                var filters = Builders<UserTest>.Filter.Eq("token", test.token);
+                var filters = Builders<UserTest>.Filter.Where(s => s.token == test.token && s.UserId == test.UserId);
 
                 var update = Builders<UserTest>.Update
                     .Set(p => p.name, test.name)
@@ -72,7 +87,10 @@ namespace EQuiz.DAL.Repositories
                     .Set(p => p.token, test.token)
                     .Set(p => p.UserId, test.UserId)
                     .Set(p => p.lastModifiedDate, DateTime.UtcNow)
-                    .Set(p => p.questions, test.questions);
+                    .Set(p => p.questions, test.questions)
+                    .Set(p => p.isFinished, test.isFinished)
+                    .Set(p => p.finishedOn, test.finishedOn);
+
                 UpdateResult result = await _TestsCollection.UpdateOneAsync(filters, update, new UpdateOptions { IsUpsert = true });
 
                 string testID = string.Empty;
@@ -157,5 +175,5 @@ namespace EQuiz.DAL.Repositories
         }
     }
 
-    
+
 }

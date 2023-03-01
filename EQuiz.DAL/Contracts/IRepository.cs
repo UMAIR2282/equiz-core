@@ -130,6 +130,12 @@ namespace EQuiz.DAL.Contracts
 
         public Task<T> GetAsyncByToken(string token, string userId);
 
+        public Task<List<T>> GetAsyncAllByToken(string token);
+
+        public Task<long> GetCompSubmissionsCount(string token);
+
+        public Task<long> GetInprogressSubmissionsCount(string token);
+
         public Task<List<T>> GetAsyncBatchCloneTests(string tokenPrefix, string userId);
     }
 }

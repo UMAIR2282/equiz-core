@@ -1,10 +1,12 @@
 {
-  "id": "63f35fbb5191a920f0be6150",
+  "id": "63f623da5191a920f0beb5b9",
   "testId": "63ca1ce1e74062eb36fcdb85",
-  "name": "Tester Test",
-  "token": "se233",
-  "lastModifiedDate": "2023-02-20T11:55:37.831Z",
+  "name": "Serire Year 2 Class 3 Block 5",
+  "token": "se335",
+  "lastModifiedDate": "2023-02-27T10:07:00.642Z",
   "userId": "63b41fc16e17a0e72105d164",
+  "isFinished": true,
+  "finishedOn": "2023-02-27T15:17:58.207Z",
   "additionalDetails": {
     "timer": {
       "isEnabled": true,
@@ -251,7 +253,7 @@
       "gainScore": 0,
       "attemptedChoices": null,
       "randomizedLetters": null,
-      "answer": "Vine",
+      "answer": "Vine1",
       "answers": null,
       "unAttemptedTagsDNDPlain": null,
       "sourceTag": null,

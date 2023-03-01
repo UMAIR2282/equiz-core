@@ -129,6 +129,7 @@ namespace EQuiz.Objects
         public string? secondFileName { get; set; }
         public string? secondUrl { get; set; }
         public bool isRhymed { get; set; }
+        public bool? hasAnswered { get; set; } = false;
     }
 
     public class WordItem
@@ -260,6 +261,43 @@ namespace EQuiz.Objects
         public DateTime? lastModifiedDate { get; set; }
     }
 
+    public class TestHistoryViewModel
+    {
+        public string? testName { get; set; }
+        public string? testToken { get; set; }
+        public int? numCompletedQuestions { get; set; }
+        public int? totalNumQuestions { get; set; }
+        public decimal? score { get; set; }
+        public decimal? maxScore { get; set; }
+    }
+
+    public class Submission
+    {
+        public long completed { get; set; } = 0;
+        public long inProgress { get; set; } = 0;
+    }
+
+    public class OverallPerformance
+    {
+        public decimal? maxScore { get; set; }
+        public decimal? averageScore { get; set; }
+        public decimal? averageTime { get; set; }
+        public List<AverageScoreByQuestion>? averageScoreByQuestion { get; set; }
+        public List<TotalScore>? totalScore { get; set; }
+    }
+
+    public class AverageScoreByQuestion
+    {
+        public string? labels { get; set; }
+        public decimal? data { get; set; }
+    }
+
+    public class TotalScore
+    {
+        public string? labels { get; set; }
+        public decimal? data { get; set; }
+    }
+
     public class TestClassProps
     {
         public string Name { get; set; }
@@ -296,10 +334,22 @@ namespace EQuiz.Objects
 
         //[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public List<UserTestQuestion>? questions { get; set; }
+        public bool? isFinished { get; set; } = false;
+        public DateTime? finishedOn { get; set; }
+
+    }
+    public class UserTestViewModel
+    {
+        public UserTest userTest { get; set; }
+        public decimal? TotalScoregained { get; set; }
+
+        public double AvergaeTimeSpent { get; set; } = 0;
     }
 
     public class UserTestQuestion : Question
     {
+        public bool? hasAnswered { get; set; } = false;
+        public bool? isCorrect { get; set; } = false;
         public double? gainScore { get; set; }
         public List<UserAttemptedChoices>? attemptedChoices { get; set; }
         private string[]? RandomizedLetters;

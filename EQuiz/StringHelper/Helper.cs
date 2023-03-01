@@ -1,4 +1,6 @@
 ﻿using EQuiz.Objects;
+using System.Linq;
+using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -95,7 +97,7 @@ namespace EQuiz.StringHelper
             }
         }
 
-
+        
     }
 
     public class KeyGenerator

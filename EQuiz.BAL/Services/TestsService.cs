@@ -304,6 +304,59 @@ public class TestsService
         }
     }
 
+    public async Task<List<UserTest>> GetUserTestsResponseHistory(string UserId)
+    {
+        try
+        {
+            List<UserTest> lstTest = await _userTestRepository.GetAsyncByUser(UserId);
+            return lstTest;
+        }
+        catch (Exception)
+        {
+            throw;
+        }
+    }
+
+    public async Task<List<UserTest>> GetAsyncAllByToken(string token)
+    {
+        try
+        {
+            List<UserTest> lstTest = await _userTestRepository.GetAsyncAllByToken(token);
+            return lstTest;
+        }
+        catch (Exception)
+        {
+            throw;
+        }
+    }
+
+    public async Task<long> GetCompSubmissionsCount(string token)
+    {
+        try
+        {
+            var lstTestCount = await _userTestRepository.GetCompSubmissionsCount(token);
+            return lstTestCount;
+        }
+        catch (Exception)
+        {
+            throw;
+        }
+    }
+
+    public async Task<long> GetInprogressSubmissionsCount(string token)
+    {
+        try
+        {
+            var lstTestCount = await _userTestRepository.GetInprogressSubmissionsCount(token);
+            return lstTestCount;
+        }
+        catch (Exception)
+        {
+            throw;
+        }
+    }
+    //GetCompSubmissionsCount
+
     public async Task<UserTest> GetUserTestAsyncByToken(string token, string UserId)
     {
         try
