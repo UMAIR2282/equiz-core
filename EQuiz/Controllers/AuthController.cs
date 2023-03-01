@@ -102,17 +102,17 @@ namespace EQuiz.Controllers
                     }
 
                     return Ok(new
-                    {
-                        accessToken = new JwtSecurityTokenHandler().WriteToken(token),
-                        refreshToken = refToken,
-                        status_code = Resources.Resources.CMSAuthSuccessStatusCode
-                    });
+                        AuthDto {
+                            accessToken = new JwtSecurityTokenHandler().WriteToken(token),
+                            refreshToken = refToken,
+                            status_code = Resources.Resources.CMSAuthSuccessStatusCode
+                        });
                 }
 
                 Response.StatusCode = (int)HttpStatusCode.Unauthorized;
 
                 return Unauthorized(new
-                {
+                 AuthDto {
                     message = Resources.Resources.CMSAuthFailureMessage,
                     status_code = Resources.Resources.CMSAuthFailureStatusCode
                 });

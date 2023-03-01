@@ -11,6 +11,7 @@ using Microsoft.Extensions.Configuration;
 using System.Threading.Tasks;
 using System.Net.Http;
 using System.Web.Http;
+using System.Collections.Generic;
 
 namespace EQuiz.Tests
 {
@@ -24,26 +25,40 @@ namespace EQuiz.Tests
         private RefreshTokenService _refreshTokenService;
         private ILogger<AuthController> _logger;
 
+        private Mock<IRepositoryUser<User>> _mockUserRepository;
+
         private JWTValidator _JWTValidator;
 
         private AuthController _authController = null;
 
         public void InitializeController()
         {
+            var inMemorySettings = new Dictionary<string, string> {
+                                            {"JWT:Secret", "JWTRefreshTokenHIGHsecuredPasswordVVVp1OH7Xzyr"},
+                                            {"JWT:TokenValidityInMinutes", "60"},
+                                            {"JWT:RefreshTokenValidityInDays", "7"},
+                                            {"JWT:ValidIssuer", "JWTTestIssuer" },
+                                            {"JWT:ValidAudience", "JWTTestAudience" }
+                                        };
+
+            IConfiguration _configuration = new ConfigurationBuilder()
+                .AddInMemoryCollection(inMemorySettings)
+                .Build();
+
+
+            _mockUserRepository = new Mock<IRepositoryUser<User>>();
+
             var mockLogger = new Mock<ILogger<AuthController>>();
-            var mockUserRepository = new Mock<IRepositoryUser<User>>();
             var mockParticipanRepository = new Mock<IRepositoryParticipant<Participant>>();
             var mockRefreshTokenRepository = new Mock<IRepositoryRefreshToken<RefreshToken>>();
-            var mockUserService = new Mock<UserService>(mockUserRepository.Object);
-            var mockParticipantService = new Mock<ParticipantService>(mockUserRepository.Object);
+            var mockUserService = new Mock<UserService>(_mockUserRepository.Object);
+            var mockParticipantService = new Mock<ParticipantService>(mockParticipanRepository.Object);
             var mockRefreshTokenService = new Mock<RefreshTokenService>(mockRefreshTokenRepository.Object);
-            var mockIConfiguration = new Mock<IConfiguration>();
             var mockIHttpContextAccessor = new Mock<IHttpContextAccessor>();
-            var mockJWTValidator = new Mock<JWTValidator>(mockIConfiguration.Object);
+            var mockJWTValidator = new Mock<JWTValidator>(_configuration);
             _userService = mockUserService.Object;
             _participantService = mockParticipantService.Object;
             _refreshTokenService = mockRefreshTokenService.Object;
-            _configuration = mockIConfiguration.Object;
             _httpContextAccessor = mockIHttpContextAccessor.Object;
             _logger = mockLogger.Object;
             _JWTValidator = mockJWTValidator.Object;
@@ -51,20 +66,45 @@ namespace EQuiz.Tests
             _authController.ControllerContext.HttpContext = new DefaultHttpContext();
         }
         [Fact]
-        public async Task PostCMSAuth()
+        public async Task PostCMSAuthLoginSuccess()
         {
-            if(_authController == null)
+            if (_authController == null)
+            {
+                InitializeController();
+            }
+            string id = "123456";
+            string email = "test@example.com";
+            string password = "A@123456";
+            string fullName = "Test User";
+
+            _mockUserRepository.Setup(x => x.GetAsyncByEmail(It.IsAny<string>())).ReturnsAsync(new User { Email = email, FullName = fullName, Identifier = id, Id = id});
+            _mockUserRepository.Setup(x => x.GetAsyncByEmailPassword(It.IsAny<string>(), It.IsAny<string>())).ReturnsAsync(new User { Email = email });
+
+            var result = await _authController?.Login(email, password) as Microsoft.AspNetCore.Mvc.ObjectResult;
+            Assert.NotNull(result);
+            var value = result?.Value as AuthDto;
+
+            Assert.NotNull(value);
+            Assert.NotNull(value?.accessToken);
+            Assert.NotNull(value?.refreshToken);
+            Assert.Equal(Resources.Resources.CMSAuthSuccessStatusCode, value?.status_code);
+        }
+        [Fact]
+        public async Task PostCMSAuthLoginFailed()
+        {
+            if (_authController == null)
             {
                 InitializeController();
             }
             string email = "test@example.com";
             string password = "A@123456";
+
             var result = await _authController?.Login(email, password) as Microsoft.AspNetCore.Mvc.UnauthorizedObjectResult;
             var value = result?.Value as AuthDto;
 
             Assert.NotNull(value);
-            Assert.Equal("Incorrect Login credentials. Please try again!", value?.message);
-            Assert.Equal("LOGIN_FAILURE", value?.status_code);
+            Assert.Equal(Resources.Resources.CMSAuthFailureMessage, value?.message);
+            Assert.Equal(Resources.Resources.CMSAuthFailureStatusCode, value?.status_code);
             Assert.Equal(401, result?.StatusCode);
         }
     }
