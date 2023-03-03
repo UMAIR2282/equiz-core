@@ -9,9 +9,10 @@ using EQuiz.Utility;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using System.Threading.Tasks;
-using System.Net.Http;
-using System.Web.Http;
+using System.Security.Claims;
 using System.Collections.Generic;
+using System;
+using Microsoft.AspNetCore.Mvc;
 
 namespace EQuiz.Tests
 {
@@ -26,14 +27,23 @@ namespace EQuiz.Tests
         private ILogger<AuthController> _logger;
 
         private Mock<IRepositoryUser<User>> _mockUserRepository;
+        private Mock<IRepositoryRefreshToken<RefreshToken>> _mockRefreshTokenRepository;
 
         private JWTValidator _JWTValidator;
 
         private AuthController _authController = null;
+        private string _password;
+
+        private User _user;
 
         public void InitializeController()
         {
-            var inMemorySettings = new Dictionary<string, string> {
+            _password = "A@123456";
+            string id = "123456";
+            string email = "test@example.com";
+            string fullName = "Test User";
+
+            Dictionary<string, string> inMemorySettings = new Dictionary<string, string> {
                                             {"JWT:Secret", "JWTRefreshTokenHIGHsecuredPasswordVVVp1OH7Xzyr"},
                                             {"JWT:TokenValidityInMinutes", "60"},
                                             {"JWT:RefreshTokenValidityInDays", "7"},
@@ -47,23 +57,24 @@ namespace EQuiz.Tests
 
 
             _mockUserRepository = new Mock<IRepositoryUser<User>>();
+            _mockRefreshTokenRepository = new Mock<IRepositoryRefreshToken<RefreshToken>>();
 
             var mockLogger = new Mock<ILogger<AuthController>>();
             var mockParticipanRepository = new Mock<IRepositoryParticipant<Participant>>();
-            var mockRefreshTokenRepository = new Mock<IRepositoryRefreshToken<RefreshToken>>();
             var mockUserService = new Mock<UserService>(_mockUserRepository.Object);
             var mockParticipantService = new Mock<ParticipantService>(mockParticipanRepository.Object);
-            var mockRefreshTokenService = new Mock<RefreshTokenService>(mockRefreshTokenRepository.Object);
-            var mockIHttpContextAccessor = new Mock<IHttpContextAccessor>();
             var mockJWTValidator = new Mock<JWTValidator>(_configuration);
+
             _userService = mockUserService.Object;
             _participantService = mockParticipantService.Object;
-            _refreshTokenService = mockRefreshTokenService.Object;
-            _httpContextAccessor = mockIHttpContextAccessor.Object;
+            _refreshTokenService = new RefreshTokenService(_mockRefreshTokenRepository.Object);
+            _httpContextAccessor = new HttpContextAccessor();
             _logger = mockLogger.Object;
             _JWTValidator = mockJWTValidator.Object;
             _authController = new AuthController(_userService, _refreshTokenService, _configuration, _httpContextAccessor, _logger, _JWTValidator, _participantService);
             _authController.ControllerContext.HttpContext = new DefaultHttpContext();
+            _httpContextAccessor.HttpContext = new DefaultHttpContext();
+            _user = new User { Email = email, FullName = fullName, Identifier = id, Id = id, RoleId = 2 };
         }
         [Fact]
         public async Task PostCMSAuthLoginSuccess()
@@ -72,15 +83,11 @@ namespace EQuiz.Tests
             {
                 InitializeController();
             }
-            string id = "123456";
-            string email = "test@example.com";
-            string password = "A@123456";
-            string fullName = "Test User";
 
-            _mockUserRepository.Setup(x => x.GetAsyncByEmail(It.IsAny<string>())).ReturnsAsync(new User { Email = email, FullName = fullName, Identifier = id, Id = id});
-            _mockUserRepository.Setup(x => x.GetAsyncByEmailPassword(It.IsAny<string>(), It.IsAny<string>())).ReturnsAsync(new User { Email = email });
+            _mockUserRepository.Setup(x => x.GetAsyncByEmail(It.IsAny<string>())).ReturnsAsync(_user);
+            _mockUserRepository.Setup(x => x.GetAsyncByEmailPassword(It.IsAny<string>(), It.IsAny<string>())).ReturnsAsync(new User { Email = _user.Email });
 
-            var result = await _authController?.Login(email, password) as Microsoft.AspNetCore.Mvc.ObjectResult;
+            var result = await _authController?.Login(_user.Email, _password) as Microsoft.AspNetCore.Mvc.ObjectResult;
             Assert.NotNull(result);
             var value = result?.Value as AuthDto;
 
@@ -97,15 +104,122 @@ namespace EQuiz.Tests
                 InitializeController();
             }
             string email = "test@example.com";
-            string password = "A@123456";
 
-            var result = await _authController?.Login(email, password) as Microsoft.AspNetCore.Mvc.UnauthorizedObjectResult;
+            var result = await _authController?.Login(email, _password) as Microsoft.AspNetCore.Mvc.UnauthorizedObjectResult;
             var value = result?.Value as AuthDto;
 
             Assert.NotNull(value);
             Assert.Equal(Resources.Resources.CMSAuthFailureMessage, value?.message);
             Assert.Equal(Resources.Resources.CMSAuthFailureStatusCode, value?.status_code);
             Assert.Equal(401, result?.StatusCode);
+        }
+        [Fact]
+        public async Task PatchCMSAuthMakeRefreshTokenVoid()
+        {
+            if (_authController == null)
+            {
+                InitializeController();
+            }
+            string refreshToken = "DkSb1pn5LRh/md9jJOE2awmOZKCt/LRziaAft4DW0YImOkSl+1HlueG98P9ZNZZwC8ZW6GhEmJ5JXfK4O6VRGA==";
+            string accessToken = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJFbWFpbCI6InRlc3RAZXhhbXBsZS5jb20iLCJGdWxsTmFtZSI6IlRlc3QgVXNlciIsIklkZW50aWZpZXIiOiIxMjM0NTYiLCJJZCI6IjEyMzQ1NiIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL25hbWVpZGVudGlmaWVyIjoiMTIzNDU2IiwiaHR0cDovL3NjaGVtYXMueG1sc29hcC5vcmcvd3MvMjAwNS8wNS9pZGVudGl0eS9jbGFpbXMvbmFtZSI6InRlc3RAZXhhbXBsZS5jb20iLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJBZG1pbmlzdHJhdG9yIiwiZXhwIjoxNjc3Njc4NzM2LCJpc3MiOiJKV1RUZXN0SXNzdWVyIiwiYXVkIjoiSldUVGVzdEF1ZGllbmNlIn0.TAn-NmBq-YGPChWVBOWlgjradzT4NPGRMhgT7xwU90k";
+            string ip = "192.168.0.1";
+
+            _httpContextAccessor.HttpContext.Request.Headers.Add("Authorization", "Bearer " + accessToken);
+
+            var result = await _authController?.MakeRefreshTokenVoid(refreshToken, ip);
+            Assert.NotNull(result);
+            /*var value = result?.Value as AuthDto;
+
+            Assert.NotNull(value);
+            Assert.Equal(Resources.Resources.CMSAuthFailureMessage, value?.message);
+            Assert.Equal(Resources.Resources.CMSAuthFailureStatusCode, value?.status_code);
+            Assert.Equal(401, result?.StatusCode);*/
+        }
+
+
+        [Fact]
+        public async Task RegenrateTokenUsingRefreshToken_WithValidRefreshToken_ReturnsOk()
+        {
+            if (_authController == null)
+            {
+                InitializeController();
+            }
+            // Arrange
+            string refreshToken = "DkSb1pn5LRh/md9jJOE2awmOZKCt/LRziaAft4DW0YImOkSl+1HlueG98P9ZNZZwC8ZW6GhEmJ5JXfK4O6VRGA==";
+            string accessToken = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJFbWFpbCI6InRlc3RAZXhhbXBsZS5jb20iLCJGdWxsTmFtZSI6IlRlc3QgVXNlciIsIklkZW50aWZpZXIiOiIxMjM0NTYiLCJJZCI6IjEyMzQ1NiIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL25hbWVpZGVudGlmaWVyIjoiMTIzNDU2IiwiaHR0cDovL3NjaGVtYXMueG1sc29hcC5vcmcvd3MvMjAwNS8wNS9pZGVudGl0eS9jbGFpbXMvbmFtZSI6InRlc3RAZXhhbXBsZS5jb20iLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJBZG1pbmlzdHJhdG9yIiwiZXhwIjoxNjc3Njc4NzM2LCJpc3MiOiJKV1RUZXN0SXNzdWVyIiwiYXVkIjoiSldUVGVzdEF1ZGllbmNlIn0.TAn-NmBq-YGPChWVBOWlgjradzT4NPGRMhgT7xwU90k";
+            string ipAddress = "192.168.0.1";
+            var roleName = "UserRole";
+            var claims = new List<Claim>
+                {
+                    new Claim(ClaimTypes.NameIdentifier, _user.Id.ToString()),
+                    new Claim(ClaimTypes.Role, roleName)
+                };
+            var newRefreshToken = "new_refresh_token";
+            var refreshTokenValidityInDays = 7;
+            var expires = DateTime.UtcNow.AddDays(refreshTokenValidityInDays);
+            var refreshTokenModel = new RefreshToken
+            {
+                Token = refreshToken,
+                Expires = expires,
+                IsExpired = false,
+                UserId = _user.Id,
+            };
+
+            _mockRefreshTokenRepository.Setup(x => x.GetAsyncByToken(It.IsAny<string>())).ReturnsAsync(refreshTokenModel);
+            _mockUserRepository.Setup(x => x.GetAsync(It.IsAny<string>())).ReturnsAsync(_user);
+
+            // Act
+            var result = await _authController?.RegenrateTokenUsingRefreshToken(refreshToken, ipAddress);
+
+            // Assert
+            var okResult = Assert.IsType<ObjectResult>(result);
+            var resultValue = (okResult?.Value as AuthDto);
+            Assert.NotNull(resultValue?.accessToken);
+            Assert.NotNull(resultValue?.refreshToken);
+            Assert.Equal(Resources.Resources.CMSAuthRefreshTokenPostSuccessStatusCode, resultValue?.status_code);
+        }
+
+        [Fact]
+        public async Task RegisterUser_ReturnsOk()
+        {
+            if (_authController == null)
+            {
+                InitializeController();
+            }
+            // Arrange
+            string refreshToken = "DkSb1pn5LRh/md9jJOE2awmOZKCt/LRziaAft4DW0YImOkSl+1HlueG98P9ZNZZwC8ZW6GhEmJ5JXfK4O6VRGA==";
+            string accessToken = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJFbWFpbCI6InRlc3RAZXhhbXBsZS5jb20iLCJGdWxsTmFtZSI6IlRlc3QgVXNlciIsIklkZW50aWZpZXIiOiIxMjM0NTYiLCJJZCI6IjEyMzQ1NiIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL25hbWVpZGVudGlmaWVyIjoiMTIzNDU2IiwiaHR0cDovL3NjaGVtYXMueG1sc29hcC5vcmcvd3MvMjAwNS8wNS9pZGVudGl0eS9jbGFpbXMvbmFtZSI6InRlc3RAZXhhbXBsZS5jb20iLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJBZG1pbmlzdHJhdG9yIiwiZXhwIjoxNjc3Njc4NzM2LCJpc3MiOiJKV1RUZXN0SXNzdWVyIiwiYXVkIjoiSldUVGVzdEF1ZGllbmNlIn0.TAn-NmBq-YGPChWVBOWlgjradzT4NPGRMhgT7xwU90k";
+            string ipAddress = "192.168.0.1";
+            var roleName = "UserRole";
+            var claims = new List<Claim>
+                {
+                    new Claim(ClaimTypes.NameIdentifier, _user.Id.ToString()),
+                    new Claim(ClaimTypes.Role, roleName)
+                };
+            var newRefreshToken = "new_refresh_token";
+            var refreshTokenValidityInDays = 7;
+            var expires = DateTime.UtcNow.AddDays(refreshTokenValidityInDays);
+            var refreshTokenModel = new RefreshToken
+            {
+                Token = refreshToken,
+                Expires = expires,
+                IsExpired = false,
+                UserId = _user.Id,
+            };
+
+            _mockUserRepository.Setup(x => x.GetAsyncByEmail(It.IsAny<string>())).ReturnsAsync(null as User);
+            _mockRefreshTokenRepository.Setup(x => x.GetAsyncByToken(It.IsAny<string>())).ReturnsAsync(refreshTokenModel);
+            _mockUserRepository.Setup(x => x.CreateAsync(It.IsAny<User>()));
+
+            // Act
+            var result = await _authController?.Register(new User { Email = _user.Email, FullName = _user.FullName, Identifier = _user.Id, Id = _user.Id, RoleId = 2, Password = _password }); ;
+
+            // Assert
+            var okResult = Assert.IsType<OkObjectResult>(result);
+            var resultValue = (okResult?.Value as RegisterDto);
+            Assert.NotNull(resultValue?.Status);
+            Assert.NotNull(resultValue?.Identifier);
+            Assert.NotNull(resultValue?.Message);
         }
     }
 }
