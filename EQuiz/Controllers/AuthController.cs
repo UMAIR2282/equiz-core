@@ -280,7 +280,7 @@ namespace EQuiz.Controllers
 
                 await _refreshTokenService.UpdateAsync(_refreshToken.Id, _refreshToken);
 
-                return new ObjectResult(new
+                return new ObjectResult(new AuthDto
                 {
                     accessToken = new JwtSecurityTokenHandler().WriteToken(newAccessToken),
                     refreshToken = newRefreshToken,
@@ -315,7 +315,7 @@ namespace EQuiz.Controllers
                 if (!result)
                     return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "User creation failed! Please check user details and try again." });
 
-                return Ok(new
+                return Ok(new RegisterDto
                 {
                     Status = "Success",
                     Identifier = "Identifier",
