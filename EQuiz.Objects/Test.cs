@@ -359,6 +359,8 @@ namespace EQuiz.Objects
             set { RandomizedLetters = value; }
         }
         public string? answer { get; set; }
+        public string? firstWrongAttempt { get; set; }
+        public int? totalNoOfAttempts { get; set; } = 0;
         public List<UserAnswer>? answers { get; set; }
         public List<UserUnAttemptedTagsDNDPlain>? unAttemptedTagsDNDPlain { get; set; }
         public List<UserSourceTag>? sourceTag { get; set; }

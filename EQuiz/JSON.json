@@ -1,12 +1,10 @@
 {
-  "id": "63f623da5191a920f0beb5b9",
-  "testId": "63ca1ce1e74062eb36fcdb85",
+  "id": "6401da1b2caa1aedf48b45b0",
+  "testId": "63ca1d20e74062eb36fcdb97",
   "name": "Serire Year 2 Class 3 Block 5",
   "token": "se335",
-  "lastModifiedDate": "2023-02-27T10:07:00.642Z",
-  "userId": "63b41fc16e17a0e72105d164",
-  "isFinished": true,
-  "finishedOn": "2023-02-27T15:17:58.207Z",
+  "lastModifiedDate": "2023-03-05T12:36:44.926Z",
+  "userId": "63b41fc26e17a0e72105d165",
   "additionalDetails": {
     "timer": {
       "isEnabled": true,
@@ -24,10 +22,120 @@
   },
   "questions": [
     {
+      "hasAnswered": true,
+      "isCorrect": false,
+      "gainScore": 0,
+      "attemptedChoices": null,
+      "randomizedLetters": null,
+      "answer": "Vine2",
+      "firstWrongAttempt": null,
+      "totalNoOfAttempts": 2,
+      "answers": null,
+      "unAttemptedTagsDNDPlain": null,
+      "sourceTag": null,
+      "targetTag": null,
+      "incorrectTagsDNDPlain": null,
+      "unAttemptedTagsDNDBucket": null,
+      "firstHeaderTags": null,
+      "secondHeaderTags": null,
+      "thirdHeaderTags": null,
+      "fourthHeaderTags": null,
+      "incorrectTagsDNDBucket": null,
+      "id": "2883b2c5-3ce2-466c-950f-923572f89ea6",
+      "sequenceId": 1,
+      "promptEn": "English Prompt - Selector",
+      "promptJa": "ん",
+      "isRequired": true,
+      "score": 10,
+      "interfaceTag": "Selector",
+      "wordItem": {
+        "sequenceId": 1,
+        "audioClip": "AAAAHGZ0eXBNNEEgAAAAAE00QSBpc29tbA==",
+        "name": "Vine",
+        "fileName": "vine.m4a",
+        "url": "https://equiz.com/AudioResources/2883b2c5-3ce2-466c-950f-923572f89ea6/vine.m4a"
+      },
+      "sartingPos": 0,
+      "endingPos": 0,
+      "isHideTheRest": false
+    },
+    {
+      "hasAnswered": true,
+      "isCorrect": true,
+      "gainScore": 20,
+      "attemptedChoices": null,
+      "randomizedLetters": null,
+      "answer": "False",
+      "firstWrongAttempt": null,
+      "totalNoOfAttempts": 2,
+      "answers": [
+        {
+          "chosenAnswer": "false",
+          "randomizedSequenceId": 1
+        },
+        {
+          "chosenAnswer": "true",
+          "randomizedSequenceId": 2
+        }
+      ],
+      "unAttemptedTagsDNDPlain": null,
+      "sourceTag": null,
+      "targetTag": null,
+      "incorrectTagsDNDPlain": null,
+      "unAttemptedTagsDNDBucket": null,
+      "firstHeaderTags": null,
+      "secondHeaderTags": null,
+      "thirdHeaderTags": null,
+      "fourthHeaderTags": null,
+      "incorrectTagsDNDBucket": null,
+      "id": "9ab08b1f-6b4c-45fd-adcb-0687f27d1bf9",
+      "sequenceId": 3,
+      "promptEn": "English Prompt - Rhymification",
+      "promptJa": "こんにちは",
+      "isRequired": true,
+      "score": 20,
+      "interfaceTag": "Rhymification",
+      "pairs": [
+        {
+          "sequenceId": 1,
+          "firstAudioClip": "SUQzAwAAAAAfdlRFTkMAAAATAAAB//5MAAAAAAAAAZQ==",
+          "firstName": "Waste",
+          "firstFileName": "waste.mp3",
+          "firstUrl": "https://equiz.com/AudioResources/9ab08b1f-6b4c-45fd-adcb-0687f27d1bf9/waste.mp3",
+          "secondAudioClip": "SUQzAwAAAAAfdlRFTkMAAAATAAAB/==",
+          "secondName": "We",
+          "secondFileName": "we.mp3",
+          "secondUrl": "https://equiz.com/AudioResources/9ab08b1f-6b4c-45fd-adcb-0687f27d1bf9/we.mp3",
+          "isRhymed": false,
+          "hasAnswered": true
+        },
+        {
+          "sequenceId": 1,
+          "firstAudioClip": "SUQzAwAAAAAfdlRFTkMAAAATAAAB//5MAABl",
+          "firstName": "Whelp",
+          "firstFileName": "whelp.mp3",
+          "firstUrl": "https://equiz.com/AudioResources/9ab08b1f-6b4c-45fd-adcb-0687f27d1bf9/whelp.mp3",
+          "secondAudioClip": "SUQzAwAAAAAfdlRFTkMAAAATAAAB5MAGEAbQBlACAATQBQADMAVExBTgAAABcAAAHlUAUwAgAEUAbgBnAGwAaQBzAGgAVEFMQgAAAD0AAAAAAAGU",
+          "secondName": "Wind",
+          "secondFileName": "wind.mp3",
+          "secondUrl": "https://equiz.com/AudioResources/9ab08b1f-6b4c-45fd-adcb-0687f27d1bf9/wind.mp3",
+          "isRhymed": true,
+          "hasAnswered": true
+        }
+      ],
+      "sartingPos": 0,
+      "endingPos": 0,
+      "isHideTheRest": false
+    },
+    {
+      "hasAnswered": true,
+      "isCorrect": true,
       "gainScore": 0,
       "attemptedChoices": null,
       "randomizedLetters": null,
       "answer": null,
+      "firstWrongAttempt": null,
+      "totalNoOfAttempts": 2,
       "answers": null,
       "unAttemptedTagsDNDPlain": null,
       "sourceTag": null,
@@ -81,72 +189,14 @@
       ]
     },
     {
-      "gainScore": 0,
+      "hasAnswered": true,
+      "isCorrect": true,
+      "gainScore": 30,
       "attemptedChoices": null,
       "randomizedLetters": null,
       "answer": null,
-      "answers": [
-        {
-          "chosenAnswer": "false",
-          "randomizedSequenceId": 1
-        },
-        {
-          "chosenAnswer": "true",
-          "randomizedSequenceId": 2
-        }
-      ],
-      "unAttemptedTagsDNDPlain": null,
-      "sourceTag": null,
-      "targetTag": null,
-      "incorrectTagsDNDPlain": null,
-      "unAttemptedTagsDNDBucket": null,
-      "firstHeaderTags": null,
-      "secondHeaderTags": null,
-      "thirdHeaderTags": null,
-      "fourthHeaderTags": null,
-      "incorrectTagsDNDBucket": null,
-      "id": "9ab08b1f-6b4c-45fd-adcb-0687f27d1bf9",
-      "sequenceId": 3,
-      "promptEn": "English Prompt - Rhymification",
-      "promptJa": "こんにちは",
-      "isRequired": true,
-      "score": 20,
-      "interfaceTag": "Rhymification",
-      "pairs": [
-        {
-          "sequenceId": 1,
-          "firstAudioClip": "SUQzAwAAAAAfdlRFTkMAAAATAAAB//5MAAAAAAAAAZQ==",
-          "firstName": "Waste",
-          "firstFileName": "waste.mp3",
-          "firstUrl": "https://equiz.com/AudioResources/9ab08b1f-6b4c-45fd-adcb-0687f27d1bf9/waste.mp3",
-          "secondAudioClip": "SUQzAwAAAAAfdlRFTkMAAAATAAAB/==",
-          "secondName": "We",
-          "secondFileName": "we.mp3",
-          "secondUrl": "https://equiz.com/AudioResources/9ab08b1f-6b4c-45fd-adcb-0687f27d1bf9/we.mp3",
-          "isRhymed": false
-        },
-        {
-          "sequenceId": 1,
-          "firstAudioClip": "SUQzAwAAAAAfdlRFTkMAAAATAAAB//5MAABl",
-          "firstName": "Whelp",
-          "firstFileName": "whelp.mp3",
-          "firstUrl": "https://equiz.com/AudioResources/9ab08b1f-6b4c-45fd-adcb-0687f27d1bf9/whelp.mp3",
-          "secondAudioClip": "SUQzAwAAAAAfdlRFTkMAAAATAAAB5MAGEAbQBlACAATQBQADMAVExBTgAAABcAAAHlUAUwAgAEUAbgBnAGwAaQBzAGgAVEFMQgAAAD0AAAAAAAGU",
-          "secondName": "Wind",
-          "secondFileName": "wind.mp3",
-          "secondUrl": "https://equiz.com/AudioResources/9ab08b1f-6b4c-45fd-adcb-0687f27d1bf9/wind.mp3",
-          "isRhymed": true
-        }
-      ],
-      "sartingPos": 0,
-      "endingPos": 0,
-      "isHideTheRest": false
-    },
-    {
-      "gainScore": 0,
-      "attemptedChoices": null,
-      "randomizedLetters": null,
-      "answer": null,
+      "firstWrongAttempt": null,
+      "totalNoOfAttempts": 2,
       "answers": null,
       "unAttemptedTagsDNDPlain": null,
       "sourceTag": null,
@@ -250,44 +300,14 @@
       ]
     },
     {
-      "gainScore": 0,
-      "attemptedChoices": null,
-      "randomizedLetters": null,
-      "answer": "Vine1",
-      "answers": null,
-      "unAttemptedTagsDNDPlain": null,
-      "sourceTag": null,
-      "targetTag": null,
-      "incorrectTagsDNDPlain": null,
-      "unAttemptedTagsDNDBucket": null,
-      "firstHeaderTags": null,
-      "secondHeaderTags": null,
-      "thirdHeaderTags": null,
-      "fourthHeaderTags": null,
-      "incorrectTagsDNDBucket": null,
-      "id": "2883b2c5-3ce2-466c-950f-923572f89ea6",
-      "sequenceId": 1,
-      "promptEn": "English Prompt - Selector",
-      "promptJa": "ん",
-      "isRequired": true,
-      "score": 10,
-      "interfaceTag": "Selector",
-      "wordItem": {
-        "sequenceId": 1,
-        "audioClip": "AAAAHGZ0eXBNNEEgAAAAAE00QSBpc29tbA==",
-        "name": "Vine",
-        "fileName": "vine.m4a",
-        "url": "https://equiz.com/AudioResources/2883b2c5-3ce2-466c-950f-923572f89ea6/vine.m4a"
-      },
-      "sartingPos": 0,
-      "endingPos": 0,
-      "isHideTheRest": false
-    },
-    {
-      "gainScore": 0,
+      "hasAnswered": false,
+      "isCorrect": true,
+      "gainScore": 10,
       "attemptedChoices": null,
       "randomizedLetters": null,
       "answer": null,
+      "firstWrongAttempt": null,
+      "totalNoOfAttempts": 0,
       "answers": null,
       "unAttemptedTagsDNDPlain": null,
       "sourceTag": null,
@@ -317,5 +337,7 @@
       "endingPos": 0,
       "isHideTheRest": false
     }
-  ]
+  ],
+  "isFinished": true,
+  "finishedOn": "2023-03-05T12:35:21.523Z"
 }

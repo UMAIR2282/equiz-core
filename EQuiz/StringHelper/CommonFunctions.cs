@@ -53,6 +53,7 @@ namespace EQuiz.StringHelper
                             if (!string.IsNullOrWhiteSpace(item.answer))
                             {
                                 item.hasAnswered = true;
+                                item.totalNoOfAttempts = (question.totalNoOfAttempts != null ? question.totalNoOfAttempts : 0) + 1;
                             }
                             if (item.answer == question.wordItem.name)
                             {
@@ -63,6 +64,10 @@ namespace EQuiz.StringHelper
                             {
                                 item.gainScore = 0;
                                 item.isCorrect = false;
+                                if (string.IsNullOrWhiteSpace(question.wordItem.name))
+                                {
+                                    item.firstWrongAttempt = item.answer;
+                                }
                             }
                         }
                         else if (item.interfaceTag.ToLower() == "gamification")
@@ -78,6 +83,7 @@ namespace EQuiz.StringHelper
                             if (incorrect > 0)
                             {
                                 item.hasAnswered = true;
+                                item.totalNoOfAttempts = (question.totalNoOfAttempts != null ? question.totalNoOfAttempts : 0) + 1;
                                 //item.isCorrect = true;
                             }
                         }
@@ -93,16 +99,26 @@ namespace EQuiz.StringHelper
                                 {
                                     pair.hasAnswered = true;
                                     item.hasAnswered = true;
+                                    item.totalNoOfAttempts = (question.totalNoOfAttempts != null ? question.totalNoOfAttempts : 0) + 1;
+                                    item.answer = CommonFunctions.GetBool(givenanswer.chosenAnswer.ToLower()).ToString();
                                 }
                                 if (givenanswer != null && quesPair.isRhymed == CommonFunctions.GetBool(givenanswer.chosenAnswer.ToLower()))
                                 {
                                     correctAnsCount++;
-                                    item.isCorrect = true;
+
                                 }
                                 else
                                 {
-                                    item.isCorrect = false;
+                                    if (!Convert.ToBoolean(question.hasAnswered))
+                                    {
+                                        item.firstWrongAttempt = CommonFunctions.GetBool(givenanswer.chosenAnswer.ToLower()).ToString();
+                                    }
+                                    //item.isCorrect = false;
                                 }
+                            }
+                            if (correctAnsCount == question.pairs.Count)
+                            {
+                                item.isCorrect = true;
                             }
                             var score = question.score * (correctAnsCount / question.pairs.Count);
                             item.gainScore = score;
@@ -120,6 +136,7 @@ namespace EQuiz.StringHelper
                             if (incorrectAttempt > 0 || (item.targetItems != null && item.targetItems.Count > 0))
                             {
                                 item.hasAnswered = true;
+                                item.totalNoOfAttempts = (question.totalNoOfAttempts != null ? question.totalNoOfAttempts : 0) + 1;
                             }
                         }
                         else if (item.interfaceTag.ToLower() == "buckets")
@@ -144,6 +161,7 @@ namespace EQuiz.StringHelper
                             if (totalCorrect > 0)
                             {
                                 item.hasAnswered = true;
+                                item.totalNoOfAttempts = (question.totalNoOfAttempts != null ? question.totalNoOfAttempts : 0) + 1;
                             }
                         }
                     }
