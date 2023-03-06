@@ -116,11 +116,13 @@ namespace EQuiz.DAL.Repositories
         {
             try
             {
-                var filter = Builders<UserTest>.Filter;
-                var testIdAndQuestionIdFilter = filter.And(
-                      filter.Eq(x => x.token, test.token));
+                //var filter = Builders<UserTest>.Filter;
+                //var testIdAndQuestionIdFilter = filter.And(
+                //      filter.Eq(x => x.token, test.token));
 
-                var latestTestData = _TestsCollection.Find(testIdAndQuestionIdFilter).SingleOrDefault();
+                var filters = Builders<UserTest>.Filter.Where(s => s.token == test.token && s.UserId == test.UserId);
+
+                var latestTestData = _TestsCollection.Find(filters).SingleOrDefault();
 
                 var data = ObjectExtensions.CopyAllUserTestFieldsTo(latestTestData, test);
 
@@ -129,11 +131,11 @@ namespace EQuiz.DAL.Repositories
                     .Set(p => p.additionalDetails, data.additionalDetails)
                     .Set(p => p.token, data.token)
                     .Set(p => p.UserId, data.UserId)
+                    .Set(p => p.isFinished, data.isFinished)
+                    .Set(p => p.finishedOn, data.finishedOn)
                     .Set(p => p.lastModifiedDate, DateTime.UtcNow)
                     .Set(p => p.questions, data.questions);
-
-                await _TestsCollection.UpdateOneAsync(testIdAndQuestionIdFilter, update);
-
+                await _TestsCollection.UpdateOneAsync(filters, update);
             }
             catch (Exception ex)
             {

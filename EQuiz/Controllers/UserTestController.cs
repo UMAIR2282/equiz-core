@@ -267,6 +267,46 @@ namespace EQuiz.Controllers
             }
         }
 
+        [HttpPatch]
+        [Route("frontend/response/{token}")]
+        public async Task<IActionResult> UpdateTestFields(UserTest test, string token)
+        {
+            try
+            {
+                if (test != null)
+                {
+                    string userId = "63b41fc26e17a0e72105d165";// User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
+                    test.UserId = userId;
+
+                    
+                    UserTest usertest = await _testsService.GetUserTestAsyncByToken(token, userId);
+
+                    var response = CommonFunctions.CalculateFinalScore(test, usertest);
+
+                    await _testsService.UpdateUserTestQuestion(response, token);
+                    
+                    
+                    return Ok(new
+                    {
+                        token = token,
+                        status_code = "FRONTEND_UPDATE_PATCH_SUCCESS"
+                    });
+                }
+                else
+                {
+                    return Ok(new
+                    {
+                        token = token,
+                        status_code = "FRONTEND_UPDATE_PATCH_FAILED"
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.StackTrace);
+            }
+        }
+
         [HttpGet]
         [Route("frontend/response/history")]
         public async Task<IActionResult> ResponseHistory()
@@ -350,37 +390,43 @@ namespace EQuiz.Controllers
 
 
 
-            var newLstQuestions = userTestQuestions.GroupBy(t => new { ID = t.Id, Title = t.promptEn, seqId = t.sequenceId, interfaceTag = t.interfaceTag })
+            var newLstQuestions = userTestQuestions.GroupBy(t => new { Title = t.promptEn, seqId = t.sequenceId, interfaceTag = t.interfaceTag })
                 .Select(g => new
                 {
                     AverageScore = g.Average(p => p.gainScore),
-                    ID = g.Key.ID,
                     Title = g.Key.Title,
                     seqId = g.Key.seqId,
                 }).OrderBy(x => x.seqId).ToList();
 
-            var questionGroups = userTestQuestions.GroupBy(x => new { x.Id, interfaceTag = x.interfaceTag }).ToList();
+            var questionGroups = userTestQuestions.GroupBy(x => new { x.sequenceId, interfaceTag = x.interfaceTag }).ToList();
 
             var questions = new List<dynamic>();
 
             foreach (var item in questionGroups)
             {
-                var currentQuestions = userTestQuestions.Where(x => x.Id == item.Key.Id && x.interfaceTag == item.Key.interfaceTag).ToList();
+                var currentQuestions = userTestQuestions.Where(x => x.sequenceId == item.Key.sequenceId && x.interfaceTag == item.Key.interfaceTag).ToList();
 
                 var qmaxScore = currentQuestions != null && currentQuestions.Count > 0 ? currentQuestions.MaxBy(i => i.gainScore).gainScore : 0;
                 var qaverageScore = currentQuestions != null && currentQuestions.Count > 0 ? currentQuestions.Average(x => x.gainScore) : 0;
 
-                var selectorCorrect = currentQuestions.Where(x => x.interfaceTag.ToLower() == "selector").GroupBy(n => new { n.isCorrect, id = n.Id })
+                var selectorCorrect = currentQuestions.Where(x => x.interfaceTag.ToLower() == "selector").GroupBy(n => n.isCorrect)
                          .Select(n => new
                          {
                              isCorrect = n.Key,
                              Count = n.Count()
                          }).ToList();
 
+                dynamic selectorCorrectLabels = new List<dynamic>();
+                selectorCorrectLabels.Add("Correct");
+                selectorCorrectLabels.Add("Wrong");
 
+                dynamic selectorCorrectData = new List<dynamic>();
+                var correctCount = selectorCorrect.Where(x => x.isCorrect == true).Select(x => x.Count).FirstOrDefault();
+                var wrongCount = selectorCorrect.Where(x => x.isCorrect == false).Select(x => x.Count).FirstOrDefault();
+                selectorCorrectData.Add(correctCount);
+                selectorCorrectData.Add(wrongCount);
 
-
-                var totalAttempst = currentQuestions.GroupBy(n => new { n.interfaceTag, totalNoOfAttempts = n.totalNoOfAttempts, id = n.Id })
+                var totalAttempst = currentQuestions.GroupBy(n => new { n.interfaceTag, totalNoOfAttempts = n.totalNoOfAttempts })
                              .Select(n => new
                              {
                                  interfaceTag = n.Key,
@@ -388,7 +434,7 @@ namespace EQuiz.Controllers
                                  Count = n.Count()
                              }).ToList();
 
-                var commonMistakes1 = currentQuestions.Where(x => x.isCorrect == false).GroupBy(n => new { n.interfaceTag, id = n.Id, answer = n.answer })
+                var commonMistakes1 = currentQuestions.Where(x => x.isCorrect == false).GroupBy(n => new { n.interfaceTag, answer = n.answer })
                              .Select(n => new
                              {
                                  interfaceTag = n.Key,
@@ -401,21 +447,11 @@ namespace EQuiz.Controllers
 
                 foreach (var cques in commonMistakes1)
                 {
-                    dynamic label = new
-                    {
-                        cques.answer
-                    };
                     commonMistakeLabels.Add(cques.answer);
-                    dynamic data = new
-                    {
-                        cques.Count
-                    };
                     commonMistakeData.Add(cques.Count);
                 }
 
-
-
-                var fristWrongAttempst = currentQuestions.Where(x => x.isCorrect == false && !string.IsNullOrWhiteSpace(x.firstWrongAttempt)).GroupBy(n => new { n.interfaceTag, firstWrongAttempt = n.firstWrongAttempt, id = n.Id, answer = n.answer })
+                var fristWrongAttempst = currentQuestions.Where(x => x.isCorrect == false && !string.IsNullOrWhiteSpace(x.firstWrongAttempt)).GroupBy(n => new { n.interfaceTag, firstWrongAttempt = n.firstWrongAttempt, answer = n.answer })
                              .Select(n => new
                              {
                                  interfaceTag = n.Key,
@@ -424,8 +460,13 @@ namespace EQuiz.Controllers
                                  Count = n.Count()
                              }).ToList();
 
-                var lstMaxScoreGained = currentQuestions.GroupBy(t => new { ID = t.Id, Title = t.promptEn, seqId = t.sequenceId, interfaceTag = t.interfaceTag }, (key, g) => g.OrderByDescending(y => y.gainScore).First()).OrderBy(x => x.sequenceId).ToList();
+                var wrongAttemptsTitles = fristWrongAttempst.Select(x => x.firstWrongAttempt).ToArray();
+                var wrongAttemptsScores = fristWrongAttempst.Select(x => x.Count).ToArray();
 
+                var lstMaxScoreGained = currentQuestions.GroupBy(t => new { Title = t.promptEn, interfaceTag = t.interfaceTag }, (key, g) => g.OrderByDescending(y => y.gainScore).First()).OrderBy(x => x.sequenceId).ToList();
+
+                List<int> lstqno = new List<int>();
+                List<int> chartQuesRanges = new List<int>();
                 foreach (var questi in lstMaxScoreGained)
                 {
                     var questions1 = currentQuestions.Where(x => x.sequenceId == questi.sequenceId && x.Id == questi.Id).ToList();
@@ -437,15 +478,15 @@ namespace EQuiz.Controllers
                                  MetricCount = n.Count()
                              })
                              .OrderBy(n => n.MetricName);
+                    lstqno = new List<int>();
 
-                    List<int> lstqno = new List<int>();
                     for (int i = 0; i < 50; i = i + 5)
                     {
                         lstqno.Add(i);
                     }
 
 
-                    List<int> chartQuesRanges = new List<int>();
+                    chartQuesRanges = new List<int>();
 
                     for (int i = 0; i < lstqno.Count; i++)
                     {
@@ -455,14 +496,24 @@ namespace EQuiz.Controllers
                     }
                 }
 
+                List<int> totalNoOfAttempts = new List<int>();
+
+                for (int i = 0; i < lstqno.Count; i++)
+                {
+                    var data = lstqno[i];
+                    var scoreCount = totalAttempst.Where(x => x.totalNoOfAttempts >= data && x.totalNoOfAttempts <= (data + 4)).ToList().Count;
+                    totalNoOfAttempts.Add(scoreCount);
+                }
+
+
                 dynamic question = new
                 {
                     score = qmaxScore,
                     averageScore = qaverageScore,
                     scoreChart = new
                     {
-                        label = "",
-                        data = "",
+                        labels = new[] { lstqno },
+                        data = new[] { chartQuesRanges }
                     },
                     commonMistakes = new
                     {
@@ -471,78 +522,78 @@ namespace EQuiz.Controllers
                     },
                     totalNumOfAttempts = new
                     {
-                        label = "",
-                        data = "",
+                        label = new[] { lstqno },
+                        data = new[] { totalNoOfAttempts },
                     },
                     firstWrongAttempt = new
                     {
-                        label = "",
-                        data = "",
+                        label = new[] { wrongAttemptsTitles },
+                        data = new[] { wrongAttemptsScores },
                     },
                     selectorResult = new
                     {
-                        label = "",
-                        data = "",
+                        label = new[] { selectorCorrectLabels },
+                        data = new[] { selectorCorrectData },
                     },
                     firstBucketCommonMistakes = new
                     {
-                        label = "",
-                        data = "",
+                        label = new[] { "" },
+                        data = new[] { "" },
                     },
                     secondBucketCommonMistakes = new
                     {
-                        label = "",
-                        data = "",
+                        label = new[] { "" },
+                        data = new[] { "" },
                     },
                     thirdBucketCommonMistakes = new
                     {
-                        label = "",
-                        data = "",
+                        label = new[] { "" },
+                        data = new[] { "" },
                     },
                     fourthBucketCommonMistakes = new
                     {
-                        label = "",
-                        data = "",
+                        label = new[] { "" },
+                        data = new[] { "" },
                     },
                     firstBucketFirstWrongAttempt = new
                     {
-                        label = "",
-                        data = "",
+                        label = new[] { "" },
+                        data = "    ",
                     },
                     secondBucketFirstWrongAttempt = new
                     {
-                        label = "",
-                        data = "",
+                        label = new[] { "" },
+                        data = new[] { "" },
                     },
                     thirdBucketFirstWrongAttempt = new
                     {
-                        label = "",
-                        data = "",
+                        label = new[] { "" },
+                        data = new[] { "" },
                     },
                     fourthBucketFirstWrongAttempt = new
                     {
-                        label = "",
-                        data = "",
+                        label = new[] { "" },
+                        data = new[] { "" },
                     },
                     firstBucketTotalNumOfAttempts = new
                     {
-                        label = "",
-                        data = "",
+                        label = new[] { "" },
+                        data = new[] { "" },
                     },
                     secondBucketTotalNumOfAttempts = new
                     {
-                        label = "",
-                        data = "",
+                        label = new[] { "" },
+                        data = new[] { "" },
                     },
                     thirdBucketTotalNumOfAttempts = new
                     {
-                        label = "",
-                        data = "",
+                        label = new[] { "" },
+                        data = new[] { "" },
                     },
                     fourthBucketTotalNumOfAttempts = new
                     {
-                        label = "",
-                        data = "",
+                        label = new[] { "" },
+                        data = new[] { "" },
                     },
                 };
                 questions.Add(question);

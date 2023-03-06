@@ -304,6 +304,19 @@ public class TestsService
         }
     }
 
+    public async Task UpdateUserTestQuestion(UserTest test, string token)
+    {
+        try
+        {
+            test.token = token;
+            await _userTestRepository.UpdateTestQuestion(test);
+        }
+        catch (Exception)
+        {
+            throw;
+        }
+    }
+
     public async Task<List<UserTest>> GetUserTestsResponseHistory(string UserId)
     {
         try

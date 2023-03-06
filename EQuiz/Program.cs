@@ -48,6 +48,10 @@ builder.Services.AddSingleton<TestsService, TestsService>();
 builder.Services.AddSingleton<IRepositoryEQuiz<Book>, BookRepository>();
 builder.Services.AddSingleton<BooksService, BooksService>();
 
+//QuestionModeRepository : 
+builder.Services.AddSingleton<IRepositoryQuestionMode<QuestionMode>, QuestionModeRepository>();
+builder.Services.AddSingleton<QuestionModesService, QuestionModesService>();
+
 builder.Services.AddSingleton<JWTValidator, JWTValidator>();
 
 builder.Services.AddSingleton<AudioFilesProcessor, AudioFilesProcessor>();

@@ -240,7 +240,25 @@ namespace EQuiz.DAL.Repositories
             foreach (PropertyInfo property in arrayPropertyInfos)
             {
                 PropertyInfo pi = obj.GetType().GetProperty(property.Name);
-                if (pi != null && pi.CanWrite && Convert.ChangeType(property.GetValue(src, null), pi.PropertyType) != null)
+
+                var vall = property.GetValue(src, null);
+                var PropertyType = pi.PropertyType;
+
+                bool canChangeType = false;
+                try
+                {
+                    var changeType = Convert.ChangeType(property.GetValue(src, null), pi.PropertyType);
+                    if (changeType != null)
+                    {
+                        canChangeType = true;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    canChangeType = false;
+                }
+
+                if (pi != null && pi.CanWrite && (property.GetValue(src, null) != null && canChangeType))
                 {
                     if (property.Name == "questions")
                     {
@@ -271,7 +289,7 @@ namespace EQuiz.DAL.Repositories
                 {
                     foreach (var item in newQuestions)
                     {
-                        updatedTest.questions.Where(x => x.Id == item.Id).FirstOrDefault().CopyAllFieldsTo(item);
+                        updatedTest.questions.Where(x => x.sequenceId == item.sequenceId && x.interfaceTag == item.interfaceTag).FirstOrDefault().CopyAllFieldsTo(item);
                     }
                 }
                 if (newAdditionalDetails != null)
@@ -286,7 +304,6 @@ namespace EQuiz.DAL.Repositories
             {
                 return null;
             }
-
         }
 
         public static void CopyAllFieldsTo(this object obj, object src)
@@ -300,18 +317,37 @@ namespace EQuiz.DAL.Repositories
 
             foreach (PropertyInfo property in arrayPropertyInfos)
             {
-                PropertyInfo pi = obj.GetType().GetProperty(property.Name);
-
-                /*If we want to replace only not null values*/
-
-                //if (pi != null && pi.CanWrite && Convert.ChangeType(property.GetValue(src, null), pi.PropertyType) != null)
-
-
-                if (pi != null && pi.CanWrite)
+                PropertyInfo pi = null;
+                try
                 {
-                    pi.SetValue(obj, Convert.ChangeType(property.GetValue(src, null), pi.PropertyType), null);
+                    pi = obj.GetType().GetProperty(property.Name);
+                    if (pi != null && pi.CanWrite)
+                    {
+                        //if (pi != null && pi.CanWrite && Convert.ChangeType(property.GetValue(src, null), pi.PropertyType) != null)
+                        //pi.SetValue(obj, Convert.ChangeType(property.GetValue(src, null), pi.PropertyType), null);
+
+                        pi.SetValue(obj, ChangeType(property.GetValue(src, null), pi.PropertyType), null);
+                    }
+                }
+                catch (Exception ex)
+                {
+
                 }
             }
+        }
+
+        public static object ChangeType(object value, Type conversion)
+        {
+            var t = conversion;
+            if (t.IsGenericType && t.GetGenericTypeDefinition().Equals(typeof(Nullable<>)))
+            {
+                if (value == null)
+                {
+                    return null;
+                }
+                t = Nullable.GetUnderlyingType(t);
+            }
+            return Convert.ChangeType(value, t);
         }
 
         public static int Replace<T>(this IList<T> source, T oldValue, T newValue)

@@ -64,7 +64,7 @@ namespace EQuiz.StringHelper
                             {
                                 item.gainScore = 0;
                                 item.isCorrect = false;
-                                if (string.IsNullOrWhiteSpace(question.wordItem.name))
+                                if (string.IsNullOrWhiteSpace(question.firstWrongAttempt))
                                 {
                                     item.firstWrongAttempt = item.answer;
                                 }
@@ -109,7 +109,7 @@ namespace EQuiz.StringHelper
                                 }
                                 else
                                 {
-                                    if (!Convert.ToBoolean(question.hasAnswered))
+                                    if (!Convert.ToBoolean(question.hasAnswered) && givenanswer != null)
                                     {
                                         item.firstWrongAttempt = CommonFunctions.GetBool(givenanswer.chosenAnswer.ToLower()).ToString();
                                     }

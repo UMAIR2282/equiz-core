@@ -32,6 +32,19 @@ namespace EQuiz.DAL.Contracts
 
     }
 
+    public interface IRepositoryQuestionMode<T>
+    {
+        public Task CreateAsync(T _object);
+        public Task RemoveAsync(string id);
+
+        public Task UpdateAsync(string id, T _object);
+
+        public Task<List<T>> GetAsync();
+
+        public Task<T> GetAsync(string id);
+
+    }
+
     public interface IRepositoryUser<T>
     {
         public Task CreateAsync(T _object);

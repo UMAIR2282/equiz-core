@@ -11,6 +11,16 @@ namespace EQuiz.Objects
 {
     // Root myDeserializedClass = JsonConvert.DeserializeObject<Root>(myJsonResponse);
 
+    [BsonCollection("QuestionModes")]
+    public class QuestionMode
+    {
+        [BsonId]
+        [BsonRepresentation(BsonType.ObjectId)]
+        public string? Id { get; set; }
+        public string tag { get; set; }
+        public string name { get; set; }
+    }
+
     #region Admin Test Region
 
     [BsonCollection("Tests")]
