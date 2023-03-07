@@ -54,19 +54,12 @@ namespace EQuiz.Controllers
 
         [HttpGet]
         [Route("cms/test")]
+        [Authorize(Roles = "Administrator,Teacher")]
         public async Task<IActionResult> GetAllTest()
         {
             try
             {
-                string userId = string.Empty;
-                if (_hostingEnvironment.IsDevelopment())
-                {
-                    userId = "63b3d02cb851929dd5fe0915";
-                }
-                else
-                {
-                    userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
-                }
+                string userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
 
                 var tests = await _testsService.GetAsyncByUser(userId);
                 if (tests != null && tests.Count > 0)
@@ -103,19 +96,13 @@ namespace EQuiz.Controllers
 
         [HttpGet]
         [Route("cms/test/{token}")]
+        [Authorize(Roles = "Administrator,Teacher")]
         public async Task<IActionResult> GetTestDetails(string token)
         {
             try
             {
-                string userId = string.Empty;
-                if (_hostingEnvironment.IsDevelopment())
-                {
-                    userId = "63b3d02cb851929dd5fe0915";
-                }
-                else
-                {
-                    userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
-                }
+                string userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
+
                 var test = await _testsService.GetAsyncByToken(token, userId);
                 if (test != null)
                 {
@@ -142,19 +129,13 @@ namespace EQuiz.Controllers
 
         [HttpHead]
         [Route("cms/test/{token}")]
+        [Authorize(Roles = "Administrator,Teacher")]
         public async Task<IActionResult> CheckTestExists(string token)
         {
             try
             {
-                string userId = string.Empty;
-                if (_hostingEnvironment.IsDevelopment())
-                {
-                    userId = "63b3d02cb851929dd5fe0915";
-                }
-                else
-                {
-                    userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
-                }
+                string userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
+
                 var test = await _testsService.GetAsyncByToken(token, userId);
                 if (test != null && !string.IsNullOrWhiteSpace(test.Id))
                 {
@@ -173,19 +154,13 @@ namespace EQuiz.Controllers
 
         [HttpPost]
         [Route("cms/test")]
+        [Authorize(Roles = "Administrator,Teacher")]
         public async Task<IActionResult> CreateTest(Test test)
         {
             try
             {
-                string userId = string.Empty;
-                if (_hostingEnvironment.IsDevelopment())
-                {
-                    userId = "63b3d02cb851929dd5fe0915";
-                }
-                else
-                {
-                    userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
-                }
+                string userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
+
                 if (test != null && test.token != null)
                 {
                     if (test.questions != null && test.questions.Count > 0)
@@ -196,7 +171,7 @@ namespace EQuiz.Controllers
                             if (string.IsNullOrWhiteSpace(item.Id))
                             {
                                 item.Id = Guid.NewGuid().ToString();
-                                
+
                                 //item.sequenceId = seqID++;
 
                                 //if (item.wordItem != null)
@@ -327,6 +302,7 @@ namespace EQuiz.Controllers
 
         [HttpPut]
         [Route("cms/test")]
+        [Authorize(Roles = "Administrator,Teacher")]
         public async Task<IActionResult> UpdateTest(Test test)
         {
             try
@@ -344,15 +320,8 @@ namespace EQuiz.Controllers
                         }
                     }
 
-                    string userId = string.Empty;
-                    if (_hostingEnvironment.IsDevelopment())
-                    {
-                        userId = "63b3d02cb851929dd5fe0915";
-                    }
-                    else
-                    {
-                        userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
-                    }
+                    string userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
+
                     test.UserId = userId;
                     var testID = await _testsService.UpsertTestAsync(test);
 
@@ -385,6 +354,7 @@ namespace EQuiz.Controllers
 
         [HttpPatch]
         [Route("cms/test/{token}")]
+        [Authorize(Roles = "Administrator,Teacher")]
         public async Task<IActionResult> UpdateTestFields(Test test, string token)
         {
             try
@@ -400,15 +370,8 @@ namespace EQuiz.Controllers
                     //}
 
                     await _testsService.UpdateTestQuestion(test, token);
-                    string userId = string.Empty;
-                    if (_hostingEnvironment.IsDevelopment())
-                    {
-                        userId = "63b3d02cb851929dd5fe0915";
-                    }
-                    else
-                    {
-                        userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
-                    }
+                    string userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
+
                     var newTest = await _testsService.GetAsyncByToken(test.token, userId);
 
                     if (newTest != null && newTest.questions != null && newTest.questions.Count > 0)
@@ -441,19 +404,12 @@ namespace EQuiz.Controllers
 
         [HttpPost]
         [Route("cms/test/clone/{token}")]
+        [Authorize(Roles = "Administrator,Teacher")]
         public async Task<IActionResult> CloneTest(string token, string testName, string testToken)
         {
             try
             {
-                string userId = string.Empty;
-                if (_hostingEnvironment.IsDevelopment())
-                {
-                    userId = "63b3d02cb851929dd5fe0915";
-                }
-                else
-                {
-                    userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
-                }
+                string userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
 
                 Test test = await _testsService.GetAsyncByToken(token, userId);
 
@@ -511,21 +467,15 @@ namespace EQuiz.Controllers
 
         [HttpPost]
         [Route("cms/test/batch/clone/{token}")]
+        [Authorize(Roles = "Administrator,Teacher")]
         public async Task<IActionResult> BatchCloneTest(string token, string titleCaption, string yearCaption, string classCaption, string blockCaption, string testTokenPrefix, int copiedTestTokenPrefixPoint)
         {
             try
             {
 
 
-                string userId = string.Empty;
-                if (_hostingEnvironment.IsDevelopment())
-                {
-                    userId = "63b3d02cb851929dd5fe0915";
-                }
-                else
-                {
-                    userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
-                }
+                string userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
+
                 string tokenPrefix = token.Substring(0, copiedTestTokenPrefixPoint);
                 List<Test> lstTest = await _testsService.GetAsyncBatchCloneTests(tokenPrefix, userId);
 
@@ -598,7 +548,52 @@ namespace EQuiz.Controllers
 
         [HttpDelete]
         [Route("cms/test/{token}")]
+        [Authorize(Roles = "Administrator,Teacher")]
         public async Task<IActionResult> DeleteTest(string token)
+        {
+            try
+            {
+                string userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
+
+                var test = await _testsService.GetAsyncByToken(token, userId);
+
+                await _testsService.RemoveAsync(token);
+
+                if (test != null && test.questions != null && test.questions.Count > 0)
+                {
+                    foreach (var item in test.questions)
+                    {
+                        string folderPath = Path.Combine(projectRootFolder.ToString(), ConfigFile.AudioRootFolder, item.Id);
+
+                        System.IO.DirectoryInfo di = new DirectoryInfo(folderPath);
+                        if (di.Exists)
+                        {
+                            foreach (FileInfo file in di.GetFiles())
+                            {
+                                file.Delete();
+                            }
+                            foreach (DirectoryInfo dir in di.GetDirectories())
+                            {
+                                dir.Delete(true);
+                            }
+
+                            Directory.Delete(folderPath);
+                        }
+                    }
+                }
+                return Ok();
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.StackTrace);
+            }
+        }
+
+        //cms/test/result
+        [HttpDelete]
+        [Route("cms/test/result/{token}")]
+        [Authorize(Roles = "Administrator,Teacher")]
+        public async Task<IActionResult> GetTestResult(string token)
         {
             try
             {

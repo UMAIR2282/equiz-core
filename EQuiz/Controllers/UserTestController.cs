@@ -63,6 +63,7 @@ namespace EQuiz.Controllers
 
         [HttpGet]
         [Route("frontend/test/{token}")]
+        [Authorize(Roles = "Participant,Tester")]
         public async Task<IActionResult> GetTest(string token)
         {
             try
@@ -96,6 +97,7 @@ namespace EQuiz.Controllers
 
         [HttpGet]
         [Route("frontend/response/{token}")]
+        [Authorize(Roles = "Participant,Tester")]
         public async Task<IActionResult> GetTestResponse(string token)
         {
             try
@@ -185,6 +187,7 @@ namespace EQuiz.Controllers
 
         [HttpPost]
         [Route("frontend/response/{token}")]
+        [Authorize(Roles = "Participant,Tester")]
         public async Task<IActionResult> CreateTest(string token, UserTest response)
         {
             try
@@ -230,6 +233,7 @@ namespace EQuiz.Controllers
 
         [HttpPut]
         [Route("frontend/response/{token}")]
+        [Authorize(Roles = "Participant,Tester")]
         public async Task<IActionResult> UpdateTest(string token, UserTest response)
         {
             try
@@ -269,23 +273,24 @@ namespace EQuiz.Controllers
 
         [HttpPatch]
         [Route("frontend/response/{token}")]
+        [Authorize(Roles = "Misc,Tester")]
         public async Task<IActionResult> UpdateTestFields(UserTest test, string token)
         {
             try
             {
                 if (test != null)
                 {
-                    string userId = "63b41fc26e17a0e72105d165";// User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
+                    string userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
                     test.UserId = userId;
 
-                    
+
                     UserTest usertest = await _testsService.GetUserTestAsyncByToken(token, userId);
 
                     var response = CommonFunctions.CalculateFinalScore(test, usertest);
 
                     await _testsService.UpdateUserTestQuestion(response, token);
-                    
-                    
+
+
                     return Ok(new
                     {
                         token = token,
@@ -309,6 +314,7 @@ namespace EQuiz.Controllers
 
         [HttpGet]
         [Route("frontend/response/history")]
+        [Authorize(Roles = "Participant,Tester")]
         public async Task<IActionResult> ResponseHistory()
         {
             string userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
@@ -366,6 +372,7 @@ namespace EQuiz.Controllers
 
         [HttpGet]
         [Route("cms/visualization/{token}")]
+        [Authorize(Roles = "Participant,Tester")]
         public async Task<IActionResult> CMSVisualization(string token)
         {
             var lstTest = await _testsService.GetAsyncAllByToken(token);
