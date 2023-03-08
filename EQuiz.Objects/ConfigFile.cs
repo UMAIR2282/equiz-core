@@ -10,5 +10,6 @@ namespace EQuiz.Objects
     {
         public static string eQuizAPIBase { get; set; } = null!;
         public static string AudioRootFolder { get; set; } = null!;
+        public static string TestResultsFolder { get; set; } = null!;
     }
 }

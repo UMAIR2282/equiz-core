@@ -12,10 +12,13 @@ public class TestsService
 
     public readonly IRepositoryUserTest<UserTest> _userTestRepository;
 
-    public TestsService(IRepositoryTest<Test> repository, IRepositoryUserTest<UserTest> userTestRepository)
+    public readonly IRepositoryParticipantTest<ParticipantTestViewModal> _participantTestViewModal;
+
+    public TestsService(IRepositoryTest<Test> repository, IRepositoryUserTest<UserTest> userTestRepository, IRepositoryParticipantTest<ParticipantTestViewModal> participantTestViewModal)
     {
         _repository = repository;
         _userTestRepository = userTestRepository;
+        _participantTestViewModal = participantTestViewModal;
     }
 
     public async Task<List<Test>> GetAsync()
@@ -335,6 +338,19 @@ public class TestsService
         try
         {
             List<UserTest> lstTest = await _userTestRepository.GetAsyncAllByToken(token);
+            return lstTest;
+        }
+        catch (Exception)
+        {
+            throw;
+        }
+    }
+
+    public async Task<List<ParticipantTestViewModal>> GetAsyncTestResult(string token)
+    {
+        try
+        {
+            List<ParticipantTestViewModal> lstTest = await _participantTestViewModal.GetAsyncTestResult(token);
             return lstTest;
         }
         catch (Exception)

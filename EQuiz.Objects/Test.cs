@@ -450,5 +450,48 @@ namespace EQuiz.Objects
 
     #endregion
 
+    // Root myDeserializedClass = JsonConvert.DeserializeObject<Root>(myJsonResponse);
+
+
+    public class Answer
+    {
+        public string chosenAnswer { get; set; }
+        public int randomizedSequenceId { get; set; }
+    }
+
+
+
+
+
+    public class ParticipantTestViewModal
+    {
+        [BsonId]
+        [BsonRepresentation(BsonType.ObjectId)]
+        public string id { get; set; }
+        public string token { get; set; }
+
+        [BsonRepresentation(BsonType.ObjectId)]
+        public string TestId { get; set; }
+
+        [BsonRepresentation(BsonType.ObjectId)]
+        public string UserId { get; set; }
+        public AdditionalDetails additionalDetails { get; set; }
+        public DateTime finishedOn { get; set; }
+        public bool isFinished { get; set; }
+        public DateTime lastModifiedDate { get; set; }
+        public string name { get; set; }
+        public List<UserTestQuestion> questions { get; set; }
+        public List<Participant> Participant { get; set; }
+    }
+
+    public class ParticipantQuestionScore
+    {
+        public double? score { get; set; }
+        public double? gainScore { get; set; }
+        public string StudentId { get; set; }
+        public int? Attempts { get; set; }
+        public int? SequenceId { get; set; }
+        public string QuestionTitle { get; set; }
+    }
 
 }

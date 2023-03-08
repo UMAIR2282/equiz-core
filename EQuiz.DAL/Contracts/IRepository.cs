@@ -80,6 +80,11 @@ namespace EQuiz.DAL.Contracts
         public Task<T> GetAsyncByIdentifier(string Identifier);
     }
 
+    public interface IRepositoryParticipantTest<T>
+    {
+        public Task<List<T>> GetAsyncTestResult(string token);
+    }
+
     public interface IRepositoryRefreshToken<T>
     {
         public Task CreateAsync(T _object);
@@ -150,5 +155,7 @@ namespace EQuiz.DAL.Contracts
         public Task<long> GetInprogressSubmissionsCount(string token);
 
         public Task<List<T>> GetAsyncBatchCloneTests(string tokenPrefix, string userId);
+
+        public Task<List<T>> GetAsyncTestResult(string token);
     }
 }

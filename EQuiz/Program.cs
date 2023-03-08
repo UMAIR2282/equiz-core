@@ -24,6 +24,7 @@ builder.Services.Configure<DatabaseSettings>(
 
 ConfigFile.eQuizAPIBase = builder.Configuration.GetValue<string>("ProjConfig:eQuizAPI");
 ConfigFile.AudioRootFolder = builder.Configuration.GetValue<string>("ProjConfig:AudioRootFolder");
+ConfigFile.TestResultsFolder = builder.Configuration.GetValue<string>("ProjConfig:TestResultsFolder");
 
 #region Services Singleton
 
@@ -51,6 +52,9 @@ builder.Services.AddSingleton<BooksService, BooksService>();
 //QuestionModeRepository : 
 builder.Services.AddSingleton<IRepositoryQuestionMode<QuestionMode>, QuestionModeRepository>();
 builder.Services.AddSingleton<QuestionModesService, QuestionModesService>();
+
+//ParticipantTestRepositry
+builder.Services.AddSingleton<IRepositoryParticipantTest<ParticipantTestViewModal>, ParticipantTestRepositry>();
 
 builder.Services.AddSingleton<JWTValidator, JWTValidator>();
 

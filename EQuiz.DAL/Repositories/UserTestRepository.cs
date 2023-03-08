@@ -16,6 +16,9 @@ using System.Reflection;
 using System.Collections;
 using static System.Net.Mime.MediaTypeNames;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
+using Microsoft.EntityFrameworkCore.Storage;
+using MongoDB.Bson.IO;
+using System.Text.Json;
 
 namespace EQuiz.DAL.Repositories
 {
@@ -63,6 +66,33 @@ namespace EQuiz.DAL.Repositories
         {
             return await _TestsCollection.Find(x => x.token == Token).ToListAsync();
         }
+
+        public async Task<List<UserTest>> GetAsyncTestResult(string Token)
+        {
+            try
+            {
+
+                var lstParticipantTestViewModal1 = _TestsCollection
+                .Aggregate()
+                .Match(c => c.token == Token)
+                .Lookup("Participants", "UserId", "_id", "Participant").ToList();
+
+                var lstParticipantTestViewModal = _TestsCollection
+                .Aggregate()
+                .Match(c => c.token == Token)
+                .Lookup("Participants", "UserId", "_id", "Participant")
+                .As<ParticipantTestViewModal>()
+                .ToList();
+                //return lstParticipantTestViewModal;
+            }
+            catch (Exception ex)
+            {
+                //return null;
+            }
+
+            return await _TestsCollection.Find(x => x.token == Token).ToListAsync();
+        }
+        //
 
         public async Task<long> GetCompSubmissionsCount(string Token)
         {
