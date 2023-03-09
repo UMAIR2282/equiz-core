@@ -81,14 +81,14 @@ namespace EQuiz.Controllers
                     return Ok(new
                     {
                         test = usertest,
-                        status_code = "FETCH_SINGLE_TEST_SUCCESS"
+                        status_code = Resources.Resources.FrontendTestGetSuccessCode
                     });
                 }
                 else
                 {
                     return NotFound(new
                     {
-                        status_code = "FETCH_SINGLE_TEST_FAILED",
+                        status_code = Resources.Resources.FrontendTestGetFailureCode,
                         serverDateTime = DateTime.UtcNow
                     });
                 }
@@ -115,14 +115,14 @@ namespace EQuiz.Controllers
                     return Ok(new
                     {
                         test = usertest,
-                        status_code = "FRONTEND_FETCH_SINGLE_RESPONSE_SUCCESS"
+                        status_code = Resources.Resources.FrontendResponseGetSuccessCode
                     });
                 }
                 else
                 {
                     return NotFound(new
                     {
-                        status_code = "FRONTEND_FETCH_SINGLE_RESPONSE_FAILED",
+                        status_code = Resources.Resources.FrontendResponseGetFailureCode,
                         serverDateTime = DateTime.UtcNow
                     });
                 }
@@ -216,7 +216,7 @@ namespace EQuiz.Controllers
                     {
                         serverDateTime = DateTime.UtcNow,
                         response = usertest,
-                        status_code = "FRONTEND_CREATE_RESPONSE_SUCCESS"
+                        status_code = Resources.Resources.FrontendResponsePostSuccessCode
                     });
                 }
                 else
@@ -224,8 +224,8 @@ namespace EQuiz.Controllers
                     return Ok(new
                     {
                         serverDateTime = DateTime.UtcNow,
-                        message = "INVALID_TOKEN",
-                        status_code = "FRONTEND_CREATE_RESPONSE_FAILED"
+                        message = Resources.Resources.FrontendResponsePostFailureMessage,
+                        status_code = Resources.Resources.FrontendResponsePostFailureCode
                     });
                 }
             }
@@ -256,7 +256,7 @@ namespace EQuiz.Controllers
                     {
                         serverDateTime = DateTime.UtcNow,
                         response = usertest,
-                        status_code = "FRONTEND_CREATE_RESPONSE_SUCCESS"
+                        status_code = Resources.Resources.FrontendResponsePutSuccessCode
                     });
                 }
                 else
@@ -264,8 +264,8 @@ namespace EQuiz.Controllers
                     return Ok(new
                     {
                         serverDateTime = DateTime.UtcNow,
-                        message = "INVALID_TOKEN",
-                        status_code = "FRONTEND_CREATE_RESPONSE_FAILED"
+                        message = Resources.Resources.FrontendResponsePutFailureMessage,
+                        status_code = Resources.Resources.FrontendResponsePutFailureCode
                     });
                 }
             }
@@ -298,7 +298,7 @@ namespace EQuiz.Controllers
                     return Ok(new
                     {
                         token = token,
-                        status_code = "FRONTEND_UPDATE_PATCH_SUCCESS"
+                        status_code = Resources.Resources.FrontendResponsePatchSuccessCode
                     });
                 }
                 else
@@ -306,7 +306,7 @@ namespace EQuiz.Controllers
                     return Ok(new
                     {
                         token = token,
-                        status_code = "FRONTEND_UPDATE_PATCH_FAILED"
+                        status_code = Resources.Resources.FrontendResponsePatchFailureCode
                     });
                 }
             }
@@ -360,7 +360,7 @@ namespace EQuiz.Controllers
                 return Ok(new
                 {
                     response = d,
-                    status_code = "FRONTEND_PARTICIPANT_RESPONSE_SUMMARY_RESPONSE_SUCCESS"
+                    status_code = Resources.Resources.FrontendResponseHistoryGetSuccessCode
                 });
             }
             else
@@ -368,7 +368,7 @@ namespace EQuiz.Controllers
                 return Ok(new
                 {
                     message = "",
-                    status_code = "FRONTEND_PARTICIPANT_RESPONSE_SUMMARY_RESPONSE_FAILED"
+                    status_code = Resources.Resources.FrontendResponseHistoryGetFailureCode
                 });
             }
 
@@ -671,7 +671,7 @@ namespace EQuiz.Controllers
                         name = testName,
                         submission = submission,
                     },
-                    status_code = "VISUALIZE_RESULTS_SUCCESS",
+                    status_code = Resources.Resources.CMSVisualizationGetSuccessCode,
                     serverDateTime = DateTime.UtcNow
                 });
             }
@@ -690,7 +690,7 @@ namespace EQuiz.Controllers
 
                     },
                     message = "",
-                    status_code = "VISUALIZE_RESULTS_SUCCESS",
+                    status_code = Resources.Resources.CMSVisualizationGetSuccessCode,
                     serverDateTime = DateTime.UtcNow
                 });
             }
@@ -701,7 +701,7 @@ namespace EQuiz.Controllers
                 {
                     submission = submission,
                 },
-                status_code = "VISUALIZE_RESULTS_SUCCESS",
+                status_code = Resources.Resources.CMSVisualizationGetSuccessCode,
                 serverDateTime = DateTime.UtcNow
             });
         }
@@ -843,7 +843,7 @@ namespace EQuiz.Controllers
                 return Ok(new
                 {
                     resultFile = ConfigFile.eQuizAPIBase + "/" + ConfigFile.TestResultsFolder + "/" + fileName,
-                    status_code = "FETCH_RESULTS_SUCCESS"
+                    status_code = Resources.Resources.CMSTestResultGetSuccessCode
                 });
             }
             catch (Exception ex)

@@ -75,7 +75,7 @@ namespace EQuiz.Controllers
                     }
                     return Ok(new
                     {
-                        status = "FETCH_MULTIPLE_TESTS_BRIEF_SUCCESS",
+                        status = Resources.Resources.CMSTestGetSuccessCode,
                         tests = testList
                     });
                 }
@@ -83,8 +83,8 @@ namespace EQuiz.Controllers
                 {
                     return Ok(new
                     {
-                        message = "NO TEST EXISTS IN DATABASE",
-                        status = "FETCH_MULTIPLE_TESTS_BRIEF_FAILED"
+                        message = Resources.Resources.CMSTestGetFailureMessage,
+                        status = Resources.Resources.CMSTestGetFailureCode
                     });
                 }
             }
@@ -109,14 +109,14 @@ namespace EQuiz.Controllers
                     return Ok(new
                     {
                         test = test,
-                        status_code = "FETCH_SINGLE_TEST_SUCCESS"
+                        status_code = Resources.Resources.CMSTestDetailsGetSuccessCode
                     });
                 }
                 else
                 {
                     return NotFound(new
                     {
-                        status_code = "FETCH_SINGLE_TEST_FAILED",
+                        status_code = Resources.Resources.CMSTestDetailsGetFailureCode,
                         serverDateTime = DateTime.UtcNow
                     });
                 }
@@ -282,7 +282,7 @@ namespace EQuiz.Controllers
                     return Ok(new
                     {
                         token = test.token,
-                        status_code = "CREATE_TEST_SUCCESS"
+                        status_code = Resources.Resources.CMSTestPostSuccessCode
                     });
                 }
                 else
@@ -290,7 +290,7 @@ namespace EQuiz.Controllers
                     return Ok(new
                     {
                         token = test.token,
-                        status_code = "CREATE_TEST_FAILED"
+                        status_code = Resources.Resources.CMSTestPostFailureCode
                     });
                 }
             }
@@ -336,14 +336,14 @@ namespace EQuiz.Controllers
                     return Ok(new
                     {
                         token = test.token,
-                        status_code = "UPDATE_TEST_PASSED"
+                        status_code = Resources.Resources.CMSTestPutSuccessCode
                     });
                 }
 
                 return Ok(new
                 {
 
-                    status_code = "UPDATE_TEST_FAILED"
+                    status_code = Resources.Resources.CMSTestPutFailureCode
                 });
             }
             catch (Exception ex)
@@ -384,7 +384,7 @@ namespace EQuiz.Controllers
                     return Ok(new
                     {
                         token = token,
-                        status_code = "UPDATE_TEST_PATCH_PASSED"
+                        status_code = Resources.Resources.CMSTestPatchSuccessCode
                     });
                 }
                 else
@@ -392,7 +392,7 @@ namespace EQuiz.Controllers
                     return Ok(new
                     {
                         token = token,
-                        status_code = "UPDATE_TEST_PATCH_FAILED"
+                        status_code = Resources.Resources.CMSTestPatchFailureCode
                     });
                 }
             }
@@ -418,8 +418,8 @@ namespace EQuiz.Controllers
                 {
                     return Conflict(new
                     {
-                        message = "Test alraedy exists with same token",
-                        status = "TEST_CLONE_FAILED"
+                        message = Resources.Resources.CMSTestClonePostConflictMessage,
+                        status = Resources.Resources.CMSTestClonePostConflictCode
                     });
                 }
                 if (test != null)
@@ -447,7 +447,7 @@ namespace EQuiz.Controllers
                     return Ok(new
                     {
                         token = test.token,
-                        status_code = "CLONE_TEST_SUCCESS"
+                        status_code = Resources.Resources.CMSTestClonePostSuccessCode
                     });
                 }
                 else
@@ -455,7 +455,7 @@ namespace EQuiz.Controllers
                     return BadRequest(new
                     {
                         token = token,
-                        status_code = "CLONE_TEST_FAILED"
+                        status_code = Resources.Resources.CMSTestClonePostFailureCode
                     });
                 }
             }
@@ -529,14 +529,14 @@ namespace EQuiz.Controllers
                     {
                         token = tokensss,
                         total = lstTokens.Count,
-                        status_code = "CLONE_BATCH_TEST_SUCCESS"
+                        status_code = Resources.Resources.CMSTestBatchCloneSuccessCode
                     });
                 }
                 else
                 {
                     return Ok(new
                     {
-                        status_code = "CLONE_BATCH_TEST_FAILED",
+                        status_code = Resources.Resources.CMSTestBatchCloneFailureCode,
                     });
                 }
             }

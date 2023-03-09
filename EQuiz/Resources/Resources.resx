@@ -177,6 +177,63 @@
   <data name="CMSParticipantPostSuccessStatusCode" xml:space="preserve">
     <value>PARTICIPANT_CREATION_SUCCESS</value>
   </data>
+  <data name="CMSTestBatchCloneFailureCode" xml:space="preserve">
+    <value>CLONE_BATCH_TEST_FAILED</value>
+  </data>
+  <data name="CMSTestBatchCloneSuccessCode" xml:space="preserve">
+    <value>CLONE_BATCH_TEST_SUCCESS</value>
+  </data>
+  <data name="CMSTestClonePostConflictCode" xml:space="preserve">
+    <value>TEST_CLONE_FAILED</value>
+  </data>
+  <data name="CMSTestClonePostConflictMessage" xml:space="preserve">
+    <value>Test alraedy exists with same token</value>
+  </data>
+  <data name="CMSTestClonePostFailureCode" xml:space="preserve">
+    <value>CLONE_TEST_FAILED</value>
+  </data>
+  <data name="CMSTestClonePostSuccessCode" xml:space="preserve">
+    <value>CLONE_TEST_SUCCESS</value>
+  </data>
+  <data name="CMSTestDetailsGetFailureCode" xml:space="preserve">
+    <value>FETCH_SINGLE_TEST_FAILED</value>
+  </data>
+  <data name="CMSTestDetailsGetSuccessCode" xml:space="preserve">
+    <value>FETCH_SINGLE_TEST_SUCCESS</value>
+  </data>
+  <data name="CMSTestGetFailureCode" xml:space="preserve">
+    <value>FETCH_MULTIPLE_TESTS_BRIEF_FAILED</value>
+  </data>
+  <data name="CMSTestGetFailureMessage" xml:space="preserve">
+    <value>NO TEST EXISTS IN DATABASE</value>
+  </data>
+  <data name="CMSTestGetSuccessCode" xml:space="preserve">
+    <value>FETCH_MULTIPLE_TESTS_BRIEF_SUCCESS</value>
+  </data>
+  <data name="CMSTestPatchFailureCode" xml:space="preserve">
+    <value>UPDATE_TEST_PATCH_FAILED</value>
+  </data>
+  <data name="CMSTestPatchSuccessCode" xml:space="preserve">
+    <value>UPDATE_TEST_PATCH_PASSED</value>
+  </data>
+  <data name="CMSTestPostFailureCode" xml:space="preserve">
+    <value>CREATE_TEST_FAILED</value>
+  </data>
+  <data name="CMSTestPostSuccessCode" xml:space="preserve">
+    <value>CREATE_TEST_SUCCESS</value>
+  </data>
+  <data name="CMSTestPutFailureCode" xml:space="preserve">
+    <value>UPDATE_TEST_FAILED</value>
+  </data>
+  <data name="CMSTestPutSuccessCode" xml:space="preserve">
+    <value>UPDATE_TEST_PASSED</value>
+  </data>
+  <data name="CMSTestResultGetSuccessCode" xml:space="preserve">
+    <value>FETCH_RESULTS_SUCCESS</value>
+  </data>
+  <data name="CMSVisualizationGetSuccessCode" xml:space="preserve">
+    <value>VISUALIZE_RESULTS_SUCCESS</value>
+  </data>
   <data name="FrontendAuthFailureMessage" xml:space="preserve">
     <value>Incorrect Login credentials. Please try again!</value>
   </data>
@@ -209,5 +266,47 @@
   </data>
   <data name="FrontendAuthSuccessStatusCode" xml:space="preserve">
     <value>LOGIN_SUCCESS</value>
+  </data>
+  <data name="FrontendResponseGetFailureCode" xml:space="preserve">
+    <value>FRONTEND_FETCH_SINGLE_RESPONSE_FAILED</value>
+  </data>
+  <data name="FrontendResponseGetSuccessCode" xml:space="preserve">
+    <value>FRONTEND_FETCH_SINGLE_RESPONSE_SUCCESS</value>
+  </data>
+  <data name="FrontendResponseHistoryGetFailureCode" xml:space="preserve">
+    <value>FRONTEND_PARTICIPANT_RESPONSE_SUMMARY_RESPONSE_FAILED</value>
+  </data>
+  <data name="FrontendResponseHistoryGetSuccessCode" xml:space="preserve">
+    <value>FRONTEND_PARTICIPANT_RESPONSE_SUMMARY_RESPONSE_SUCCESS</value>
+  </data>
+  <data name="FrontendResponsePatchFailureCode" xml:space="preserve">
+    <value>FRONTEND_UPDATE_PATCH_FAILED</value>
+  </data>
+  <data name="FrontendResponsePatchSuccessCode" xml:space="preserve">
+    <value>FRONTEND_UPDATE_PATCH_SUCCESS</value>
+  </data>
+  <data name="FrontendResponsePostFailureCode" xml:space="preserve">
+    <value>FRONTEND_CREATE_RESPONSE_FAILED</value>
+  </data>
+  <data name="FrontendResponsePostFailureMessage" xml:space="preserve">
+    <value>INVALID_TOKEN</value>
+  </data>
+  <data name="FrontendResponsePostSuccessCode" xml:space="preserve">
+    <value>FRONTEND_CREATE_RESPONSE_SUCCESS</value>
+  </data>
+  <data name="FrontendResponsePutFailureCode" xml:space="preserve">
+    <value>FRONTEND_CREATE_RESPONSE_FAILED</value>
+  </data>
+  <data name="FrontendResponsePutFailureMessage" xml:space="preserve">
+    <value>INVALID_TOKEN</value>
+  </data>
+  <data name="FrontendResponsePutSuccessCode" xml:space="preserve">
+    <value>FRONTEND_CREATE_RESPONSE_SUCCESS</value>
+  </data>
+  <data name="FrontendTestGetFailureCode" xml:space="preserve">
+    <value>FETCH_SINGLE_TEST_FAILED</value>
+  </data>
+  <data name="FrontendTestGetSuccessCode" xml:space="preserve">
+    <value>FETCH_SINGLE_TEST_SUCCESS</value>
   </data>
 </root>

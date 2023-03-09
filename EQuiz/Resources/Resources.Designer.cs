@@ -241,6 +241,177 @@ namespace EQuiz.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to CLONE_BATCH_TEST_FAILED.
+        /// </summary>
+        public static string CMSTestBatchCloneFailureCode {
+            get {
+                return ResourceManager.GetString("CMSTestBatchCloneFailureCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to CLONE_BATCH_TEST_SUCCESS.
+        /// </summary>
+        public static string CMSTestBatchCloneSuccessCode {
+            get {
+                return ResourceManager.GetString("CMSTestBatchCloneSuccessCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to TEST_CLONE_FAILED.
+        /// </summary>
+        public static string CMSTestClonePostConflictCode {
+            get {
+                return ResourceManager.GetString("CMSTestClonePostConflictCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Test alraedy exists with same token.
+        /// </summary>
+        public static string CMSTestClonePostConflictMessage {
+            get {
+                return ResourceManager.GetString("CMSTestClonePostConflictMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to CLONE_TEST_FAILED.
+        /// </summary>
+        public static string CMSTestClonePostFailureCode {
+            get {
+                return ResourceManager.GetString("CMSTestClonePostFailureCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to CLONE_TEST_SUCCESS.
+        /// </summary>
+        public static string CMSTestClonePostSuccessCode {
+            get {
+                return ResourceManager.GetString("CMSTestClonePostSuccessCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to FETCH_SINGLE_TEST_FAILED.
+        /// </summary>
+        public static string CMSTestDetailsGetFailureCode {
+            get {
+                return ResourceManager.GetString("CMSTestDetailsGetFailureCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to FETCH_SINGLE_TEST_SUCCESS.
+        /// </summary>
+        public static string CMSTestDetailsGetSuccessCode {
+            get {
+                return ResourceManager.GetString("CMSTestDetailsGetSuccessCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to FETCH_MULTIPLE_TESTS_BRIEF_FAILED.
+        /// </summary>
+        public static string CMSTestGetFailureCode {
+            get {
+                return ResourceManager.GetString("CMSTestGetFailureCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to NO TEST EXISTS IN DATABASE.
+        /// </summary>
+        public static string CMSTestGetFailureMessage {
+            get {
+                return ResourceManager.GetString("CMSTestGetFailureMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to FETCH_MULTIPLE_TESTS_BRIEF_SUCCESS.
+        /// </summary>
+        public static string CMSTestGetSuccessCode {
+            get {
+                return ResourceManager.GetString("CMSTestGetSuccessCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to UPDATE_TEST_PATCH_FAILED.
+        /// </summary>
+        public static string CMSTestPatchFailureCode {
+            get {
+                return ResourceManager.GetString("CMSTestPatchFailureCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to UPDATE_TEST_PATCH_PASSED.
+        /// </summary>
+        public static string CMSTestPatchSuccessCode {
+            get {
+                return ResourceManager.GetString("CMSTestPatchSuccessCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to CREATE_TEST_FAILED.
+        /// </summary>
+        public static string CMSTestPostFailureCode {
+            get {
+                return ResourceManager.GetString("CMSTestPostFailureCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to CREATE_TEST_SUCCESS.
+        /// </summary>
+        public static string CMSTestPostSuccessCode {
+            get {
+                return ResourceManager.GetString("CMSTestPostSuccessCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to UPDATE_TEST_FAILED.
+        /// </summary>
+        public static string CMSTestPutFailureCode {
+            get {
+                return ResourceManager.GetString("CMSTestPutFailureCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to UPDATE_TEST_PASSED.
+        /// </summary>
+        public static string CMSTestPutSuccessCode {
+            get {
+                return ResourceManager.GetString("CMSTestPutSuccessCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to FETCH_RESULTS_SUCCESS.
+        /// </summary>
+        public static string CMSTestResultGetSuccessCode {
+            get {
+                return ResourceManager.GetString("CMSTestResultGetSuccessCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to VISUALIZE_RESULTS_SUCCESS.
+        /// </summary>
+        public static string CMSVisualizationGetSuccessCode {
+            get {
+                return ResourceManager.GetString("CMSVisualizationGetSuccessCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Incorrect Login credentials. Please try again!.
         /// </summary>
         public static string FrontendAuthFailureMessage {
@@ -336,6 +507,132 @@ namespace EQuiz.Resources {
         public static string FrontendAuthSuccessStatusCode {
             get {
                 return ResourceManager.GetString("FrontendAuthSuccessStatusCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to FRONTEND_FETCH_SINGLE_RESPONSE_FAILED.
+        /// </summary>
+        public static string FrontendResponseGetFailureCode {
+            get {
+                return ResourceManager.GetString("FrontendResponseGetFailureCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to FRONTEND_FETCH_SINGLE_RESPONSE_SUCCESS.
+        /// </summary>
+        public static string FrontendResponseGetSuccessCode {
+            get {
+                return ResourceManager.GetString("FrontendResponseGetSuccessCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to FRONTEND_PARTICIPANT_RESPONSE_SUMMARY_RESPONSE_FAILED.
+        /// </summary>
+        public static string FrontendResponseHistoryGetFailureCode {
+            get {
+                return ResourceManager.GetString("FrontendResponseHistoryGetFailureCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to FRONTEND_PARTICIPANT_RESPONSE_SUMMARY_RESPONSE_SUCCESS.
+        /// </summary>
+        public static string FrontendResponseHistoryGetSuccessCode {
+            get {
+                return ResourceManager.GetString("FrontendResponseHistoryGetSuccessCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to FRONTEND_UPDATE_PATCH_FAILED.
+        /// </summary>
+        public static string FrontendResponsePatchFailureCode {
+            get {
+                return ResourceManager.GetString("FrontendResponsePatchFailureCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to FRONTEND_UPDATE_PATCH_SUCCESS.
+        /// </summary>
+        public static string FrontendResponsePatchSuccessCode {
+            get {
+                return ResourceManager.GetString("FrontendResponsePatchSuccessCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to FRONTEND_CREATE_RESPONSE_FAILED.
+        /// </summary>
+        public static string FrontendResponsePostFailureCode {
+            get {
+                return ResourceManager.GetString("FrontendResponsePostFailureCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to INVALID_TOKEN.
+        /// </summary>
+        public static string FrontendResponsePostFailureMessage {
+            get {
+                return ResourceManager.GetString("FrontendResponsePostFailureMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to FRONTEND_CREATE_RESPONSE_SUCCESS.
+        /// </summary>
+        public static string FrontendResponsePostSuccessCode {
+            get {
+                return ResourceManager.GetString("FrontendResponsePostSuccessCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to FRONTEND_CREATE_RESPONSE_FAILED.
+        /// </summary>
+        public static string FrontendResponsePutFailureCode {
+            get {
+                return ResourceManager.GetString("FrontendResponsePutFailureCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to INVALID_TOKEN.
+        /// </summary>
+        public static string FrontendResponsePutFailureMessage {
+            get {
+                return ResourceManager.GetString("FrontendResponsePutFailureMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to FRONTEND_CREATE_RESPONSE_SUCCESS.
+        /// </summary>
+        public static string FrontendResponsePutSuccessCode {
+            get {
+                return ResourceManager.GetString("FrontendResponsePutSuccessCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to FETCH_SINGLE_TEST_FAILED.
+        /// </summary>
+        public static string FrontendTestGetFailureCode {
+            get {
+                return ResourceManager.GetString("FrontendTestGetFailureCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to FETCH_SINGLE_TEST_SUCCESS.
+        /// </summary>
+        public static string FrontendTestGetSuccessCode {
+            get {
+                return ResourceManager.GetString("FrontendTestGetSuccessCode", resourceCulture);
             }
         }
     }
