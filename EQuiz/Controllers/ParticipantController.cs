@@ -20,7 +20,6 @@ using System.Net;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
-using WMPLib;
 using static System.Net.Mime.MediaTypeNames;
 
 namespace EQuiz.Controllers
@@ -63,7 +62,7 @@ namespace EQuiz.Controllers
                 if (participants != null)
                 {
                     string[] phoneArray = participants.Select(r => r.Identifier.ToString()).ToArray();
-                    return Ok(new
+                    return Ok(new ParticipantsDto
                     {
                         status_code = Resources.Resources.CMSParticipantGetSuccessStatusCode,
                         users = string.Join(",", phoneArray),
@@ -72,7 +71,7 @@ namespace EQuiz.Controllers
                 }
                 else
                 {
-                    return NotFound(new
+                    return NotFound(new StatusMessageDto
                     {
                         message = Resources.Resources.CMSParticipantGetFailureMessage,
                         status_code = Resources.Resources.CMSParticipantGetFailureStatusCode
@@ -123,7 +122,7 @@ namespace EQuiz.Controllers
                 var participant = await _participantService.GetAsyncByIdentifier(identifier);
                 if (participant != null)
                 {
-                    return Conflict(new
+                    return Conflict(new StatusMessageDto
                     {
                         message = Resources.Resources.CMSParticipantPostAlreadyExistsMessage
                     });
@@ -135,7 +134,7 @@ namespace EQuiz.Controllers
                     newParticipant.CreatedDateTime = DateTime.UtcNow;
                     newParticipant.UpdatedDateTime = null;
                     await _participantService.CreateAsync(newParticipant);
-                    return Ok(new
+                    return Ok(new StatusMessageDto
                     {
                         status_code = Resources.Resources.CMSParticipantPostSuccessStatusCode
                     });
@@ -198,7 +197,7 @@ namespace EQuiz.Controllers
 
                     }
 
-                    return Ok(new
+                    return Ok(new ParticipantsDto
                     {
                         status_code = Resources.Resources.CMSBulkParticipantPostSuccessStatusCode,
                         users = string.Join(",", participants),
@@ -207,7 +206,7 @@ namespace EQuiz.Controllers
                         existing_total = existingParticipants.Count(),
                     });
                 }
-                return BadRequest(new
+                return BadRequest(new StatusMessageDto
                 {
                     status_code = Resources.Resources.CMSBulkParticipantPostFailureStatusCode
                 });

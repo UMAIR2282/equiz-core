@@ -8,6 +8,12 @@
         public string? refreshToken { get; set; }
     }
 
+    public class StatusMessageDto
+    {
+        public string? status_code { get; set; }
+        public string? message { get; set; }
+    }
+
     public class RegisterDto
     {
         public string? Status { get; set; }

@@ -334,8 +334,7 @@ namespace EQuiz.Controllers
             var user = await _userService.GetAsyncByEmail(Identifier);
             if (user != null)
             {
-                Identifier = Helper.RandomString(12);
-                IdentifierExists(Identifier);
+                return Helper.RandomString(12);
             }
             return Identifier;
         }
@@ -393,7 +392,7 @@ namespace EQuiz.Controllers
                         await _refreshTokenService.CreateAsync(refreshTokenInfo);
                     }
 
-                    return Ok(new
+                    return Ok(new AuthDto
                     {
                         accessToken = new JwtSecurityTokenHandler().WriteToken(token),
                         refreshToken = refToken,
@@ -403,7 +402,7 @@ namespace EQuiz.Controllers
 
                 Response.StatusCode = (int)HttpStatusCode.Unauthorized;
 
-                return Unauthorized(new
+                return Unauthorized(new StatusMessageDto
                 {
                     message = Resources.Resources.FrontendAuthFailureMessage,
                     status_code = Resources.Resources.FrontendAuthSuccessStatusCode
@@ -482,7 +481,7 @@ namespace EQuiz.Controllers
                             await _refreshTokenService.UpdateAsync(_refreshToken.Id, _refreshToken);
 
                             AuthManager.SignOut(new JwtSecurityToken(accessToken));
-                            return Ok(new
+                            return Ok(new StatusMessageDto
                             {
                                 status_code = Resources.Resources.FrontendAuthRefreshTokenPatchValidTokenInvalidRefreshTokenSuccessStatusCode,
                             });
@@ -492,7 +491,7 @@ namespace EQuiz.Controllers
                     else
                     {
                         AuthManager.SignOut(new JwtSecurityToken(accessToken));
-                        return Ok(new
+                        return Ok(new StatusMessageDto
                         {
                             status_code = Resources.Resources.FrontendAuthRefreshTokenPatchValidTokenNoRefreshTokenSuccessStatusCode,
                         });
@@ -511,26 +510,25 @@ namespace EQuiz.Controllers
                         await _refreshTokenService.UpdateAsync(_refreshToken.Id, _refreshToken);
 
                         _JWTValidator.TokenExpiry();
-                        return Ok(new
+                        return Ok(new StatusMessageDto
                         {
                             status_code = Resources.Resources.FrontendAuthRefreshTokenPatchInvalidTokenValidRefreshTokenSuccessStatusCode,
                         });
                     }
                 }
                 //_JWTValidator.TokenExpiry();
-                return Ok(new
+                return Ok(new StatusMessageDto
                 {
                     status_code = Resources.Resources.FrontendAuthRefreshTokenPatchFailureStatusCode,
                 });
             }
             catch (Exception ex)
             {
-                //return BadRequest(new
-                //{
-                //    message = "Something went wrong",
-                //    status_code = "LOGOUT_FAILED"
-                //});
-                return StatusCode(StatusCodes.Status500InternalServerError, ex.StackTrace);
+                return BadRequest(new StatusMessageDto
+                {
+                    message = "Something went wrong",
+                    status_code = "LOGOUT_FAILED"
+                });
             }
         }
 
@@ -551,7 +549,7 @@ namespace EQuiz.Controllers
 
                 if (_refreshToken == null || _refreshToken.Token != refreshToken || _refreshToken.Expires <= DateTime.Now || _refreshToken.IsExpired == true)
                 {
-                    return BadRequest(new
+                    return BadRequest(new StatusMessageDto
                     {
                         message = Resources.Resources.FrontendAuthRefreshTokenPostInvalidTokenMessage,
                         status_code = Resources.Resources.FrontendAuthRefreshTokenPostFailureStatusCode
@@ -577,7 +575,7 @@ namespace EQuiz.Controllers
 
                 await _refreshTokenService.UpdateAsync(_refreshToken.Id, _refreshToken);
 
-                return new ObjectResult(new
+                return new ObjectResult(new AuthDto
                 {
                     accessToken = new JwtSecurityTokenHandler().WriteToken(newAccessToken),
                     refreshToken = newRefreshToken,
