@@ -32,7 +32,7 @@ namespace EQuiz.Controllers
     public class TestController : ControllerBase
     {
         private readonly TestsService _testsService;
-        private readonly ILogger<ParticipantController> _logger;
+        private readonly ILogger<TestController> _logger;
         [Obsolete]
         private Microsoft.AspNetCore.Hosting.IHostingEnvironment _hostingEnvironment;
         private string projectRootFolder;
@@ -40,7 +40,7 @@ namespace EQuiz.Controllers
         private readonly AudioFilesProcessor _audioFileProcessor;
 
         [Obsolete]
-        public TestController(TestsService testsService, ILogger<ParticipantController> logger, Microsoft.AspNetCore.Hosting.IHostingEnvironment hostingEnvironment, AudioFilesProcessor audioFileProcessor)
+        public TestController(TestsService testsService, ILogger<TestController> logger, Microsoft.AspNetCore.Hosting.IHostingEnvironment hostingEnvironment, AudioFilesProcessor audioFileProcessor)
         {
             _testsService = testsService;
             _logger = logger;
@@ -72,7 +72,7 @@ namespace EQuiz.Controllers
                         test.lastModifiedDate = item.lastModifiedDate;
                         testList.Add(test);
                     }
-                    return Ok(new
+                    return Ok(new TestsDto
                     {
                         status = Resources.Resources.CMSTestGetSuccessCode,
                         tests = testList
@@ -80,7 +80,7 @@ namespace EQuiz.Controllers
                 }
                 else
                 {
-                    return Ok(new
+                    return Ok(new TestsDto
                     {
                         message = Resources.Resources.CMSTestGetFailureMessage,
                         status = Resources.Resources.CMSTestGetFailureCode
@@ -105,7 +105,7 @@ namespace EQuiz.Controllers
                 var test = await _testsService.GetAsyncByToken(token, userId);
                 if (test != null)
                 {
-                    return Ok(new
+                    return Ok(new TestDetailDto
                     {
                         test = test,
                         status_code = Resources.Resources.CMSTestDetailsGetSuccessCode
@@ -113,7 +113,7 @@ namespace EQuiz.Controllers
                 }
                 else
                 {
-                    return NotFound(new
+                    return NotFound(new TestDetailDto
                     {
                         status_code = Resources.Resources.CMSTestDetailsGetFailureCode,
                         serverDateTime = DateTime.UtcNow
@@ -278,7 +278,7 @@ namespace EQuiz.Controllers
 
                     _audioFileProcessor.ProccessQuestions(test.questions, testID);
 
-                    return Ok(new
+                    return Ok(new TestDetailDto
                     {
                         token = test.token,
                         status_code = Resources.Resources.CMSTestPostSuccessCode
@@ -286,9 +286,9 @@ namespace EQuiz.Controllers
                 }
                 else
                 {
-                    return Ok(new
+                    return Ok(new TestDetailDto
                     {
-                        token = test.token,
+                        token = test?.token,
                         status_code = Resources.Resources.CMSTestPostFailureCode
                     });
                 }
@@ -332,14 +332,14 @@ namespace EQuiz.Controllers
 
                     _audioFileProcessor.ProccessQuestions(test.questions, testID);
 
-                    return Ok(new
+                    return Ok(new TestDetailDto
                     {
                         token = test.token,
                         status_code = Resources.Resources.CMSTestPutSuccessCode
                     });
                 }
 
-                return Ok(new
+                return Ok(new TestDetailDto
                 {
 
                     status_code = Resources.Resources.CMSTestPutFailureCode
@@ -380,7 +380,7 @@ namespace EQuiz.Controllers
                         _audioFileProcessor.DeleteDirectory(folderPath);
                     }
                     _audioFileProcessor.ProccessQuestions(newTest.questions, newTest.Id);
-                    return Ok(new
+                    return Ok(new TestDetailDto
                     {
                         token = token,
                         status_code = Resources.Resources.CMSTestPatchSuccessCode
@@ -388,7 +388,7 @@ namespace EQuiz.Controllers
                 }
                 else
                 {
-                    return Ok(new
+                    return Ok(new TestDetailDto
                     {
                         token = token,
                         status_code = Resources.Resources.CMSTestPatchFailureCode
@@ -415,7 +415,7 @@ namespace EQuiz.Controllers
                 Test existingCloneTest = await _testsService.GetAsyncByToken(testToken, userId);
                 if (existingCloneTest != null && !string.IsNullOrWhiteSpace(existingCloneTest.Id))
                 {
-                    return Conflict(new
+                    return Conflict(new TestsDto
                     {
                         message = Resources.Resources.CMSTestClonePostConflictMessage,
                         status = Resources.Resources.CMSTestClonePostConflictCode
@@ -443,7 +443,7 @@ namespace EQuiz.Controllers
 
                     _audioFileProcessor.ProccessQuestions(test.questions, testID);
 
-                    return Ok(new
+                    return Ok(new TestDetailDto
                     {
                         token = test.token,
                         status_code = Resources.Resources.CMSTestClonePostSuccessCode
@@ -451,7 +451,7 @@ namespace EQuiz.Controllers
                 }
                 else
                 {
-                    return BadRequest(new
+                    return BadRequest(new TestDetailDto
                     {
                         token = token,
                         status_code = Resources.Resources.CMSTestClonePostFailureCode
@@ -523,17 +523,17 @@ namespace EQuiz.Controllers
                 }
                 if (lstTokens != null && lstTokens.Count > 0)
                 {
-                    var tokensss = string.Join(",", lstTokens);
-                    return Ok(new
+                    var joinedTokens = string.Join(",", lstTokens);
+                    return Ok(new TestDetailDto
                     {
-                        token = tokensss,
+                        token = joinedTokens,
                         total = lstTokens.Count,
                         status_code = Resources.Resources.CMSTestBatchCloneSuccessCode
                     });
                 }
                 else
                 {
-                    return Ok(new
+                    return Ok(new TestDetailDto
                     {
                         status_code = Resources.Resources.CMSTestBatchCloneFailureCode,
                     });
