@@ -28,7 +28,7 @@ namespace EQuiz.Tests
         private TestsService _testsService;
         private ILogger<TestController> _logger;
         private Mock<Microsoft.AspNetCore.Hosting.IHostingEnvironment> _mockHostingEnvironment;
-        private AudioFilesProcessor _mockAudioFileProcessor;
+        private AudioFilesProcessor _audioFileProcessor;
         private TestController _testController;
 
         private IHttpContextAccessor _httpContextAccessor;
@@ -57,8 +57,8 @@ namespace EQuiz.Tests
             _logger = mockLogger.Object;
             _httpContextAccessor = new HttpContextAccessor();
             
-            _mockAudioFileProcessor = new AudioFilesProcessor(_mockHostingEnvironment.Object, mockAudioLogger.Object);
-            _testController = new TestController(_testsService, _logger, _mockHostingEnvironment.Object, _mockAudioFileProcessor);
+            _audioFileProcessor = new AudioFilesProcessor(_mockHostingEnvironment.Object, mockAudioLogger.Object);
+            _testController = new TestController(_testsService, _logger, _mockHostingEnvironment.Object, _audioFileProcessor);
             _testController.ControllerContext.HttpContext = new DefaultHttpContext() { User = principal };
             _httpContextAccessor.HttpContext = new DefaultHttpContext() { User = principal };
         }
@@ -288,9 +288,9 @@ namespace EQuiz.Tests
             _mockTestRepository.Setup(x => x.UpsertTestAsync(test)).ReturnsAsync(testId);
             _mockTestRepository.Setup(x => x.GetAsyncByToken(test.token, _userId)).ReturnsAsync(test);
 
-            //_mockAudioFileProcessor.Setup(p => p.DeleteDirectory(It.IsAny<string>()));
+            //_audioFileProcessor.Setup(p => p.DeleteDirectory(It.IsAny<string>()));
 
-            //_mockAudioFileProcessor.Setup(p => p.ProccessQuestions(It.IsAny<List<Question>>(), It.IsAny<string>()));
+            //_audioFileProcessor.Setup(p => p.ProccessQuestions(It.IsAny<List<Question>>(), It.IsAny<string>()));
 
             var expected = new TestDetailDto
             {
