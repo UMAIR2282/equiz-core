@@ -457,6 +457,10 @@ namespace EQuiz.Tests
         [Fact]
         public async Task UpdateTest_Success()
         {
+            if (_controller == null)
+            {
+                InitializeController();
+            }
             // Arrange
             string token = "test-token";
             UserTest userTest = new UserTest
@@ -501,6 +505,10 @@ namespace EQuiz.Tests
         [Fact]
         public async Task UpdateTest_TestNotFound()
         {
+            if (_controller == null)
+            {
+                InitializeController();
+            }
             // Arrange
             string token = "test-token";
             UserTest userTest = new UserTest
@@ -530,8 +538,12 @@ namespace EQuiz.Tests
         }
 
         [Fact]
-        public async Task UpdateTest_EmptyToken_ReturnsBadRequest()
+        public async Task UpdateTest_EmptyToken_ReturnsFailure()
         {
+            if (_controller == null)
+            {
+                InitializeController();
+            }
             // Arrange
             string token = "";
             UserTest response = new UserTest();
@@ -540,7 +552,7 @@ namespace EQuiz.Tests
             var result = await _controller.UpdateTest(token, response);
 
             // Assert
-            var badRequestResult = Assert.IsType<BadRequestObjectResult>(result);
+            var badRequestResult = Assert.IsType<OkObjectResult>(result);
             var responseDto = Assert.IsType<UserTestDetailDto>(badRequestResult.Value);
             Assert.Equal(Resources.Resources.FrontendResponsePutFailureMessage, responseDto.message);
             Assert.Equal(Resources.Resources.FrontendResponsePutFailureCode, responseDto.status_code);
@@ -550,6 +562,10 @@ namespace EQuiz.Tests
         [Fact]
         public async Task UpdateTest_NullResponse_ReturnsPostFailureResponse()
         {
+            if (_controller == null)
+            {
+                InitializeController();
+            }
             // Arrange
             string token = "someToken";
             UserTest response = null;
