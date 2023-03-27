@@ -25,7 +25,7 @@
         public string? token { get; set; }
         public string? name { get; set; }
         public dynamic? submission { get; set; }
-        public string? overallPerformance { get; set; }
+        public dynamic? overallPerformance { get; set; }
         public List<dynamic>? questions { get; set; }
     }
 

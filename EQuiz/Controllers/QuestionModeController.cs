@@ -61,9 +61,9 @@ namespace EQuiz.Controllers
                 }
                 else
                 {
-                    return NotFound(new
+                    return NotFound(new StatusMessageDto
                     {
-
+                        status_code = "NOT_FOUND",
                     });
                 }
             }

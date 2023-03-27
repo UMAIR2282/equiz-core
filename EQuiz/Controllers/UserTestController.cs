@@ -76,7 +76,7 @@ namespace EQuiz.Controllers
 
                 if (usertest != null)
                 {
-                    return Ok(new
+                    return Ok(new UserTestDetailDto
                     {
                         test = usertest,
                         status_code = Resources.Resources.FrontendTestGetSuccessCode
@@ -84,7 +84,7 @@ namespace EQuiz.Controllers
                 }
                 else
                 {
-                    return NotFound(new
+                    return NotFound(new UserTestDetailDto
                     {
                         status_code = Resources.Resources.FrontendTestGetFailureCode,
                         serverDateTime = DateTime.UtcNow
@@ -110,7 +110,7 @@ namespace EQuiz.Controllers
 
                 if (usertest != null)
                 {
-                    return Ok(new
+                    return Ok(new UserTestDetailDto
                     {
                         test = usertest,
                         status_code = Resources.Resources.FrontendResponseGetSuccessCode
@@ -118,7 +118,7 @@ namespace EQuiz.Controllers
                 }
                 else
                 {
-                    return NotFound(new
+                    return NotFound(new UserTestDetailDto
                     {
                         status_code = Resources.Resources.FrontendResponseGetFailureCode,
                         serverDateTime = DateTime.UtcNow
@@ -210,7 +210,7 @@ namespace EQuiz.Controllers
                     var testID = await _testsService.UpsertUserTestAsync(response);
                     usertest = await _testsService.GetUserTestAsyncByToken(token, userId);
 
-                    return Ok(new
+                    return Ok(new UserTestDetailDto
                     {
                         serverDateTime = DateTime.UtcNow,
                         response = usertest,
@@ -219,7 +219,7 @@ namespace EQuiz.Controllers
                 }
                 else
                 {
-                    return Ok(new
+                    return Ok(new UserTestDetailDto
                     {
                         serverDateTime = DateTime.UtcNow,
                         message = Resources.Resources.FrontendResponsePostFailureMessage,
@@ -250,7 +250,7 @@ namespace EQuiz.Controllers
                     var testID = await _testsService.UpsertUserTestAsync(response);
                     usertest = await _testsService.GetUserTestAsyncByToken(token, userId);
 
-                    return Ok(new
+                    return Ok(new UserTestDetailDto
                     {
                         serverDateTime = DateTime.UtcNow,
                         response = usertest,
@@ -259,7 +259,7 @@ namespace EQuiz.Controllers
                 }
                 else
                 {
-                    return Ok(new
+                    return Ok(new UserTestDetailDto
                     {
                         serverDateTime = DateTime.UtcNow,
                         message = Resources.Resources.FrontendResponsePutFailureMessage,
@@ -293,7 +293,7 @@ namespace EQuiz.Controllers
                     await _testsService.UpdateUserTestQuestion(response, token);
 
 
-                    return Ok(new
+                    return Ok(new UserTestDetailDto
                     {
                         token = token,
                         status_code = Resources.Resources.FrontendResponsePatchSuccessCode
@@ -301,7 +301,7 @@ namespace EQuiz.Controllers
                 }
                 else
                 {
-                    return Ok(new
+                    return Ok(new UserTestDetailDto
                     {
                         token = token,
                         status_code = Resources.Resources.FrontendResponsePatchFailureCode
@@ -355,7 +355,7 @@ namespace EQuiz.Controllers
 
                 d.Add(new KeyValuePair<string, List<TestHistoryViewModel>>("completed", lstCompTestHistoryViewModel));
                 d.Add(new KeyValuePair<string, List<TestHistoryViewModel>>("inProgress", lstProgressTestHistoryViewModel));
-                return Ok(new
+                return Ok(new UserTestDetailDto
                 {
                     response = d,
                     status_code = Resources.Resources.FrontendResponseHistoryGetSuccessCode
@@ -363,7 +363,7 @@ namespace EQuiz.Controllers
             }
             else
             {
-                return Ok(new
+                return Ok(new UserTestDetailDto
                 {
                     message = "",
                     status_code = Resources.Resources.FrontendResponseHistoryGetFailureCode
@@ -661,9 +661,9 @@ namespace EQuiz.Controllers
 
             if (finishedTestsList.Count == 0 && inprogressTestsList.Count > 0)
             {
-                return Ok(new
+                return Ok(new UserTestDataResponseDto
                 {
-                    data = new
+                    data = new UserTestDataDto
                     {
                         token = token,
                         name = testName,
@@ -676,9 +676,9 @@ namespace EQuiz.Controllers
 
             if (finishedTestsList.Count > 0 && inprogressTestsList.Count > 0)
             {
-                return Ok(new
+                return Ok(new UserTestDataResponseDto
                 {
-                    data = new
+                    data = new UserTestDataDto
                     {
                         token = token,
                         name = testName,
@@ -693,9 +693,9 @@ namespace EQuiz.Controllers
                 });
             }
 
-            return Ok(new
+            return Ok(new UserTestDataResponseDto
             {
-                data = new
+                data = new UserTestDataDto
                 {
                     submission = submission,
                 },
@@ -838,7 +838,7 @@ namespace EQuiz.Controllers
                 }
                 workbook.SaveAs(filePath);
 
-                return Ok(new
+                return Ok(new UserTestDetailDto
                 {
                     resultFile = ConfigFile.eQuizAPIBase + "/" + ConfigFile.TestResultsFolder + "/" + fileName,
                     status_code = Resources.Resources.CMSTestResultGetSuccessCode
