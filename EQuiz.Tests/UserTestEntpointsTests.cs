@@ -127,6 +127,445 @@ namespace EQuiz.Tests
             var statusCodeResult = Assert.IsType<ObjectResult>(result);
             Assert.Equal(StatusCodes.Status500InternalServerError, statusCodeResult.StatusCode);
         }
+
+        [Fact]
+        public async Task GetTestDetails_ReturnsUserTest_WhenUserTestExists()
+        {
+            if (_controller == null)
+            {
+                InitializeController();
+            }
+            // Arrange
+            var token = "token";
+            var userTest = new UserTest { token = token, UserId = _userId };
+            _mockUserTestRepository.Setup(x => x.GetAsyncByToken(token, _userId)).ReturnsAsync(userTest);
+
+            // Act
+            var result = await _controller.GetTestDetails(token, _userId);
+
+            // Assert
+            Assert.Equal(userTest, result);
+        }
+
+        [Fact]
+        public async Task GetTestDetails_ReturnsUserTest_WhenUserTestDoesNotExist()
+        {
+            if (_controller == null)
+            {
+                InitializeController();
+            }
+            // Arrange
+            var token = "token";
+            var test = new Test { Id = "1", token = token };
+            var userTestQuestions = new List<UserTestQuestion> { new UserTestQuestion { Id = "1" } };
+            var userTest = new UserTest { token = token, UserId = _userId, TestId = test.Id, questions = userTestQuestions };
+            _mockUserTestRepository.Setup(x => x.GetAsyncByToken(token, _userId)).ReturnsAsync(userTest);
+            _mockUserTestRepository.Setup(x => x.UpsertTestAsync(userTest)).ReturnsAsync(userTest.Id);
+
+            // Act
+            var result = await _controller.GetTestDetails(token, _userId);
+
+            // Assert
+            Assert.Equal(userTest, result);
+            _mockUserTestRepository.Verify(x => x.UpsertTestAsync(userTest), Times.Once);
+        }
+
+        [Fact]
+        public async Task GetTestDetails_ReturnsNull_WhenTestDoesNotExist()
+        {
+            if (_controller == null)
+            {
+                InitializeController();
+            }
+            // Arrange
+            var token = "token";
+            _mockUserTestRepository.Setup(x => x.GetAsyncByToken(token, _userId)).ReturnsAsync(null as UserTest);
+
+            // Act
+            var result = await _controller.GetTestDetails(token, _userId);
+
+            // Assert
+            Assert.Null(result);
+        }
+
+        [Fact]
+        public async Task GetTestResponse_ReturnsOkResult_WithTestDetailsDto_WhenUserTestExists()
+        {
+            // Arrange
+            string token = "test_token";
+            if (_controller == null)
+            {
+                InitializeController();
+            }
+            // Arrange
+            _mockUserTestRepository.Setup(x => x.GetAsyncByToken(token, _userId)).ReturnsAsync(new UserTest());
+
+            // Act
+            var result = await _controller.GetTestResponse(token);
+
+            // Assert
+            var okResult = Assert.IsType<OkObjectResult>(result);
+            var testDetailDto = Assert.IsType<UserTestDetailDto>(okResult.Value);
+            Assert.NotNull(testDetailDto.test);
+            Assert.Equal(Resources.Resources.FrontendResponseGetSuccessCode, testDetailDto.status_code);
+        }
+
+        [Fact]
+        public async Task GetTestResponse_ReturnsNotFoundResult_WithTestDetailsDto_WhenUserTestDoesNotExist()
+        {
+            // Arrange
+            string token = "test_token";
+            if (_controller == null)
+            {
+                InitializeController();
+            }
+
+            _mockUserTestRepository.Setup(m => m.GetAsyncByToken(token, _userId)).ReturnsAsync(null as UserTest);
+
+            // Act
+            var result = await _controller.GetTestResponse(token);
+
+            // Assert
+            var notFoundResult = Assert.IsType<NotFoundObjectResult>(result);
+            var testDetailDto = Assert.IsType<UserTestDetailDto>(notFoundResult.Value);
+            Assert.Equal(Resources.Resources.FrontendResponseGetFailureCode, testDetailDto.status_code);
+            Assert.NotNull(testDetailDto.serverDateTime);
+        }
+
+        [Fact]
+        public async Task GetTestResponse_ReturnsInternalServerError_WhenExceptionIsThrown()
+        {
+            // Arrange
+            string token = "test_token";
+            if (_controller == null)
+            {
+                InitializeController();
+            }
+
+            _mockUserTestRepository.Setup(m => m.GetAsyncByToken(token, _userId)).ThrowsAsync(new Exception("Test exception"));
+
+            // Act
+            var result = await _controller.GetTestResponse(token);
+
+            // Assert
+            var statusCodeResult = Assert.IsType<ObjectResult>(result);
+            Assert.Equal(StatusCodes.Status500InternalServerError, statusCodeResult.StatusCode);
+        }
+
+        [Fact]
+        public async Task CreateTest_ReturnsFailure_WhenUserTestIsNull()
+        {
+            if (_controller == null)
+            {
+                InitializeController();
+            }
+            // Arrange
+            string token = "some_token";
+            UserTest userTest = null;
+
+            // Act
+            var result = await _controller.CreateTest(token, userTest);
+
+            // Assert
+            Assert.IsType<OkObjectResult>(result);
+            var okResult = result as OkObjectResult;
+            var responseDto = okResult.Value as UserTestDetailDto;
+            Assert.Equal(Resources.Resources.FrontendResponsePostFailureMessage, responseDto.message);
+            Assert.Equal(Resources.Resources.FrontendResponsePostFailureCode, responseDto.status_code);
+        }
+
+        [Fact]
+        public async Task CreateTest_ReturnsFailure_WhenUserTestTokenIsNull()
+        {
+            if (_controller == null)
+            {
+                InitializeController();
+            }
+            // Arrange
+            string token = "some_token";
+            UserTest userTest = new UserTest { token = null };
+
+            // Act
+            var result = await _controller.CreateTest(token, userTest);
+
+            // Assert
+            Assert.IsType<OkObjectResult>(result);
+            var okResult = result as OkObjectResult;
+            var responseDto = okResult.Value as UserTestDetailDto;
+            Assert.Equal(Resources.Resources.FrontendResponsePostFailureMessage, responseDto.message);
+            Assert.Equal(Resources.Resources.FrontendResponsePostFailureCode, responseDto.status_code);
+        }
+
+        [Fact]
+        public async Task CreateTest_ReturnsFailure_WhenUserTestQuestionsAreNull()
+        {
+            if (_controller == null)
+            {
+                InitializeController();
+            }
+            // Arrange
+            string token = "some_token";
+            UserTest userTest = new UserTest { token = "some_token", questions = null };
+
+            // Act
+            var result = await _controller.CreateTest(token, userTest);
+
+            // Assert
+            Assert.IsType<OkObjectResult>(result);
+            var okResult = result as OkObjectResult;
+            var responseDto = okResult.Value as UserTestDetailDto;
+            Assert.Equal(Resources.Resources.FrontendResponsePostFailureMessage, responseDto.message);
+            Assert.Equal(Resources.Resources.FrontendResponsePostFailureCode, responseDto.status_code);
+
+        }
+
+        [Fact]
+        public async Task CreateTest_ReturnsFailure_WhenUserTestResponseIsNull()
+        {
+            if (_controller == null)
+            {
+                InitializeController();
+            }
+            // Arrange
+            string token = "some_token";
+            UserTest response = new UserTest { token = token, questions = new List<UserTestQuestion>() };
+            _mockUserTestRepository.Setup(x => x.GetAsyncByToken(token, _userId)).ReturnsAsync((UserTest)null);
+
+            // Act
+            var result = await _controller.CreateTest(token, response);
+
+            // Assert
+            Assert.IsType<OkObjectResult>(result);
+            var okResult = result as OkObjectResult;
+            var responseDto = okResult.Value as UserTestDetailDto;
+            Assert.Equal(Resources.Resources.FrontendResponsePostFailureMessage, responseDto.message);
+            Assert.Equal(Resources.Resources.FrontendResponsePostFailureCode, responseDto.status_code);
+        }
+
+        [Fact]
+        public async Task CreateTest_ReturnsFailure_WhenUserTestResponseQuestionCountIsZero()
+        {
+            if (_controller == null)
+            {
+                InitializeController();
+            }
+            // Arrange
+            string token = "some_token";
+            UserTest response = new UserTest { token = token, questions = new List<UserTestQuestion>() };
+            _mockUserTestRepository.Setup(x => x.GetAsyncByToken(token, _userId)).ReturnsAsync(new UserTest { questions = new List<UserTestQuestion>() });
+
+            // Act
+            var result = await _controller.CreateTest(token, response);
+
+            // Assert
+            Assert.IsType<OkObjectResult>(result);
+            var okResult = result as OkObjectResult;
+            var responseDto = okResult.Value as UserTestDetailDto;
+            Assert.Equal(Resources.Resources.FrontendResponsePostFailureMessage, responseDto.message);
+            Assert.Equal(Resources.Resources.FrontendResponsePostFailureCode, responseDto.status_code);
+        }
+
+        [Fact]
+        public async Task CreateTest_ReturnsOkObjectResult_WhenResponseIsFinished()
+        {
+            if (_controller == null)
+            {
+                InitializeController();
+            }
+            // Arrange
+            var token = "test-token";
+
+            var response = new UserTest
+            {
+                token = token,
+                UserId = _userId,
+                questions = new List<UserTestQuestion>
+                    {
+                        new UserTestQuestion
+                        {
+                            sequenceId = 1,
+                            answer = "1"
+                        },
+                        new UserTestQuestion
+                        {
+                            sequenceId = 2,
+                            answer = "2"
+                        }
+                    },
+                isFinished = true
+            };
+
+            var usertest = new UserTest
+            {
+                token = token,
+                UserId = _userId,
+                questions = new List<UserTestQuestion>
+                    {
+                        new UserTestQuestion
+                        {
+                            sequenceId = 1,
+                            answer = "2"
+                        },
+                        new UserTestQuestion
+                        {
+                            sequenceId = 2,
+                            answer = "1"
+                        }
+                    }
+            };
+
+            _mockUserTestRepository.Setup(s => s.GetAsyncByToken(token, _userId)).ReturnsAsync(usertest);
+
+            // Act
+            var result = await _controller.CreateTest(token, response);
+
+            // Assert
+            var okResult = Assert.IsType<OkObjectResult>(result);
+            var userTestDto = Assert.IsType<UserTestDetailDto>(okResult.Value);
+
+            Assert.NotNull(userTestDto.serverDateTime);
+            Assert.Equal(usertest, userTestDto.response);
+            Assert.Equal(Resources.Resources.FrontendResponsePostSuccessCode, userTestDto.status_code);
+
+            _mockUserTestRepository.Verify(s => s.UpsertTestAsync(response), Times.Once);
+        }
+
+        [Fact]
+        public async Task CreateTest_ReturnsInternalServerError_WhenExceptionOccurs()
+        {
+            if (_controller == null)
+            {
+                InitializeController();
+            }
+            // Arrange
+            string token = "testToken";
+            UserTest response = new UserTest
+            {
+                token = token,
+                questions = new List<UserTestQuestion>()
+            };
+            _mockUserTestRepository.Setup(x => x.GetAsyncByToken(token, _userId)).ThrowsAsync(new Exception());
+
+            // Act
+            var result = await _controller.CreateTest(token, response);
+
+            // Assert
+            var statusCodeResult = Assert.IsType<ObjectResult>(result);
+            Assert.Equal(StatusCodes.Status500InternalServerError, statusCodeResult.StatusCode);
+        }
+
+        [Fact]
+        public async Task UpdateTest_Success()
+        {
+            // Arrange
+            string token = "test-token";
+            UserTest userTest = new UserTest
+            {
+                token = token,
+                UserId = _userId,
+                questions = new List<UserTestQuestion> {
+                    new UserTestQuestion {
+                        Id = "1",
+                        answer = "1"
+                    }
+                },
+                isFinished = true
+            };
+            UserTest existingUserTest = new UserTest
+            {
+                token = token,
+                UserId = _userId,
+                questions = new List<UserTestQuestion> {
+                    new UserTestQuestion {
+                        Id = "1",
+                        answer = "2"
+                    }
+                },
+                isFinished = false
+            };
+            _mockUserTestRepository.Setup(s => s.GetAsyncByToken(token, _userId)).ReturnsAsync(existingUserTest);
+            _mockUserTestRepository.Setup(s => s.UpsertTestAsync(It.IsAny<UserTest>())).ReturnsAsync(token);
+
+            // Act
+            var result = await _controller.UpdateTest(token, userTest);
+
+            // Assert
+            Assert.IsType<OkObjectResult>(result);
+            var okResult = result as OkObjectResult;
+            var userTestDetailDto = okResult.Value as UserTestDetailDto;
+            Assert.NotNull(userTestDetailDto);
+            Assert.Equal(existingUserTest, userTestDetailDto.response);
+            Assert.Equal(Resources.Resources.FrontendResponsePutSuccessCode, userTestDetailDto.status_code);
+        }
+
+        [Fact]
+        public async Task UpdateTest_TestNotFound()
+        {
+            // Arrange
+            string token = "test-token";
+            UserTest userTest = new UserTest
+            {
+                token = token,
+                UserId = _userId,
+                questions = new List<UserTestQuestion> {
+                    new UserTestQuestion {
+                        Id = "1",
+                        sequenceId = 1,
+                        answer = "1"
+                    }
+                }
+            };
+            _mockUserTestRepository.Setup(s => s.GetAsyncByToken(token, _userId)).ReturnsAsync((UserTest)null);
+
+            // Act
+            var result = await _controller.UpdateTest(token, userTest);
+
+            // Assert
+            Assert.IsType<OkObjectResult>(result);
+            var okResult = result as OkObjectResult;
+            var userTestDetailDto = okResult.Value as UserTestDetailDto;
+            Assert.NotNull(userTestDetailDto);
+            Assert.Equal(Resources.Resources.FrontendResponsePutFailureCode, userTestDetailDto.status_code);
+            Assert.Equal(Resources.Resources.FrontendResponsePutFailureMessage, userTestDetailDto.message);
+        }
+
+        [Fact]
+        public async Task UpdateTest_EmptyToken_ReturnsBadRequest()
+        {
+            // Arrange
+            string token = "";
+            UserTest response = new UserTest();
+
+            // Act
+            var result = await _controller.UpdateTest(token, response);
+
+            // Assert
+            var badRequestResult = Assert.IsType<BadRequestObjectResult>(result);
+            var responseDto = Assert.IsType<UserTestDetailDto>(badRequestResult.Value);
+            Assert.Equal(Resources.Resources.FrontendResponsePutFailureMessage, responseDto.message);
+            Assert.Equal(Resources.Resources.FrontendResponsePutFailureCode, responseDto.status_code);
+        }
+
+
+        [Fact]
+        public async Task UpdateTest_NullResponse_ReturnsPostFailureResponse()
+        {
+            // Arrange
+            string token = "someToken";
+            UserTest response = null;
+
+            // Act
+            var result = await _controller.UpdateTest(token, response);
+
+            // Assert
+            var okObjectResult = Assert.IsType<OkObjectResult>(result);
+            var userTestDetailDto = Assert.IsType<UserTestDetailDto>(okObjectResult.Value);
+            Assert.Equal(Resources.Resources.FrontendResponsePutFailureMessage, userTestDetailDto.message);
+            Assert.Equal(Resources.Resources.FrontendResponsePutFailureCode, userTestDetailDto.status_code);
+            Assert.NotNull(userTestDetailDto.serverDateTime);
+        }
+
+
     }
 
 }
