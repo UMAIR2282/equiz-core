@@ -3,7 +3,7 @@
     public class TestsDto
     {
         public string? message { get; set; }
-        public string? status { get; set; }
+        public string? status_code { get; set; }
         public List<TestViewModel>? tests { get; set; }
     }
 

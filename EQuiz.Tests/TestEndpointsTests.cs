@@ -84,7 +84,7 @@ namespace EQuiz.Tests
             var responseData = result?.Value as TestsDto;
 
             // Assert
-            Assert.Equal(Resources.Resources.CMSTestGetSuccessCode, responseData?.status);
+            Assert.Equal(Resources.Resources.CMSTestGetSuccessCode, responseData?.status_code);
             Assert.NotNull(responseData?.tests);
             Assert.Equal(tests.Count, responseData?.tests?.Count);
 
@@ -115,7 +115,7 @@ namespace EQuiz.Tests
             var responseData = result.Value as TestsDto;
 
             // Assert
-            Assert.Equal(Resources.Resources.CMSTestGetFailureCode, responseData.status.ToString());
+            Assert.Equal(Resources.Resources.CMSTestGetFailureCode, responseData.status_code.ToString());
             Assert.Equal(Resources.Resources.CMSTestGetFailureMessage, responseData.message.ToString());
         }
 
@@ -678,7 +678,7 @@ namespace EQuiz.Tests
             // Assert
             var conflictResult = Assert.IsType<ConflictObjectResult>(result);
             var value = conflictResult.Value as TestsDto;
-            Assert.Equal(Resources.Resources.CMSTestClonePostConflictCode, value?.status);
+            Assert.Equal(Resources.Resources.CMSTestClonePostConflictCode, value?.status_code);
             Assert.Equal(Resources.Resources.CMSTestClonePostConflictMessage, value?.message);
         }
 

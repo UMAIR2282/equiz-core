@@ -178,7 +178,7 @@ namespace EQuiz.DAL.Repositories
             foreach (PropertyInfo property in arrayPropertyInfos)
             {
                 PropertyInfo pi = obj.GetType().GetProperty(property.Name);
-                if (pi != null && pi.CanWrite && Convert.ChangeType(property.GetValue(src, null), pi.PropertyType) != null)
+                if (pi != null && pi.CanWrite && property.GetValue(src, null) != null && Convert.ChangeType(property.GetValue(src, null), pi.PropertyType) != null)
                 {
                     if (property.Name == "questions")
                     {
@@ -199,7 +199,7 @@ namespace EQuiz.DAL.Repositories
             {
                 //List<Question> collection = new List<Question>((IEnumerable)quesionsList);
 
-                var newQuestions = ((IEnumerable)quesionsList).Cast<Question>().ToList();
+                var newQuestions = ((IEnumerable)quesionsList)?.Cast<Question>()?.ToList();
 
                 var newAdditionalDetails = ((AdditionalDetails)additionalDetails);
 
@@ -209,15 +209,14 @@ namespace EQuiz.DAL.Repositories
                 {
                     foreach (var item in newQuestions)
                     {
-                        updatedTest.questions.Where(x => x.Id == item.Id).FirstOrDefault().CopyAllFieldsTo(item);
+                        updatedTest?.questions?.Where(x => x.Id == item.Id)?.FirstOrDefault()?.CopyAllFieldsTo(item);
                     }
                 }
                 if (newAdditionalDetails != null)
                 {
                     //updatedTest.additionalDetails = newAdditionalDetails;
-                    updatedTest.additionalDetails.CopyAllFieldsTo(newAdditionalDetails);
+                    updatedTest?.additionalDetails?.CopyAllFieldsTo(newAdditionalDetails);
                 }
-                var aaa = "";
                 return updatedTest;
             }
             catch (Exception ex)

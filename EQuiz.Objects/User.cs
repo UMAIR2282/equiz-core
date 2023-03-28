@@ -16,10 +16,10 @@ namespace EQuiz.Objects
         public string? Id { get; set; }
 
         [BsonElement("FullName")]
-        public string FullName { get; set; } = null!;
+        public string? FullName { get; set; }
         
         [BsonElement("UserName")]
-        public string Username { get; set; } = null!;
+        public string? Username { get; set; }
 
         [BsonElement("Email")]
         public string Email { get; set; } = null!;

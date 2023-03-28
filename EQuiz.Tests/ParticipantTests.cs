@@ -198,12 +198,12 @@ namespace EQuiz.Tests
                 InitializeController();
             }
             // Arrange
-            var identifier = "1234567890";
-            _mockParticipantRepository.Setup(x => x.GetAsyncByIdentifier(identifier)).ReturnsAsync(null as Participant);
+            CreateParticipantDto model = new CreateParticipantDto { identifier = "1234567890"};
+            _mockParticipantRepository.Setup(x => x.GetAsyncByIdentifier(model.identifier)).ReturnsAsync(null as Participant);
             _mockParticipantRepository.Setup(x => x.CreateAsync(It.IsAny<Participant>())).Returns(Task.CompletedTask);
 
             // Act
-            var result = await _controller.CreateParticipant(identifier);
+            var result = await _controller.CreateParticipant(model);
 
             // Assert
             var okResult = Assert.IsType<OkObjectResult>(result);
@@ -219,12 +219,12 @@ namespace EQuiz.Tests
                 InitializeController();
             }
             // Arrange
-            var identifier = "1234567890";
-            var participant = new Participant { Identifier = identifier };
-            _mockParticipantRepository.Setup(x => x.GetAsyncByIdentifier(identifier)).ReturnsAsync(participant);
+            CreateParticipantDto model = new CreateParticipantDto { identifier = "1234567890" };
+            var participant = new Participant { Identifier = model.identifier };
+            _mockParticipantRepository.Setup(x => x.GetAsyncByIdentifier(model.identifier)).ReturnsAsync(participant);
 
             // Act
-            var result = await _controller.CreateParticipant(identifier);
+            var result = await _controller.CreateParticipant(model);
 
             // Assert
             var conflictResult = Assert.IsType<ConflictObjectResult>(result);
@@ -240,11 +240,11 @@ namespace EQuiz.Tests
                 InitializeController();
             }
             // Arrange
-            var identifier = "1234567890";
-            _mockParticipantRepository.Setup(x => x.GetAsyncByIdentifier(identifier)).ThrowsAsync(new Exception());
+            CreateParticipantDto model = new CreateParticipantDto { identifier = "1234567890" };
+            _mockParticipantRepository.Setup(x => x.GetAsyncByIdentifier(model.identifier)).ThrowsAsync(new Exception());
 
             // Act
-            var result = await _controller.CreateParticipant(identifier);
+            var result = await _controller.CreateParticipant(model);
 
             // Assert
             var statusCodeResult = Assert.IsType<ObjectResult>(result);
