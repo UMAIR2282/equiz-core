@@ -228,6 +228,12 @@
   <data name="CMSTestPutSuccessCode" xml:space="preserve">
     <value>UPDATE_TEST_PASSED</value>
   </data>
+  <data name="CMSTestResultGetFailureCode" xml:space="preserve">
+    <value>FETCH_RESULTS_FAILED</value>
+  </data>
+  <data name="CMSTestResultGetNotFoundMessage" xml:space="preserve">
+    <value>Test Not Found</value>
+  </data>
   <data name="CMSTestResultGetSuccessCode" xml:space="preserve">
     <value>FETCH_RESULTS_SUCCESS</value>
   </data>
@@ -280,10 +286,10 @@
     <value>FRONTEND_PARTICIPANT_RESPONSE_SUMMARY_RESPONSE_SUCCESS</value>
   </data>
   <data name="FrontendResponsePatchFailureCode" xml:space="preserve">
-    <value>FRONTEND_UPDATE_PATCH_FAILED</value>
+    <value>FRONTEND_UPDATE_PATCH_RESPONSE_FAILED</value>
   </data>
   <data name="FrontendResponsePatchSuccessCode" xml:space="preserve">
-    <value>FRONTEND_UPDATE_PATCH_SUCCESS</value>
+    <value>FRONTEND_UPDATE_PATCH_RESPONSE_SUCCESS</value>
   </data>
   <data name="FrontendResponsePostFailureCode" xml:space="preserve">
     <value>FRONTEND_CREATE_RESPONSE_FAILED</value>
@@ -295,18 +301,18 @@
     <value>FRONTEND_CREATE_RESPONSE_SUCCESS</value>
   </data>
   <data name="FrontendResponsePutFailureCode" xml:space="preserve">
-    <value>FRONTEND_CREATE_RESPONSE_FAILED</value>
+    <value>FRONTEND_UPDATE_RESPONSE_FAILED</value>
   </data>
   <data name="FrontendResponsePutFailureMessage" xml:space="preserve">
     <value>INVALID_TOKEN</value>
   </data>
   <data name="FrontendResponsePutSuccessCode" xml:space="preserve">
-    <value>FRONTEND_CREATE_RESPONSE_SUCCESS</value>
+    <value>FRONTEND_UPDATE_RESPONSE_SUCCESS</value>
   </data>
   <data name="FrontendTestGetFailureCode" xml:space="preserve">
-    <value>FETCH_SINGLE_TEST_FAILED</value>
+    <value>FRONTEND_FETCH_SINGLE_TEST_FAILED</value>
   </data>
   <data name="FrontendTestGetSuccessCode" xml:space="preserve">
-    <value>FETCH_SINGLE_TEST_SUCCESS</value>
+    <value>FRONTEND_FETCH_SINGLE_TEST_SUCCESS</value>
   </data>
 </root>

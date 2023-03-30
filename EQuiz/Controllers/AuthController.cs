@@ -47,17 +47,17 @@ namespace EQuiz.Controllers
 
         [HttpPost]
         [Route("cms/auth")]
-        public async Task<IActionResult> Login(string Email, string Password, string? ipAddress = "")
+        public async Task<IActionResult> Login([FromBody] LoginDto model)
         {
             try
             {
 
 
-                var user = await _userService.GetAsyncByEmail(Email);
+                var user = await _userService.GetAsyncByEmail(model.email);
 
-                Password = DataEncryptor.Encrypt("KaJ541IH3sg7TDYZ3Nn2Idd10DipISuxSXzH6/I0Klc=", Password, true);
+                var Password = DataEncryptor.Encrypt("KaJ541IH3sg7TDYZ3Nn2Idd10DipISuxSXzH6/I0Klc=", model.password, true);
 
-                if (user != null && await _userService.GetAsyncByEmailPassword(Email, Password) != null)
+                if (user != null && await _userService.GetAsyncByEmailPassword(model.email, Password) != null)
                 {
 
                     var roleName = (Roles)user.RoleId;
@@ -85,7 +85,7 @@ namespace EQuiz.Controllers
                     refreshTokenInfo.Expires = DateTime.UtcNow.AddDays(refreshTokenValidityInDays);
                     refreshTokenInfo.IsExpired = false;
                     refreshTokenInfo.Created = DateTime.UtcNow;
-                    refreshTokenInfo.CreatedByIp = ipAddress;
+                    refreshTokenInfo.CreatedByIp = model.ipAddress;
                     refreshTokenInfo.Revoked = null;
 
                     refreshTokenInfo.IsActive = true;
@@ -125,7 +125,7 @@ namespace EQuiz.Controllers
 
         [HttpPatch]
         [Route("cms/auth/refreshToken")]
-        public async Task<IActionResult> MakeRefreshTokenVoid(string? refreshToken, string? ipAddress = "")
+        public async Task<IActionResult> MakeRefreshTokenVoid([FromBody] AuthDto model)
         {
             try
             {
@@ -156,15 +156,15 @@ namespace EQuiz.Controllers
                 RefreshToken _refreshToken = new RefreshToken();
                 if (principal != null && isValidToken)
                 {
-                    if (!string.IsNullOrEmpty(refreshToken))
+                    if (!string.IsNullOrEmpty(model.refreshToken))
                     {
-                        _refreshToken = await _refreshTokenService.GetAsyncByToken(refreshToken);
-                        if (_refreshToken != null && _refreshToken.Token == refreshToken && _refreshToken.Expires >= DateTime.Now && _refreshToken.IsExpired == false)
+                        _refreshToken = await _refreshTokenService.GetAsyncByToken(model.refreshToken);
+                        if (_refreshToken != null && _refreshToken.Token == model.refreshToken && _refreshToken.Expires >= DateTime.Now && _refreshToken.IsExpired == false)
                         {
                             _refreshToken.IsExpired = true;
                             _refreshToken.IsActive = false;
                             _refreshToken.Revoked = DateTime.UtcNow;
-                            _refreshToken.RevokedByIp = ipAddress;
+                            _refreshToken.RevokedByIp = model.ipAddress;
                             _refreshToken.Token = null;
                             await _refreshTokenService.UpdateAsync(_refreshToken.Id, _refreshToken);
 
@@ -185,7 +185,7 @@ namespace EQuiz.Controllers
                             _refreshToken.IsExpired = true;
                             _refreshToken.IsActive = false;
                             _refreshToken.Revoked = DateTime.UtcNow;
-                            _refreshToken.RevokedByIp = ipAddress;
+                            _refreshToken.RevokedByIp = model.ipAddress;
                             _refreshToken.Token = null;
                             await _refreshTokenService.UpdateAsync(_refreshToken.Id, _refreshToken);
 
@@ -200,7 +200,7 @@ namespace EQuiz.Controllers
                     else
                     {
                         AuthManager.SignOut(new JwtSecurityToken(accessToken));
-                        return Ok(new
+                        return Ok(new AuthDto
                         {
                             status_code = Resources.Resources.CMSAuthRefreshTokenPatchValidTokenNoRefreshTokenSuccessStatusCode,
                         });
@@ -208,25 +208,25 @@ namespace EQuiz.Controllers
                 }
                 else
                 {
-                    _refreshToken = await _refreshTokenService.GetAsyncByToken(refreshToken);
-                    if (_refreshToken != null && _refreshToken.Token == refreshToken && _refreshToken.Expires >= DateTime.Now)
+                    _refreshToken = await _refreshTokenService.GetAsyncByToken(model.refreshToken);
+                    if (_refreshToken != null && _refreshToken.Token == model.refreshToken && _refreshToken.Expires >= DateTime.Now)
                     {
                         _refreshToken.IsExpired = true;
                         _refreshToken.IsActive = false;
                         _refreshToken.Revoked = DateTime.UtcNow;
-                        _refreshToken.RevokedByIp = ipAddress;
+                        _refreshToken.RevokedByIp = model.ipAddress;
                         _refreshToken.Token = null;
                         await _refreshTokenService.UpdateAsync(_refreshToken.Id, _refreshToken);
 
                         _JWTValidator.TokenExpiry();
-                        return Ok(new
+                        return Ok(new AuthDto
                         {
                             status_code = Resources.Resources.CMSAuthRefreshTokenPatchInvalidTokenValidRefreshTokenSuccessStatusCode,
                         });
                     }
                 }
                 //_JWTValidator.TokenExpiry();
-                return Ok(new
+                return Ok(new AuthDto
                 {
                     status_code = Resources.Resources.CMSAuthRefreshTokenPatchFailureStatusCode,
                 });
@@ -239,11 +239,11 @@ namespace EQuiz.Controllers
 
         [HttpPost]
         [Route("cms/auth/refreshToken")]
-        public async Task<IActionResult> RegenrateTokenUsingRefreshToken(string refreshToken, string? ipAddress = "")
+        public async Task<IActionResult> RegenrateTokenUsingRefreshToken([FromBody] AuthDto model)
         {
             try
             {
-                var _refreshToken = await _refreshTokenService.GetAsyncByToken(refreshToken);
+                var _refreshToken = await _refreshTokenService.GetAsyncByToken(model.refreshToken);
 
 #pragma warning disable CS8600 // Converting null literal or possible null value to non-nullable type.
 #pragma warning disable CS8602 // Dereference of a possibly null reference.
@@ -252,12 +252,12 @@ namespace EQuiz.Controllers
 
                 //var user = await _userManager.FindByNameAsync(username);
 
-                if (_refreshToken == null || _refreshToken.Token != refreshToken || _refreshToken.Expires <= DateTime.Now || _refreshToken.IsExpired == true)
+                if (_refreshToken == null || _refreshToken.Token != model.refreshToken || _refreshToken.Expires <= DateTime.Now || _refreshToken.IsExpired == true)
                 {
                     return BadRequest(new
                     {
                         message = Resources.Resources.CMSAuthRefreshTokenPostInvalidTokenMessage,
-                        status_code = Resources.Resources.CMSAuthRefreshTokenPostInvalidTokenMessage
+                        status_code = Resources.Resources.CMSAuthRefreshTokenPostFailureStatusCode
                     });
                 }
 
@@ -276,7 +276,7 @@ namespace EQuiz.Controllers
                 _refreshToken.Token = newRefreshToken;
                 _refreshToken.Expires = DateTime.UtcNow.AddDays(refreshTokenValidityInDays);
                 _refreshToken.IsExpired = false;
-                _refreshToken.CreatedByIp = ipAddress;
+                _refreshToken.CreatedByIp = model.ipAddress;
 
                 await _refreshTokenService.UpdateAsync(_refreshToken.Id, _refreshToken);
 
@@ -296,30 +296,32 @@ namespace EQuiz.Controllers
 
         [HttpPost]
         [Route("cms/register")]
-        public async Task<IActionResult> Register([FromBody] User model)
+        public async Task<IActionResult> Register([FromBody] RegisterDto model)
         {
             try
             {
+                User user = new User();
                 var userExists = await _userService.GetAsyncByEmail(model.Email);
                 var Identifier = await IdentifierExists(Helper.RandomString(12));
 
                 if (userExists != null)
                     return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "User already exists!" });
 
-                model.Password = DataEncryptor.Encrypt("KaJ541IH3sg7TDYZ3Nn2Idd10DipISuxSXzH6/I0Klc=", model.Password, true);
-
-                model.Identifier = Identifier;
-                model.CreatedDateTime = DateTime.UtcNow;
-                model.UpdatedDateTime = null;
-                var result = await _userService.CreateAsync(model);
+                user.Password = DataEncryptor.Encrypt("KaJ541IH3sg7TDYZ3Nn2Idd10DipISuxSXzH6/I0Klc=", model.Password, true);
+                user.Email = model.Email;
+                user.Identifier = Identifier;
+                user.CreatedDateTime = DateTime.UtcNow;
+                user.UpdatedDateTime = null;
+                var result = await _userService.CreateAsync(user);
                 if (!result)
                     return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "User creation failed! Please check user details and try again." });
 
                 return Ok(new RegisterDto
                 {
                     Status = "Success",
-                    Identifier = "Identifier",
-                    Message = "User created successfully!"
+                    Identifier = user.Identifier,
+                    Message = "User created successfully!",
+                    Email = user.Email
                 });
             }
             catch (Exception ex)
@@ -334,7 +336,8 @@ namespace EQuiz.Controllers
             var user = await _userService.GetAsyncByEmail(Identifier);
             if (user != null)
             {
-                return Helper.RandomString(12);
+                Identifier = Helper.RandomString(12);
+                return await IdentifierExists(Identifier);
             }
             return Identifier;
         }
@@ -345,12 +348,12 @@ namespace EQuiz.Controllers
 
         [HttpPost]
         [Route("frontend/auth")]
-        public async Task<IActionResult> FrontendLogin(string Identifier, string? ipAddress = "")
+        public async Task<IActionResult> FrontendLogin([FromBody] AuthDto model)
         {
             try
             {
                 //var user = await _userService.GetAsyncByIdentifier(Identifier);
-                var user = await _participantService.GetAsyncByIdentifier(Identifier);
+                var user = await _participantService.GetAsyncByIdentifier(model.Identifier);
                 if (user != null)
                 {    
                     var claims = _JWTValidator.ParticipantClaimsToList(user.Identifier, user.Id, "Participant");
@@ -376,7 +379,7 @@ namespace EQuiz.Controllers
                     refreshTokenInfo.Expires = DateTime.UtcNow.AddDays(refreshTokenValidityInDays);
                     refreshTokenInfo.IsExpired = false;
                     refreshTokenInfo.Created = DateTime.UtcNow;
-                    refreshTokenInfo.CreatedByIp = ipAddress;
+                    refreshTokenInfo.CreatedByIp = model.ipAddress;
                     refreshTokenInfo.Revoked = null;
 
                     refreshTokenInfo.IsActive = true;
@@ -405,7 +408,7 @@ namespace EQuiz.Controllers
                 return Unauthorized(new StatusMessageDto
                 {
                     message = Resources.Resources.FrontendAuthFailureMessage,
-                    status_code = Resources.Resources.FrontendAuthSuccessStatusCode
+                    status_code = Resources.Resources.FrontendAuthFailureStatusCode
                 });
             }
             catch (Exception ex)
@@ -416,7 +419,7 @@ namespace EQuiz.Controllers
 
         [HttpPatch]
         [Route("frontend/auth/refreshToken")]
-        public async Task<IActionResult> MakeFrontendRefreshTokenVoid(string? refreshToken, string? ipAddress = "")
+        public async Task<IActionResult> MakeFrontendRefreshTokenVoid([FromBody] AuthDto model)
         {
             try
             {
@@ -447,15 +450,15 @@ namespace EQuiz.Controllers
                 RefreshToken _refreshToken = new RefreshToken();
                 if (principal != null && isValidToken)
                 {
-                    if (!string.IsNullOrEmpty(refreshToken))
+                    if (!string.IsNullOrEmpty(model.refreshToken))
                     {
-                        _refreshToken = await _refreshTokenService.GetAsyncByToken(refreshToken);
-                        if (_refreshToken != null && _refreshToken.Token == refreshToken && _refreshToken.Expires >= DateTime.Now && _refreshToken.IsExpired == false)
+                        _refreshToken = await _refreshTokenService.GetAsyncByToken(model.refreshToken);
+                        if (_refreshToken != null && _refreshToken.Token == model.refreshToken && _refreshToken.Expires >= DateTime.Now && _refreshToken.IsExpired == false)
                         {
                             _refreshToken.IsExpired = true;
                             _refreshToken.IsActive = false;
                             _refreshToken.Revoked = DateTime.UtcNow;
-                            _refreshToken.RevokedByIp = ipAddress;
+                            _refreshToken.RevokedByIp = model.ipAddress;
                             _refreshToken.Token = null;
                             await _refreshTokenService.UpdateAsync(_refreshToken.Id, _refreshToken);
 
@@ -476,7 +479,7 @@ namespace EQuiz.Controllers
                             _refreshToken.IsExpired = true;
                             _refreshToken.IsActive = false;
                             _refreshToken.Revoked = DateTime.UtcNow;
-                            _refreshToken.RevokedByIp = ipAddress;
+                            _refreshToken.RevokedByIp = model.ipAddress;
                             _refreshToken.Token = null;
                             await _refreshTokenService.UpdateAsync(_refreshToken.Id, _refreshToken);
 
@@ -499,13 +502,13 @@ namespace EQuiz.Controllers
                 }
                 else
                 {
-                    _refreshToken = await _refreshTokenService.GetAsyncByToken(refreshToken);
-                    if (_refreshToken != null && _refreshToken.Token == refreshToken && _refreshToken.Expires >= DateTime.Now)
+                    _refreshToken = await _refreshTokenService.GetAsyncByToken(model.refreshToken);
+                    if (_refreshToken != null && _refreshToken.Token == model.refreshToken && _refreshToken.Expires >= DateTime.Now)
                     {
                         _refreshToken.IsExpired = true;
                         _refreshToken.IsActive = false;
                         _refreshToken.Revoked = DateTime.UtcNow;
-                        _refreshToken.RevokedByIp = ipAddress;
+                        _refreshToken.RevokedByIp = model.ipAddress;
                         _refreshToken.Token = null;
                         await _refreshTokenService.UpdateAsync(_refreshToken.Id, _refreshToken);
 
@@ -534,11 +537,11 @@ namespace EQuiz.Controllers
 
         [HttpPost]
         [Route("frontend/auth/refreshToken")]
-        public async Task<IActionResult> RegenrateFrontendTokenUsingRefreshToken(string refreshToken, string? ipAddress = "")
+        public async Task<IActionResult> RegenrateFrontendTokenUsingRefreshToken([FromBody] AuthDto model)
         {
             try
             {
-                var _refreshToken = await _refreshTokenService.GetAsyncByToken(refreshToken);
+                var _refreshToken = await _refreshTokenService.GetAsyncByToken(model.refreshToken);
 
 #pragma warning disable CS8600 // Converting null literal or possible null value to non-nullable type.
 #pragma warning disable CS8602 // Dereference of a possibly null reference.
@@ -547,7 +550,7 @@ namespace EQuiz.Controllers
 
                 //var user = await _userManager.FindByNameAsync(username);
 
-                if (_refreshToken == null || _refreshToken.Token != refreshToken || _refreshToken.Expires <= DateTime.Now || _refreshToken.IsExpired == true)
+                if (_refreshToken == null || _refreshToken.Token != model.refreshToken || _refreshToken.Expires <= DateTime.Now || _refreshToken.IsExpired == true)
                 {
                     return BadRequest(new StatusMessageDto
                     {
@@ -571,7 +574,7 @@ namespace EQuiz.Controllers
                 _refreshToken.Token = newRefreshToken;
                 _refreshToken.Expires = DateTime.UtcNow.AddDays(refreshTokenValidityInDays);
                 _refreshToken.IsExpired = false;
-                _refreshToken.CreatedByIp = ipAddress;
+                _refreshToken.CreatedByIp = model.ipAddress;
 
                 await _refreshTokenService.UpdateAsync(_refreshToken.Id, _refreshToken);
 

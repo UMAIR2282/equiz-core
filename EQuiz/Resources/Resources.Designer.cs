@@ -394,6 +394,24 @@ namespace EQuiz.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to FETCH_RESULTS_FAILED.
+        /// </summary>
+        public static string CMSTestResultGetFailureCode {
+            get {
+                return ResourceManager.GetString("CMSTestResultGetFailureCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Test Not Found.
+        /// </summary>
+        public static string CMSTestResultGetNotFoundMessage {
+            get {
+                return ResourceManager.GetString("CMSTestResultGetNotFoundMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to FETCH_RESULTS_SUCCESS.
         /// </summary>
         public static string CMSTestResultGetSuccessCode {
@@ -547,7 +565,7 @@ namespace EQuiz.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to FRONTEND_UPDATE_PATCH_FAILED.
+        ///   Looks up a localized string similar to FRONTEND_UPDATE_PATCH_RESPONSE_FAILED.
         /// </summary>
         public static string FrontendResponsePatchFailureCode {
             get {
@@ -556,7 +574,7 @@ namespace EQuiz.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to FRONTEND_UPDATE_PATCH_SUCCESS.
+        ///   Looks up a localized string similar to FRONTEND_UPDATE_PATCH_RESPONSE_SUCCESS.
         /// </summary>
         public static string FrontendResponsePatchSuccessCode {
             get {
@@ -592,7 +610,7 @@ namespace EQuiz.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to FRONTEND_CREATE_RESPONSE_FAILED.
+        ///   Looks up a localized string similar to FRONTEND_UPDATE_RESPONSE_FAILED.
         /// </summary>
         public static string FrontendResponsePutFailureCode {
             get {
@@ -610,7 +628,7 @@ namespace EQuiz.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to FRONTEND_CREATE_RESPONSE_SUCCESS.
+        ///   Looks up a localized string similar to FRONTEND_UPDATE_RESPONSE_SUCCESS.
         /// </summary>
         public static string FrontendResponsePutSuccessCode {
             get {
@@ -619,7 +637,7 @@ namespace EQuiz.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to FETCH_SINGLE_TEST_FAILED.
+        ///   Looks up a localized string similar to FRONTEND_FETCH_SINGLE_TEST_FAILED.
         /// </summary>
         public static string FrontendTestGetFailureCode {
             get {
@@ -628,7 +646,7 @@ namespace EQuiz.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to FETCH_SINGLE_TEST_SUCCESS.
+        ///   Looks up a localized string similar to FRONTEND_FETCH_SINGLE_TEST_SUCCESS.
         /// </summary>
         public static string FrontendTestGetSuccessCode {
             get {

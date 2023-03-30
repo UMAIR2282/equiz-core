@@ -74,7 +74,7 @@ namespace EQuiz.Controllers
                     }
                     return Ok(new TestsDto
                     {
-                        status = Resources.Resources.CMSTestGetSuccessCode,
+                        status_code = Resources.Resources.CMSTestGetSuccessCode,
                         tests = testList
                     });
                 }
@@ -83,7 +83,7 @@ namespace EQuiz.Controllers
                     return Ok(new TestsDto
                     {
                         message = Resources.Resources.CMSTestGetFailureMessage,
-                        status = Resources.Resources.CMSTestGetFailureCode
+                        status_code = Resources.Resources.CMSTestGetFailureCode
                     });
                 }
             }
@@ -300,9 +300,9 @@ namespace EQuiz.Controllers
         }
 
         [HttpPut]
-        [Route("cms/test")]
+        [Route("cms/test/{token}")]
         [Authorize(Roles = "Administrator,Teacher")]
-        public async Task<IActionResult> UpdateTest(Test test)
+        public async Task<IActionResult> UpdateTest(Test test, string token)
         {
             try
             {
@@ -322,6 +322,7 @@ namespace EQuiz.Controllers
                     string userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
 
                     test.UserId = userId;
+                    test.token = token ?? test.token;
                     var testID = await _testsService.UpsertTestAsync(test);
 
                     test = await _testsService.GetAsyncByToken(test.token, userId);
@@ -330,7 +331,7 @@ namespace EQuiz.Controllers
 
                     _audioFileProcessor.DeleteDirectory(folderPath);
 
-                    _audioFileProcessor.ProccessQuestions(test.questions, testID);
+                    if (test?.questions != null) _audioFileProcessor.ProccessQuestions(test?.questions, testID);
 
                     return Ok(new TestDetailDto
                     {
@@ -418,7 +419,7 @@ namespace EQuiz.Controllers
                     return Conflict(new TestsDto
                     {
                         message = Resources.Resources.CMSTestClonePostConflictMessage,
-                        status = Resources.Resources.CMSTestClonePostConflictCode
+                        status_code = Resources.Resources.CMSTestClonePostConflictCode
                     });
                 }
                 if (test != null)
@@ -580,7 +581,7 @@ namespace EQuiz.Controllers
                         }
                     }
                 }
-                return Ok();
+                return NoContent();
             }
             catch (Exception ex)
             {

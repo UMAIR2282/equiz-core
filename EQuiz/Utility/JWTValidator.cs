@@ -43,10 +43,10 @@ namespace EQuiz.Utility
         {
             var claims = new List<Claim>();
             claims.Add(new Claim("Email", user.Email));
-            claims.Add(new Claim("FullName", user.FullName));
+            if(user.FullName != null) claims.Add(new Claim("FullName", user.FullName));
             claims.Add(new Claim("Identifier", user.Identifier.ToString()));
-            claims.Add(new Claim("Id", user.Id.ToString()));
-            claims.Add(new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()));
+            if(user.Id != null) claims.Add(new Claim("Id", user.Id.ToString()));
+            if (user.Id != null) claims.Add(new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()));
             claims.Add(new Claim(ClaimTypes.Name, user.Email));
 
             claims.Add(new Claim(ClaimTypes.Role, roleName.ToString()));

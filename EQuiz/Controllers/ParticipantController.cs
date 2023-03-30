@@ -115,22 +115,23 @@ namespace EQuiz.Controllers
         [HttpPost]
         [Route("cms/participant")]
         [Authorize(Roles = "Administrator,Teacher")]
-        public async Task<IActionResult> CreateParticipant(string identifier)
+        public async Task<IActionResult> CreateParticipant([FromBody] CreateParticipantDto model)
         {
             try
             {
-                var participant = await _participantService.GetAsyncByIdentifier(identifier);
+                var participant = await _participantService.GetAsyncByIdentifier(model.identifier);
                 if (participant != null)
                 {
                     return Conflict(new StatusMessageDto
                     {
-                        message = Resources.Resources.CMSParticipantPostAlreadyExistsMessage
+                        message = Resources.Resources.CMSParticipantPostAlreadyExistsMessage,
+                        status_code = Resources.Resources.CMSParticipantPostFailureStatusCode
                     });
                 }
                 else
                 {
                     Participant newParticipant = new Participant();
-                    newParticipant.Identifier = identifier;
+                    newParticipant.Identifier = model.identifier;
                     newParticipant.CreatedDateTime = DateTime.UtcNow;
                     newParticipant.UpdatedDateTime = null;
                     await _participantService.CreateAsync(newParticipant);
@@ -142,11 +143,6 @@ namespace EQuiz.Controllers
             }
             catch (Exception ex)
             {
-                //return BadRequest(new
-                //{
-                //    message = ex.Message,
-                //    status_code = "USERS_CREATE_WITH_FILE_FAILED",
-                //});
                 return StatusCode(StatusCodes.Status500InternalServerError, ex.StackTrace);
             }
 

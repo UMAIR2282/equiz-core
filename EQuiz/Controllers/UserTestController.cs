@@ -290,20 +290,34 @@ namespace EQuiz.Controllers
 
                     var response = CommonFunctions.CalculateFinalScore(test, usertest);
 
-                    await _testsService.UpdateUserTestQuestion(response, token);
-
-
-                    return Ok(new UserTestDetailDto
+                    if (usertest != null && usertest.questions.Count > 0 && response != null && response.token != null && response.questions != null && response.questions.Count > 0)
                     {
-                        token = token,
-                        status_code = Resources.Resources.FrontendResponsePatchSuccessCode
-                    });
+                        await _testsService.UpdateUserTestQuestion(response, token);
+
+
+                        return Ok(new UserTestDetailDto
+                        {
+                            token = token,
+                            status_code = Resources.Resources.FrontendResponsePatchSuccessCode
+                        });
+                    }
+                    else
+                    {
+                        return Ok(new UserTestDetailDto
+                        {
+                            serverDateTime = DateTime.UtcNow,
+                            message = Resources.Resources.FrontendResponsePutFailureMessage,
+                            status_code = Resources.Resources.FrontendResponsePatchFailureCode
+                        });
+                    }
+
                 }
                 else
                 {
                     return Ok(new UserTestDetailDto
                     {
                         token = token,
+                        message = Resources.Resources.FrontendResponsePutFailureMessage,
                         status_code = Resources.Resources.FrontendResponsePatchFailureCode
                     });
                 }
@@ -712,6 +726,15 @@ namespace EQuiz.Controllers
             try
             {
                 var lstTestResult = await _testsService.GetAsyncTestResult(token);
+
+                if(lstTestResult?.Count <= 0)
+                {
+                    return NotFound(new UserTestDetailDto
+                    {
+                        message = Resources.Resources.CMSTestResultGetNotFoundMessage,
+                        status_code = Resources.Resources.CMSTestResultGetFailureCode
+                    });
+                }
 
                 var test = lstTestResult.GroupBy(t => new { token = t.token }, (key, g) => g.OrderByDescending(y => y.token).First()).OrderBy(x => x.token).FirstOrDefault();
 
