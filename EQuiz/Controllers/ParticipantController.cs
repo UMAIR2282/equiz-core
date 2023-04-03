@@ -251,7 +251,7 @@ namespace EQuiz.Controllers
                     }
                     return Ok(new
                     {
-                        status_code = "PARTICIPANT_CREATION_SUCCESS",
+                        status_code = Resources.Resources.CMSParticipantPostSuccessStatusCode,
                         users = string.Join(",", participants),
                         total = participants.Count(),
                         existing_users = string.Join(",", existingParticipants),
@@ -262,7 +262,7 @@ namespace EQuiz.Controllers
                 {
                     return BadRequest(new
                     {
-                        status_code = "USERS_CREATE_WITH_FILE_FAILED"
+                        status_code = Resources.Resources.CMSBulkParticipantPostFailureStatusCode
                     });
                 }
 

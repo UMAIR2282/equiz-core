@@ -323,6 +323,8 @@ namespace EQuiz.Tests
                 status_code = Resources.Resources.CMSTestPostFailureCode
             };
 
+            _mockTestRepository.Setup(x => x.GetAsyncByToken(It.IsAny<string>(), _userId)).ReturnsAsync(null as Test);
+
             // Act
             var result = await _testController.CreateTest(test);
 
@@ -408,6 +410,7 @@ namespace EQuiz.Tests
             // Arrange
             var test = new Test
             {
+                Id = "testId",
                 token = "valid_token",
                 questions = new List<Question>
                     {
@@ -420,7 +423,7 @@ namespace EQuiz.Tests
             _mockTestRepository.Setup(x => x.GetAsyncByToken("valid_token", _userId)).ReturnsAsync(test);
 
             // Act
-            var result = await _testController.UpdateTest(test);
+            var result = await _testController.UpdateTest(test, test.token);
 
             // Assert
             var okObjectResult =  Assert.IsType<OkObjectResult>(result);
@@ -438,7 +441,7 @@ namespace EQuiz.Tests
             }
 
             // Act
-            var result = await _testController.UpdateTest(null);
+            var result = await _testController.UpdateTest(null, null);
 
             // Assert
             var okObjectResult = Assert.IsType<OkObjectResult>(result);
@@ -457,7 +460,7 @@ namespace EQuiz.Tests
             var test = new Test { token = null };
 
             // Act
-            var result = await _testController.UpdateTest(test);
+            var result = await _testController.UpdateTest(test, test.token);
 
             // Assert
             var okObjectResult = Assert.IsType<OkObjectResult>(result);
@@ -475,6 +478,7 @@ namespace EQuiz.Tests
             // Arrange
             var test = new Test
             {
+                Id = "testId",
                 token = "testToken",
                 questions = new List<Question>
                     {
@@ -487,7 +491,7 @@ namespace EQuiz.Tests
             _mockTestRepository.Setup(x => x.GetAsyncByToken("testToken", _userId)).ReturnsAsync(test);
 
             // Act
-            var result = await _testController.UpdateTest(test);
+            var result = await _testController.UpdateTest(test, test.token);
 
             // Assert
             var okResult = Assert.IsType<OkObjectResult>(result);
@@ -941,7 +945,7 @@ namespace EQuiz.Tests
             // Assert
             _mockTestRepository.Verify(s => s.GetAsyncByToken(token, _userId), Times.Once);
             _mockTestRepository.Verify(s => s.RemoveAsync(token), Times.Once);
-            Assert.IsType<OkResult>(result);
+            Assert.IsType<NoContentResult>(result);
         }
 
         [Fact]

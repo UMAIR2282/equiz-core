@@ -63,7 +63,7 @@ namespace EQuiz.Controllers
                 {
                     return NotFound(new StatusMessageDto
                     {
-                        status_code = "NOT_FOUND",
+                        status_code = Resources.Resources.NotFoundStatusCode,
                     });
                 }
             }

@@ -70,6 +70,15 @@ namespace EQuiz.Objects
         public int seconds { get; set; }
     }
 
+    public enum InterfaceTags
+    {
+        Selector = 0,
+        Gamification = 1,
+        Rhymification = 2,
+        Doppler = 3,
+        Buckets = 4
+    }
+
     public class Question
     {
         public string? Id { get; set; }
@@ -77,8 +86,8 @@ namespace EQuiz.Objects
         public string? promptEn { get; set; }
         public string? promptJa { get; set; }
         public bool isRequired { get; set; }
-        public int score { get; set; }
-        public string? interfaceTag { get; set; }
+        public decimal score { get; set; }
+        public InterfaceTags? interfaceTag { get; set; }
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public WordItem? wordItem { get; set; }
@@ -298,14 +307,14 @@ namespace EQuiz.Objects
 
     public class AverageScoreByQuestion
     {
-        public string? labels { get; set; }
-        public decimal? data { get; set; }
+        public string?[]? labels { get; set; }
+        public decimal?[]? data { get; set; }
     }
 
     public class TotalScore
     {
-        public string? labels { get; set; }
-        public decimal? data { get; set; }
+        public List<int>? labels { get; set; }
+        public List<int>? data { get; set; }
     }
 
     public class TestClassProps
@@ -353,14 +362,14 @@ namespace EQuiz.Objects
         public UserTest userTest { get; set; }
         public decimal? TotalScoregained { get; set; }
 
-        public double AvergaeTimeSpent { get; set; } = 0;
+        public decimal AvergaeTimeSpent { get; set; } = 0;
     }
 
     public class UserTestQuestion : Question
     {
         public bool? hasAnswered { get; set; } = false;
         public bool? isCorrect { get; set; } = false;
-        public double? gainScore { get; set; }
+        public decimal? gainScore { get; set; }
         public List<UserAttemptedChoices>? attemptedChoices { get; set; }
         private string[]? RandomizedLetters;
         public string[]? randomizedLetters
@@ -486,8 +495,8 @@ namespace EQuiz.Objects
 
     public class ParticipantQuestionScore
     {
-        public double? score { get; set; }
-        public double? gainScore { get; set; }
+        public decimal? score { get; set; }
+        public decimal? gainScore { get; set; }
         public string StudentId { get; set; }
         public int? Attempts { get; set; }
         public int? SequenceId { get; set; }

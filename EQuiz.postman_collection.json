@@ -1,0 +1,1959 @@
+{
+	"info": {
+		"_postman_id": "4fca596d-7929-4996-b147-4a669ae27846",
+		"name": "EQuiz",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "707906"
+	},
+	"item": [
+		{
+			"name": "Authentication",
+			"item": [
+				{
+					"name": "/cms/auth",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Success case\r",
+									"pm.test(\"Login Successful\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'LOGIN_SUCCESS');\r",
+									"    pm.response.to.have.jsonBody('accessToken');\r",
+									"    pm.response.to.have.jsonBody('refreshToken');\r",
+									"    pm.environment.set('accessToken', pm.response.json().accessToken);\r",
+									"    pm.environment.set('refreshToken', pm.response.json().refreshToken);\r",
+									"});\r",
+									"\r",
+									"// Failure case\r",
+									"pm.test(\"Login Failed\", function () {\r",
+									"    pm.response.to.have.status(401);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'LOGIN_FAILURE');\r",
+									"    pm.response.to.have.jsonBody('message', 'Incorrect Login credentials. Please try again!');\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"email\": \"edbiz@student.com\",\r\n    \"password\": \"edz@321*\"\r\n}"
+						},
+						"url": {
+							"raw": "{{HTTP_PROTOCOL}}://{{BASE_API_URL}}/api/cms/auth",
+							"protocol": "{{HTTP_PROTOCOL}}",
+							"host": [
+								"{{BASE_API_URL}}"
+							],
+							"path": [
+								"api",
+								"cms",
+								"auth"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "/cms/register",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Success case\r",
+									"pm.test(\"Login Successful\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'LOGIN_SUCCESS');\r",
+									"    pm.response.to.have.jsonBody('accessToken');\r",
+									"    pm.response.to.have.jsonBody('refreshToken');\r",
+									"});\r",
+									"\r",
+									"// Failure case\r",
+									"pm.test(\"Login Failed\", function () {\r",
+									"    pm.response.to.have.status(401);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'LOGIN_FAILURE');\r",
+									"    pm.response.to.have.jsonBody('message', 'Incorrect Login credentials. Please try again!');\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"Email\": \"edbiz@tester.com\",\r\n    \"Password\": \"edz@321*\"\r\n}"
+						},
+						"url": {
+							"raw": "{{HTTP_PROTOCOL}}://{{BASE_API_URL}}/api/cms/register",
+							"protocol": "{{HTTP_PROTOCOL}}",
+							"host": [
+								"{{BASE_API_URL}}"
+							],
+							"path": [
+								"api",
+								"cms",
+								"register"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "/frontend/auth",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Success case\r",
+									"pm.test(\"Login Successful\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'LOGIN_SUCCESS');\r",
+									"    pm.response.to.have.jsonBody('accessToken');\r",
+									"    pm.response.to.have.jsonBody('refreshToken');\r",
+									"});\r",
+									"\r",
+									"// Failure case\r",
+									"pm.test(\"Login Failed\", function () {\r",
+									"    pm.response.to.have.status(401);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'LOGIN_FAILURE');\r",
+									"    pm.response.to.have.jsonBody('message', 'Incorrect Login credentials. Please try again!');\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"identifier\": \"john02\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{HTTP_PROTOCOL}}://{{BASE_API_URL}}/api/frontend/auth",
+							"protocol": "{{HTTP_PROTOCOL}}",
+							"host": [
+								"{{BASE_API_URL}}"
+							],
+							"path": [
+								"api",
+								"frontend",
+								"auth"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "/cms/auth/refreshToken",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Success case\r",
+									"pm.test(\"Login Successful\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'TOKENS_RENEWED_SUCCESS');\r",
+									"    pm.response.to.have.jsonBody('refreshToken');\r",
+									"    pm.response.to.have.jsonBody('accessToken');\r",
+									"});\r",
+									"\r",
+									"// Failure case\r",
+									"pm.test(\"Login Failed\", function () {\r",
+									"    pm.response.to.have.status(400);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'TOKENS_RENEWED_FAILED');\r",
+									"    pm.response.to.have.jsonBody('message');\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "accept",
+								"value": "*/*"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"refreshToken\": \"U2X1Uwp9/yRIpfo/4mHv8IK7xGuGWleMg5rHx0b6hOUzQdDu0XnAKNrrGANz2hpnoz8Hr5woMbwqFp5r14ht+Q==\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{HTTP_PROTOCOL}}://{{BASE_API_URL}}/api/cms/auth/refreshToken",
+							"protocol": "{{HTTP_PROTOCOL}}",
+							"host": [
+								"{{BASE_API_URL}}"
+							],
+							"path": [
+								"api",
+								"cms",
+								"auth",
+								"refreshToken"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "/frontend/auth/refreshToken",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Success case\r",
+									"pm.test(\"Login Successful\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'TOKENS_RENEWED_SUCCESS');\r",
+									"    pm.response.to.have.jsonBody('refreshToken');\r",
+									"    pm.response.to.have.jsonBody('accessToken');\r",
+									"});\r",
+									"\r",
+									"// Failure case\r",
+									"pm.test(\"Login Failed\", function () {\r",
+									"    pm.response.to.have.status(400);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'TOKENS_RENEWED_FAILED');\r",
+									"    pm.response.to.have.jsonBody('message');\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "accept",
+								"value": "*/*"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"refreshToken\": \"XHLglf7HFhxubL6Ky5UlB1nICVIQFVHo3nKIPaW5fDpuGlEKD5yE7mtxVR+bzfcjIwb7oX5psac6A7R16ZUcfg==\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{HTTP_PROTOCOL}}://{{BASE_API_URL}}/api/frontend/auth/refreshToken",
+							"protocol": "{{HTTP_PROTOCOL}}",
+							"host": [
+								"{{BASE_API_URL}}"
+							],
+							"path": [
+								"api",
+								"frontend",
+								"auth",
+								"refreshToken"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "/cms/auth/refreshToken",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Success case\r",
+									"pm.test(\"Logout Successful\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'LOGOUT_SUCCESS');\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Logout Successful Refresh Token\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'LOGOUT_SUCCESS_REFRESHTOKEN');\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Logout Successful Access Token\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'LOGOUT_SUCCESS_ACCESSTOKEN');\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Logout Successful Access and Refresh Token\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'LOGOUT_SUCCESS_REFRESH_ACCESSTOKEN');\r",
+									"});\r",
+									"\r",
+									"// Failure case\r",
+									"pm.test(\"Logout Failed\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'LOGOUT_FAILED');\r",
+									"    pm.response.to.have.jsonBody('message');\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "accept",
+								"value": "*/*"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"accessToken\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJJZGVudGlmaWVyIjoiam9objAyIiwiSWQiOiI2NDIzNGEyMjUwNGQyMzUxMzNkNDc4MDMiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjY0MjM0YTIyNTA0ZDIzNTEzM2Q0NzgwMyIsImh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vd3MvMjAwOC8wNi9pZGVudGl0eS9jbGFpbXMvcm9sZSI6IlBhcnRpY2lwYW50IiwiZXhwIjoxNjgwMDQwNDg2LCJpc3MiOiJodHRwOi8vbG9jYWxob3N0OjUwMDAiLCJhdWQiOiJodHRwOi8vbG9jYWxob3N0OjUwMDAifQ.fBZSOHhC7XBJUvCa3DiMJ5vps4cVGzVXKQWVj_5_v0g\",\r\n    \"refreshToken\": \"sDR9Ti/5IHVvjK+aY9E5CrwIToYuQrjCZLWqT0+PRMDJ7r7IE/CA4aQzmr7Kw9wqnPdd002VNZ/i/AwysTww2A==\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{HTTP_PROTOCOL}}://{{BASE_API_URL}}/api/cms/auth/refreshToken",
+							"protocol": "{{HTTP_PROTOCOL}}",
+							"host": [
+								"{{BASE_API_URL}}"
+							],
+							"path": [
+								"api",
+								"cms",
+								"auth",
+								"refreshToken"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "/frontend/auth/refreshToken",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Success case\r",
+									"pm.test(\"Logout Successful\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'LOGOUT_SUCCESS');\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Logout Successful Refresh Token\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'LOGOUT_SUCCESS_REFRESHTOKEN');\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Logout Successful Access Token\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'LOGOUT_SUCCESS_ACCESSTOKEN');\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Logout Successful Access and Refresh Token\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'LOGOUT_SUCCESS_REFRESH_ACCESSTOKEN');\r",
+									"});\r",
+									"\r",
+									"\r",
+									"// Failure case\r",
+									"pm.test(\"Logout Failed\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'LOGOUT_FAILED');\r",
+									"    pm.response.to.have.jsonBody('message');\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "accept",
+								"value": "*/*"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"accessToken\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJJZGVudGlmaWVyIjoiam9objAyIiwiSWQiOiI2NDIzNGEyMjUwNGQyMzUxMzNkNDc4MDMiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjY0MjM0YTIyNTA0ZDIzNTEzM2Q0NzgwMyIsImh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vd3MvMjAwOC8wNi9pZGVudGl0eS9jbGFpbXMvcm9sZSI6IlBhcnRpY2lwYW50IiwiZXhwIjoxNjgwMDQwNDg2LCJpc3MiOiJodHRwOi8vbG9jYWxob3N0OjUwMDAiLCJhdWQiOiJodHRwOi8vbG9jYWxob3N0OjUwMDAifQ.fBZSOHhC7XBJUvCa3DiMJ5vps4cVGzVXKQWVj_5_v0g\",\r\n    \"refreshToken\": \"sDR9Ti/5IHVvjK+aY9E5CrwIToYuQrjCZLWqT0+PRMDJ7r7IE/CA4aQzmr7Kw9wqnPdd002VNZ/i/AwysTww2A==\",\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{HTTP_PROTOCOL}}://{{BASE_API_URL}}/api/frontend/auth/refreshToken",
+							"protocol": "{{HTTP_PROTOCOL}}",
+							"host": [
+								"{{BASE_API_URL}}"
+							],
+							"path": [
+								"api",
+								"frontend",
+								"auth",
+								"refreshToken"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Participant",
+			"item": [
+				{
+					"name": "/cms/participant",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Success case\r",
+									"pm.test(\"Participant Creation Successful\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'PARTICIPANT_CREATION_SUCCESS');\r",
+									"});\r",
+									"\r",
+									"// Failure case\r",
+									"pm.test(\"Participant Creation Failed\", function () {\r",
+									"    pm.response.to.have.status(409);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'PARTICIPANT_CREATION_FAILED');\r",
+									"    pm.response.to.have.jsonBody('message');\r",
+									"});\r",
+									"\r",
+									"// Failure case\r",
+									"pm.test(\"Participant Creation Auth Failed\", function () {\r",
+									"    pm.response.to.have.status(401);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"identifier\": \"john02\"}"
+						},
+						"url": {
+							"raw": "{{HTTP_PROTOCOL}}://{{BASE_API_URL}}/api/cms/participant",
+							"protocol": "{{HTTP_PROTOCOL}}",
+							"host": [
+								"{{BASE_API_URL}}"
+							],
+							"path": [
+								"api",
+								"cms",
+								"participant"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "/cms/participant",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Success case\r",
+									"pm.test(\"Participant Get Successful\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'GET_ALL_PARTICIPANTS_IDENTIFIER');\r",
+									"    pm.response.to.have.jsonBody('total');\r",
+									"    pm.response.to.have.jsonBody('users');\r",
+									"});\r",
+									"\r",
+									"// Failure case\r",
+									"pm.test(\"Participant Get Failed\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'GET_ALL_PARTICIPANTS_IDENTIFIER_FAILED');\r",
+									"    pm.response.to.have.jsonBody('message');\r",
+									"});\r",
+									"\r",
+									"// Failure case\r",
+									"pm.test(\"Participant Get Auth Failed\", function () {\r",
+									"    pm.response.to.have.status(401);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{HTTP_PROTOCOL}}://{{BASE_API_URL}}/api/cms/participant",
+							"protocol": "{{HTTP_PROTOCOL}}",
+							"host": [
+								"{{BASE_API_URL}}"
+							],
+							"path": [
+								"api",
+								"cms",
+								"participant"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "/cms/participant/{identifier}",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Success case\r",
+									"pm.test(\"Participant Identifier Exists\", function () {\r",
+									"    pm.response.to.have.status(204);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Participant Not Found\", function () {\r",
+									"    pm.response.to.have.status(404);\r",
+									"});\r",
+									"\r",
+									"// Failure case\r",
+									"pm.test(\"Participant Get Exception\", function () {\r",
+									"    pm.response.to.have.status(500);\r",
+									"});\r",
+									"\r",
+									"// Failure case\r",
+									"pm.test(\"Participant Get Auth Failed\", function () {\r",
+									"    pm.response.to.have.status(401);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{HTTP_PROTOCOL}}://{{BASE_API_URL}}/api/cms/participant/john02",
+							"protocol": "{{HTTP_PROTOCOL}}",
+							"host": [
+								"{{BASE_API_URL}}"
+							],
+							"path": [
+								"api",
+								"cms",
+								"participant",
+								"john02"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "/cms/bulk/participant",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Success case\r",
+									"pm.test(\"Participant Creation Successful\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'USERS_CREATE_WITH_FILE_SUCCESS');\r",
+									"    pm.response.to.have.jsonBody('total');\r",
+									"    pm.response.to.have.jsonBody('users');\r",
+									"});\r",
+									"\r",
+									"// Failure case\r",
+									"pm.test(\"Participant Creation Failed\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'USERS_CREATE_WITH_FILE_FAILED');\r",
+									"    pm.response.to.have.jsonBody('message');\r",
+									"});\r",
+									"\r",
+									"// Failure case\r",
+									"pm.test(\"Participant Creation Auth Failed\", function () {\r",
+									"    pm.response.to.have.status(401);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "pids",
+									"type": "file",
+									"src": "/C:/Users/HP/Downloads/participants.csv"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{HTTP_PROTOCOL}}://{{BASE_API_URL}}/api/cms/bulk/participant",
+							"protocol": "{{HTTP_PROTOCOL}}",
+							"host": [
+								"{{BASE_API_URL}}"
+							],
+							"path": [
+								"api",
+								"cms",
+								"bulk",
+								"participant"
+							]
+						}
+					},
+					"response": []
+				}
+			],
+			"auth": {
+				"type": "bearer",
+				"bearer": [
+					{
+						"key": "token",
+						"value": "{{accessToken}}",
+						"type": "string"
+					}
+				]
+			},
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							""
+						]
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							""
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Test",
+			"item": [
+				{
+					"name": "/cms/test",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Success case\r",
+									"pm.test(\"Test Get Successful\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'FETCH_MULTIPLE_TESTS_BRIEF_SUCCESS');\r",
+									"    pm.response.to.have.jsonBody('tests');\r",
+									"});\r",
+									"\r",
+									"// Failure case\r",
+									"pm.test(\"Test Get Failed\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'FETCH_MULTIPLE_TESTS_BRIEF_FAILED');\r",
+									"    pm.response.to.have.jsonBody('message');\r",
+									"});\r",
+									"\r",
+									"// Failure case\r",
+									"pm.test(\"Test Get Auth Failed\", function () {\r",
+									"    pm.response.to.have.status(401);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{HTTP_PROTOCOL}}://{{BASE_API_URL}}/api/cms/test",
+							"protocol": "{{HTTP_PROTOCOL}}",
+							"host": [
+								"{{BASE_API_URL}}"
+							],
+							"path": [
+								"api",
+								"cms",
+								"test"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "/cms/test",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Success case\r",
+									"pm.test(\"Test Creation Successful\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'CREATE_TEST_SUCCESS');\r",
+									"    pm.response.to.have.jsonBody('token');\r",
+									"});\r",
+									"\r",
+									"// Failure case\r",
+									"pm.test(\"Test Creation Failed\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'CREATE_TEST_FAILED');\r",
+									"    pm.response.to.have.jsonBody('message');\r",
+									"});\r",
+									"\r",
+									"// Failure case\r",
+									"pm.test(\"Test Creation Auth Failed\", function () {\r",
+									"    pm.response.to.have.status(401);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{  \r\n \"name\": \"Tester Test\",\r\n \"token\": \"apple123V7\",\r\n \"additionalDetails\": \r\n {\r\n \"timer\": \r\n {\r\n \"isEnabled\": true,\r\n \"minutes\": 3,\r\n \"seconds\": 34\r\n },\r\n \"deadline\": \r\n {\r\n \"isEnabled\": true,\r\n \"dateTime\": \"2022-08-20T16:41:34.430Z\"\r\n },\r\n \"isRandomizeQuestions\": true,\r\n \"isRandomizeChoices\": true,\r\n \"replaySoundLimit\": 3,\r\n \"isUnlimitedReplay\": true\r\n },\r\n \"questions\":\r\n [\r\n{\r\n \"promptEn\": \"English Prompt - Selector\",\r\n \"promptJa\": \"ん\", \r\n \"isRequired\": true,\r\n \"score\": 10,\r\n \"interfaceTag\": \"Selector\",\r\n \"wordItem\": {\r\n \"audioClip\": \"AAAAHGZ0eXBNNEEgAAAAAE00QSBpc29tbA==\",\r\n \"name\": \"Vine\",\r\n \"fileName\": \"vine.m4a\"\r\n }\r\n}\r\n ]\r\n}"
+						},
+						"url": {
+							"raw": "{{HTTP_PROTOCOL}}://{{BASE_API_URL}}/api/cms/test",
+							"protocol": "{{HTTP_PROTOCOL}}",
+							"host": [
+								"{{BASE_API_URL}}"
+							],
+							"path": [
+								"api",
+								"cms",
+								"test"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "/cms/test/:token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Success case\r",
+									"pm.test(\"Test Update Successful\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'UPDATE_TEST_PASSED');\r",
+									"    pm.response.to.have.jsonBody('token');\r",
+									"});\r",
+									"\r",
+									"// Failure case\r",
+									"pm.test(\"Test Update Failed\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'UPDATE_TEST_FAILED');\r",
+									"    pm.response.to.have.jsonBody('message');\r",
+									"});\r",
+									"\r",
+									"// Failure case\r",
+									"pm.test(\"Test Update Auth Failed\", function () {\r",
+									"    pm.response.to.have.status(401);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{  \r\n \"name\": \"Tester Test\",\r\n \"token\": \"apple123V7\",\r\n \"additionalDetails\": \r\n {\r\n \"timer\": \r\n {\r\n \"isEnabled\": true,\r\n \"minutes\": 3,\r\n \"seconds\": 34\r\n },\r\n \"deadline\": \r\n {\r\n \"isEnabled\": true,\r\n \"dateTime\": \"2022-08-20T16:41:34.430Z\"\r\n },\r\n \"isRandomizeQuestions\": true,\r\n \"isRandomizeChoices\": true,\r\n \"replaySoundLimit\": 3,\r\n \"isUnlimitedReplay\": true\r\n },\r\n \"questions\":\r\n [\r\n{\r\n \"promptEn\": \"English Prompt - Selector\",\r\n \"promptJa\": \"ん\", \r\n \"isRequired\": true,\r\n \"score\": 10,\r\n \"interfaceTag\": \"Selector\",\r\n \"wordItem\": {\r\n \"audioClip\": \"AAAAHGZ0eXBNNEEgAAAAAE00QSBpc29tbA==\",\r\n \"name\": \"Vine\",\r\n \"fileName\": \"vine.m4a\"\r\n }\r\n}\r\n ]\r\n}"
+						},
+						"url": {
+							"raw": "{{HTTP_PROTOCOL}}://{{BASE_API_URL}}/api/cms/test/apple123V9",
+							"protocol": "{{HTTP_PROTOCOL}}",
+							"host": [
+								"{{BASE_API_URL}}"
+							],
+							"path": [
+								"api",
+								"cms",
+								"test",
+								"apple123V9"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "/cms/test/:token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Success case\r",
+									"pm.test(\"Test Update Successful\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'UPDATE_TEST_PATCH_PASSED');\r",
+									"    pm.response.to.have.jsonBody('token');\r",
+									"});\r",
+									"\r",
+									"// Failure case\r",
+									"pm.test(\"Test Update Failed\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'UPDATE_TEST_PATCH_FAILED');\r",
+									"    pm.response.to.have.jsonBody('message');\r",
+									"});\r",
+									"\r",
+									"// Failure case\r",
+									"pm.test(\"Test Update Auth Failed\", function () {\r",
+									"    pm.response.to.have.status(401);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Test Update Access Failed\", function () {\r",
+									"    pm.response.to.have.status(403);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{  \r\n \"name\": \"Tester Patch Test\"\r\n}"
+						},
+						"url": {
+							"raw": "{{HTTP_PROTOCOL}}://{{BASE_API_URL}}/api/cms/test/apple123V9",
+							"protocol": "{{HTTP_PROTOCOL}}",
+							"host": [
+								"{{BASE_API_URL}}"
+							],
+							"path": [
+								"api",
+								"cms",
+								"test",
+								"apple123V9"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "/cms/test/:token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Success case\r",
+									"pm.test(\"Test Delete Successful\", function () {\r",
+									"    pm.response.to.have.status(204);\r",
+									"});\r",
+									"\r",
+									"// Failure case\r",
+									"pm.test(\"Test Delete Failed\", function () {\r",
+									"    pm.response.to.have.status(500);\r",
+									"});\r",
+									"\r",
+									"// Failure case\r",
+									"pm.test(\"Test Delete Auth Failed\", function () {\r",
+									"    pm.response.to.have.status(401);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Test Delete Access Failed\", function () {\r",
+									"    pm.response.to.have.status(403);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{HTTP_PROTOCOL}}://{{BASE_API_URL}}/api/cms/test/apple123V9",
+							"protocol": "{{HTTP_PROTOCOL}}",
+							"host": [
+								"{{BASE_API_URL}}"
+							],
+							"path": [
+								"api",
+								"cms",
+								"test",
+								"apple123V9"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "/cms/test/clone/:token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Success case\r",
+									"pm.test(\"Clone Test Successful\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'CLONE_TEST_SUCCESS');\r",
+									"    pm.response.to.have.jsonBody('token');\r",
+									"    pm.response.to.have.jsonBody('messsage');\r",
+									"});\r",
+									"\r",
+									"// Failure case\r",
+									"pm.test(\"Clone Test Failed\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'CLONE_TEST_FAILED');\r",
+									"    pm.response.to.have.jsonBody('message');\r",
+									"});\r",
+									"\r",
+									"// Failure case\r",
+									"pm.test(\"Clone Test Auth Failed\", function () {\r",
+									"    pm.response.to.have.status(401);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{HTTP_PROTOCOL}}://{{BASE_API_URL}}/api/cms/test/clone/token123?testName=Quiz Algebra&testToken=ss-y6-alge02",
+							"protocol": "{{HTTP_PROTOCOL}}",
+							"host": [
+								"{{BASE_API_URL}}"
+							],
+							"path": [
+								"api",
+								"cms",
+								"test",
+								"clone",
+								"token123"
+							],
+							"query": [
+								{
+									"key": "testName",
+									"value": "Quiz Algebra"
+								},
+								{
+									"key": "testToken",
+									"value": "ss-y6-alge02"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "/frontend/test/:token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Success case\r",
+									"pm.test(\"Get Frontend Test Successful\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'FRONTEND_FETCH_SINGLE_TEST_SUCCESS');\r",
+									"    pm.response.to.have.jsonBody('serverDateTime');\r",
+									"    pm.response.to.have.jsonBody('test');\r",
+									"});\r",
+									"\r",
+									"// Failure case\r",
+									"pm.test(\"Get Frontend Test Failed\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'FRONTEND_FETCH_SINGLE_TEST_FAILED');\r",
+									"    pm.response.to.have.jsonBody('serverDateTime');\r",
+									"    pm.response.to.have.jsonBody('message');\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Get Frontend Test Failed\", function () {\r",
+									"    pm.response.to.have.status(404);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'FETCH_SINGLE_TEST_FAILED');\r",
+									"    pm.response.to.have.jsonBody('serverDateTime');\r",
+									"});\r",
+									"\r",
+									"// Failure case\r",
+									"pm.test(\"Get Frontend Test Auth Failed\", function () {\r",
+									"    pm.response.to.have.status(401);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Get Frontend Test Access Failed\", function () {\r",
+									"    pm.response.to.have.status(403);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{HTTP_PROTOCOL}}://{{BASE_API_URL}}/api/frontend/test/apple123V8",
+							"protocol": "{{HTTP_PROTOCOL}}",
+							"host": [
+								"{{BASE_API_URL}}"
+							],
+							"path": [
+								"api",
+								"frontend",
+								"test",
+								"apple123V8"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "/cms/test/:token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Success case\r",
+									"pm.test(\"Get Test Successful\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'FETCH_SINGLE_TEST_SUCCESS');\r",
+									"    pm.response.to.have.jsonBody('serverDateTime');\r",
+									"    pm.response.to.have.jsonBody('test');\r",
+									"});\r",
+									"\r",
+									"// Failure case\r",
+									"pm.test(\"Get Test Failed\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'FETCH_SINGLE_TEST_FAILED');\r",
+									"    pm.response.to.have.jsonBody('serverDateTime');\r",
+									"    pm.response.to.have.jsonBody('message');\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Get Test Failed\", function () {\r",
+									"    pm.response.to.have.status(404);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'FETCH_SINGLE_TEST_FAILED');\r",
+									"    pm.response.to.have.jsonBody('serverDateTime');\r",
+									"});\r",
+									"\r",
+									"// Failure case\r",
+									"pm.test(\"Get Test Auth Failed\", function () {\r",
+									"    pm.response.to.have.status(401);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Get Test Access Failed\", function () {\r",
+									"    pm.response.to.have.status(403);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{HTTP_PROTOCOL}}://{{BASE_API_URL}}/api/cms/test/apple123V8",
+							"protocol": "{{HTTP_PROTOCOL}}",
+							"host": [
+								"{{BASE_API_URL}}"
+							],
+							"path": [
+								"api",
+								"cms",
+								"test",
+								"apple123V8"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "/cms/test/:token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Success case\r",
+									"pm.test(\"Head Test Successful\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"// Failure case\r",
+									"pm.test(\"Head Test Failed\", function () {\r",
+									"    pm.response.to.have.status(404);\r",
+									"});\r",
+									"\r",
+									"// Failure case\r",
+									"pm.test(\"Head Test Auth Failed\", function () {\r",
+									"    pm.response.to.have.status(401);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Head Test Access Failed\", function () {\r",
+									"    pm.response.to.have.status(403);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "HEAD",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{HTTP_PROTOCOL}}://{{BASE_API_URL}}/api/cms/test/apple123V9",
+							"protocol": "{{HTTP_PROTOCOL}}",
+							"host": [
+								"{{BASE_API_URL}}"
+							],
+							"path": [
+								"api",
+								"cms",
+								"test",
+								"apple123V9"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "/cms/test/batch/clone/:token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Success case\r",
+									"pm.test(\"Clone Test Successful\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'CLONE_BATCH_TEST_SUCCESS');\r",
+									"    pm.response.to.have.jsonBody('token');\r",
+									"    pm.response.to.have.jsonBody('total');\r",
+									"    pm.response.to.have.jsonBody('messsage');\r",
+									"});\r",
+									"\r",
+									"// Failure case\r",
+									"pm.test(\"Clone Test Failed\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'CLONE_BATCH_TEST_FAILED');\r",
+									"    pm.response.to.have.jsonBody('message');\r",
+									"});\r",
+									"\r",
+									"// Failure case\r",
+									"pm.test(\"Clone Test Auth Failed\", function () {\r",
+									"    pm.response.to.have.status(401);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{HTTP_PROTOCOL}}://{{BASE_API_URL}}/api/cms/test/clone/token123?titleCaption=Stream&yearCaption=Year&classCaption=Class&blockCaption=Block&testTokenPrefix=ss&copiedTestTokenPrefixPoint=2",
+							"protocol": "{{HTTP_PROTOCOL}}",
+							"host": [
+								"{{BASE_API_URL}}"
+							],
+							"path": [
+								"api",
+								"cms",
+								"test",
+								"clone",
+								"token123"
+							],
+							"query": [
+								{
+									"key": "titleCaption",
+									"value": "Stream"
+								},
+								{
+									"key": "yearCaption",
+									"value": "Year"
+								},
+								{
+									"key": "classCaption",
+									"value": "Class"
+								},
+								{
+									"key": "blockCaption",
+									"value": "Block"
+								},
+								{
+									"key": "testTokenPrefix",
+									"value": "ss"
+								},
+								{
+									"key": "copiedTestTokenPrefixPoint",
+									"value": "2"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			],
+			"auth": {
+				"type": "bearer",
+				"bearer": [
+					{
+						"key": "token",
+						"value": "{{accessToken}}",
+						"type": "string"
+					}
+				]
+			},
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							""
+						]
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							""
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Response",
+			"item": [
+				{
+					"name": "/frontend/response/history",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Success case\r",
+									"pm.test(\"Get Frontend Response Successful\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'FRONTEND_PARTICIPANT_RESPONSE_SUMMARY_RESPONSE_SUCCESS');\r",
+									"    pm.response.to.have.jsonBody('response');\r",
+									"});\r",
+									"\r",
+									"// Failure case\r",
+									"pm.test(\"Get Frontend Response Failed\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'FRONTEND_PARTICIPANT_RESPONSE_SUMMARY_RESPONSE_FAILED');\r",
+									"    pm.response.to.have.jsonBody('message');\r",
+									"});\r",
+									"\r",
+									"// Failure case\r",
+									"pm.test(\"Get Frontend Response Auth Failed\", function () {\r",
+									"    pm.response.to.have.status(401);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{HTTP_PROTOCOL}}://{{BASE_API_URL}}/api/frontend/response/history",
+							"protocol": "{{HTTP_PROTOCOL}}",
+							"host": [
+								"{{BASE_API_URL}}"
+							],
+							"path": [
+								"api",
+								"frontend",
+								"response",
+								"history"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "/cms/visualization/:token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Success case\r",
+									"pm.test(\"Get Visualization Result Successful\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'VISUALIZE_RESULTS_SUCCESS');\r",
+									"    pm.response.to.have.jsonBody('serverDateTime');\r",
+									"    pm.response.to.have.jsonBody('data');\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Get Visualization No Response Successful\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'VISUALIZE_RESULTS_NO_RESPONSE_SUCCESS');\r",
+									"    pm.response.to.have.jsonBody('serverDateTime');\r",
+									"    pm.response.to.have.jsonBody('data');\r",
+									"});\r",
+									"\r",
+									"// Failure case\r",
+									"pm.test(\"Get Visualization Failed\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'VISUALIZE_RESULTS_FAILED');\r",
+									"    pm.response.to.have.jsonBody('message');\r",
+									"});\r",
+									"\r",
+									"// Failure case\r",
+									"pm.test(\"Get Visualization Auth Failed\", function () {\r",
+									"    pm.response.to.have.status(401);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{HTTP_PROTOCOL}}://{{BASE_API_URL}}/api/cms/visualization/token123",
+							"protocol": "{{HTTP_PROTOCOL}}",
+							"host": [
+								"{{BASE_API_URL}}"
+							],
+							"path": [
+								"api",
+								"cms",
+								"visualization",
+								"token123"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "/cms/test/result/:token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Success case\r",
+									"pm.test(\"Get Result Successful\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'FETCH_RESULTS_SUCCESS');\r",
+									"});\r",
+									"\r",
+									"// Failure case\r",
+									"pm.test(\"Get Result Failed\", function () {\r",
+									"    pm.response.to.have.jsonBody('status_code', 'FETCH_RESULTS_FAILED');\r",
+									"    pm.response.to.have.jsonBody('message');\r",
+									"});\r",
+									"\r",
+									"// Failure case\r",
+									"pm.test(\"Get Result Auth Failed\", function () {\r",
+									"    pm.response.to.have.status(401);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Get Result Access Failed\", function () {\r",
+									"    pm.response.to.have.status(403);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{HTTP_PROTOCOL}}://{{BASE_API_URL}}/api/cms/test/result/apple123V9",
+							"protocol": "{{HTTP_PROTOCOL}}",
+							"host": [
+								"{{BASE_API_URL}}"
+							],
+							"path": [
+								"api",
+								"cms",
+								"test",
+								"result",
+								"apple123V9"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "interface",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Success case\r",
+									"pm.test(\"Get Interface Successful\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.have.jsonBody('questionModes');\r",
+									"    pm.expect(pm.response.json()?.questionModes?.length).to.be.greaterThan(0);\r",
+									"});\r",
+									"\r",
+									"// Failure case\r",
+									"pm.test(\"Get Interface Failed No Question Modes\", function () {\r",
+									"    pm.expect(pm.response.json()?.questionModes?.length).to.be.lessThan(1);\r",
+									"});\r",
+									"\r",
+									"// Failure case\r",
+									"pm.test(\"Get Interface Auth Failed\", function () {\r",
+									"    pm.response.to.have.status(401);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Get Interface Access Failed\", function () {\r",
+									"    pm.response.to.have.status(403);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{HTTP_PROTOCOL}}://{{BASE_API_URL}}/api/interface",
+							"protocol": "{{HTTP_PROTOCOL}}",
+							"host": [
+								"{{BASE_API_URL}}"
+							],
+							"path": [
+								"api",
+								"interface"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "/frontend/response/:token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Success case\r",
+									"pm.test(\"Get Frontend Response Successful\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'FRONTEND_FETCH_SINGLE_RESPONSE_SUCCESS');\r",
+									"    pm.response.to.have.jsonBody('test');\r",
+									"});\r",
+									"\r",
+									"// Failure case\r",
+									"pm.test(\"Get Frontend Response Failed\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'FRONTEND_FETCH_SINGLE_RESPONSE_FAILED');\r",
+									"    pm.response.to.have.jsonBody('message');\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Get Frontend Response Failed\", function () {\r",
+									"    pm.response.to.have.status(404);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'FRONTEND_FETCH_SINGLE_RESPONSE_FAILED');\r",
+									"});\r",
+									"\r",
+									"// Failure case\r",
+									"pm.test(\"Get Frontend Response Auth Failed\", function () {\r",
+									"    pm.response.to.have.status(401);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Get Frontend Response Access Failed\", function () {\r",
+									"    pm.response.to.have.status(403);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{HTTP_PROTOCOL}}://{{BASE_API_URL}}/api/frontend/response/apple123V10",
+							"protocol": "{{HTTP_PROTOCOL}}",
+							"host": [
+								"{{BASE_API_URL}}"
+							],
+							"path": [
+								"api",
+								"frontend",
+								"response",
+								"apple123V10"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "/frontend/response/:token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Success case\r",
+									"pm.test(\"Create Frontend Response Successful\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'FRONTEND_CREATE_RESPONSE_SUCCESS');\r",
+									"    pm.response.to.have.jsonBody('response');\r",
+									"});\r",
+									"\r",
+									"// Failure case\r",
+									"pm.test(\"Create Frontend Response Failed\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'FRONTEND_CREATE_RESPONSE_FAILED');\r",
+									"    pm.response.to.have.jsonBody('message');\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Create Frontend Response Failed\", function () {\r",
+									"    pm.response.to.have.status(404);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'FRONTEND_CREATE_RESPONSE_FAILED');\r",
+									"});\r",
+									"\r",
+									"// Failure case\r",
+									"pm.test(\"Create Frontend Response Auth Failed\", function () {\r",
+									"    pm.response.to.have.status(401);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Create Frontend Response Access Failed\", function () {\r",
+									"    pm.response.to.have.status(403);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n \"isFinished\": false,\r\n \"questionResponses\": [{\r\n \"randomizedSequenceId\": 4,\r\n \"interfaceTag\": \"Selector\",\r\n \"answer\": \"C\"\r\n}]\r\n}"
+						},
+						"url": {
+							"raw": "{{HTTP_PROTOCOL}}://{{BASE_API_URL}}/api/frontend/response/apple123V8",
+							"protocol": "{{HTTP_PROTOCOL}}",
+							"host": [
+								"{{BASE_API_URL}}"
+							],
+							"path": [
+								"api",
+								"frontend",
+								"response",
+								"apple123V8"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "/frontend/response/:token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Success case\r",
+									"pm.test(\"Update Frontend Response Successful\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'FRONTEND_UPDATE_RESPONSE_SUCCESS');\r",
+									"    pm.response.to.have.jsonBody('response');\r",
+									"});\r",
+									"\r",
+									"// Failure case\r",
+									"pm.test(\"Update Frontend Response Failed\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'FRONTEND_UPDATE_RESPONSE_FAILED');\r",
+									"    pm.response.to.have.jsonBody('message');\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Update Frontend Response Failed\", function () {\r",
+									"    pm.response.to.have.status(404);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'FRONTEND_UPDATE_RESPONSE_FAILED');\r",
+									"});\r",
+									"\r",
+									"// Failure case\r",
+									"pm.test(\"Update Frontend Response Auth Failed\", function () {\r",
+									"    pm.response.to.have.status(401);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Update Frontend Response Access Failed\", function () {\r",
+									"    pm.response.to.have.status(403);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n \"isFinished\": false,\r\n \"questionResponses\": [{\r\n \"randomizedSequenceId\": 4,\r\n \"interfaceTag\": \"Selector\",\r\n \"answer\": \"C\"\r\n}]\r\n}"
+						},
+						"url": {
+							"raw": "{{HTTP_PROTOCOL}}://{{BASE_API_URL}}/api/frontend/response/apple123V8",
+							"protocol": "{{HTTP_PROTOCOL}}",
+							"host": [
+								"{{BASE_API_URL}}"
+							],
+							"path": [
+								"api",
+								"frontend",
+								"response",
+								"apple123V8"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "/frontend/response/:token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Success case\r",
+									"pm.test(\"Patch Frontend Response Successful\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'FRONTEND_UPDATE_PATCH_RESPONSE_SUCCESS');\r",
+									"    pm.response.to.have.jsonBody('response');\r",
+									"});\r",
+									"\r",
+									"// Failure case\r",
+									"pm.test(\"Patch Frontend Response Failed\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'FRONTEND_UPDATE_PATCH_RESPONSE_FAILED');\r",
+									"    pm.response.to.have.jsonBody('message');\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Patch Frontend Response Failed\", function () {\r",
+									"    pm.response.to.have.status(404);\r",
+									"    pm.response.to.have.jsonBody('status_code', 'FRONTEND_UPDATE_PATCH_RESPONSE_FAILED');\r",
+									"});\r",
+									"\r",
+									"// Failure case\r",
+									"pm.test(\"Patch Frontend Response Auth Failed\", function () {\r",
+									"    pm.response.to.have.status(401);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Patch Frontend Response Access Failed\", function () {\r",
+									"    pm.response.to.have.status(403);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n \"isFinished\": false,\r\n \"questionResponses\": [{\r\n \"randomizedSequenceId\": 4,\r\n \"interfaceTag\": \"Selector\",\r\n \"answer\": \"C\"\r\n}]\r\n}"
+						},
+						"url": {
+							"raw": "{{HTTP_PROTOCOL}}://{{BASE_API_URL}}/api/frontend/response/apple123V8",
+							"protocol": "{{HTTP_PROTOCOL}}",
+							"host": [
+								"{{BASE_API_URL}}"
+							],
+							"path": [
+								"api",
+								"frontend",
+								"response",
+								"apple123V8"
+							]
+						}
+					},
+					"response": []
+				}
+			],
+			"auth": {
+				"type": "bearer",
+				"bearer": [
+					{
+						"key": "token",
+						"value": "{{accessToken}}",
+						"type": "string"
+					}
+				]
+			},
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							""
+						]
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							""
+						]
+					}
+				}
+			]
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "BASE_API_URL",
+			"value": "localhost:5000",
+			"type": "string"
+		},
+		{
+			"key": "HTTP_PROTOCOL",
+			"value": "http",
+			"type": "string"
+		},
+		{
+			"key": "accessToken",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "refreshToken",
+			"value": "",
+			"type": "string"
+		}
+	]
+}

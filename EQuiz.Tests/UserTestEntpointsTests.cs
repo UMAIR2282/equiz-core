@@ -255,7 +255,7 @@ namespace EQuiz.Tests
             UserTest userTest = null;
 
             // Act
-            var result = await _controller.CreateTest(token, userTest);
+            var result = await _controller.CreateResponse(token, userTest);
 
             // Assert
             Assert.IsType<OkObjectResult>(result);
@@ -277,7 +277,7 @@ namespace EQuiz.Tests
             UserTest userTest = new UserTest { token = null };
 
             // Act
-            var result = await _controller.CreateTest(token, userTest);
+            var result = await _controller.CreateResponse(token, userTest);
 
             // Assert
             Assert.IsType<OkObjectResult>(result);
@@ -299,7 +299,7 @@ namespace EQuiz.Tests
             UserTest userTest = new UserTest { token = "some_token", questions = null };
 
             // Act
-            var result = await _controller.CreateTest(token, userTest);
+            var result = await _controller.CreateResponse(token, userTest);
 
             // Assert
             Assert.IsType<OkObjectResult>(result);
@@ -323,7 +323,7 @@ namespace EQuiz.Tests
             _mockUserTestRepository.Setup(x => x.GetAsyncByToken(token, _userId)).ReturnsAsync((UserTest)null);
 
             // Act
-            var result = await _controller.CreateTest(token, response);
+            var result = await _controller.CreateResponse(token, response);
 
             // Assert
             Assert.IsType<OkObjectResult>(result);
@@ -346,7 +346,7 @@ namespace EQuiz.Tests
             _mockUserTestRepository.Setup(x => x.GetAsyncByToken(token, _userId)).ReturnsAsync(new UserTest { questions = new List<UserTestQuestion>() });
 
             // Act
-            var result = await _controller.CreateTest(token, response);
+            var result = await _controller.CreateResponse(token, response);
 
             // Assert
             Assert.IsType<OkObjectResult>(result);
@@ -408,7 +408,7 @@ namespace EQuiz.Tests
             _mockUserTestRepository.Setup(s => s.GetAsyncByToken(token, _userId)).ReturnsAsync(usertest);
 
             // Act
-            var result = await _controller.CreateTest(token, response);
+            var result = await _controller.CreateResponse(token, response);
 
             // Assert
             var okResult = Assert.IsType<OkObjectResult>(result);
@@ -438,7 +438,7 @@ namespace EQuiz.Tests
             _mockUserTestRepository.Setup(x => x.GetAsyncByToken(token, _userId)).ThrowsAsync(new Exception());
 
             // Act
-            var result = await _controller.CreateTest(token, response);
+            var result = await _controller.CreateResponse(token, response);
 
             // Assert
             var statusCodeResult = Assert.IsType<ObjectResult>(result);
@@ -580,10 +580,32 @@ namespace EQuiz.Tests
                 InitializeController();
             }
             // Arrange
-            var test = new UserTest { /* ... */ };
             var token = "someToken";
+            var test = new UserTest
+            {
+                token = token,
+                UserId = _userId,
+                questions = new List<UserTestQuestion> {
+                    new UserTestQuestion {
+                        Id = "1",
+                        sequenceId = 1,
+                        answer = "1"
+                    }
+                }
+            };
             _mockUserTestRepository.Setup(s => s.GetAsyncByToken(token, _userId))
-                            .ReturnsAsync(new UserTest { /* ... */ });
+                            .ReturnsAsync(new UserTest
+                            {
+                                token = token,
+                                UserId = _userId,
+                                questions = new List<UserTestQuestion> {
+                                    new UserTestQuestion {
+                                        Id = "1",
+                                        sequenceId = 1,
+                                        answer = "1"
+                                    }
+                                }
+                            });
             _mockUserTestRepository.Setup(s => s.UpdateTestQuestion(It.IsAny<UserTest>()))
                             .Returns(Task.CompletedTask);
 
@@ -701,119 +723,6 @@ namespace EQuiz.Tests
             Assert.NotNull(dto.message);
             Assert.Equal(Resources.Resources.FrontendResponseHistoryGetFailureCode, dto.status_code);
             _mockUserTestRepository.Verify(s => s.GetAsyncByUser(It.IsAny<string>()), Times.Once);
-        }
-
-        [Fact]
-        public async Task CMSVisualization_ValidInput_ShouldReturnOkWithResponse()
-        {
-            if (_controller == null)
-            {
-                InitializeController();
-            }
-            // Arrange
-            var token = "someToken";
-            var tests = new List<UserTest>();
-            tests.Add(new UserTest() { isFinished = false, questions = new List<UserTestQuestion>() });
-            tests.Add(new UserTest() { isFinished = true, questions = new List<UserTestQuestion>() });
-            _mockUserTestRepository.Setup(s => s.GetAsyncAllByToken(It.IsAny<string>()))
-                            .ReturnsAsync(tests);
-            _mockUserTestRepository.Setup(s => s.GetCompSubmissionsCount(It.IsAny<string>()))
-                            .ReturnsAsync(1);
-            _mockUserTestRepository.Setup(s => s.GetInprogressSubmissionsCount(It.IsAny<string>()))
-                            .ReturnsAsync(1);
-
-            // Act
-            var result = await _controller.CMSVisualization(token);
-
-            // Assert
-            Assert.NotNull(result);
-            var okObjectResult = Assert.IsType<OkObjectResult>(result);
-            var dto = Assert.IsType<UserTestDataResponseDto>(okObjectResult.Value);
-            Assert.NotNull(dto?.data);
-            Assert.NotNull(dto?.data?.submission);
-            Assert.NotNull(dto?.data?.token);
-            Assert.Equal(Resources.Resources.CMSVisualizationGetSuccessCode, dto?.status_code);
-            _mockUserTestRepository.Verify(s => s.GetAsyncAllByToken(It.IsAny<string>()), Times.Once);
-        }
-
-        [Fact]
-        public async Task CMSVisualization_NullResults_ShouldNotReturnToken()
-        {
-            if (_controller == null)
-            {
-                InitializeController();
-            }
-            // Arrange
-            var token = "someToken";
-            var tests = new List<UserTest>();
-            _mockUserTestRepository.Setup(s => s.GetAsyncAllByToken(It.IsAny<string>()))
-                            .ReturnsAsync(tests);
-            _mockUserTestRepository.Setup(s => s.GetCompSubmissionsCount(It.IsAny<string>()))
-                            .ReturnsAsync(0);
-            _mockUserTestRepository.Setup(s => s.GetInprogressSubmissionsCount(It.IsAny<string>()))
-                            .ReturnsAsync(0);
-
-            // Act
-            var result = await _controller.CMSVisualization(token);
-
-            // Assert
-            Assert.NotNull(result);
-            var okObjectResult = Assert.IsType<OkObjectResult>(result);
-            var dto = Assert.IsType<UserTestDataResponseDto>(okObjectResult.Value);
-            Assert.NotNull(dto?.data?.submission);
-            Assert.Null(dto?.data?.token);
-            Assert.Equal(Resources.Resources.CMSVisualizationGetSuccessCode, dto?.status_code);
-            _mockUserTestRepository.Verify(s => s.GetAsyncAllByToken(It.IsAny<string>()), Times.Once);
-        }
-
-        [Fact]
-        public async Task GetTestResult_ValidInput_ShouldReturnOkWithResponse()
-        {
-            if (_controller == null)
-            {
-                InitializeController();
-            }
-            // Arrange
-            var token = "someToken";
-            ConfigFile.TestResultsFolder = "testResultsFolderPath";
-            ConfigFile.eQuizAPIBase = "eQuizAPIBasePath";
-            var tests = new List<ParticipantTestViewModal>();
-            tests.Add(new ParticipantTestViewModal() { isFinished = false, questions = new List<UserTestQuestion>() });
-            tests.Add(new ParticipantTestViewModal() { isFinished = true, questions = new List<UserTestQuestion>() });
-            _mockParticipantTestRepository.Setup(s => s.GetAsyncTestResult(It.IsAny<string>()))
-                            .ReturnsAsync(tests);
-
-            // Act
-            var result = await _controller.GetTestResult(token);
-
-            // Assert
-            Assert.NotNull(result);
-            var okObjectResult = Assert.IsType<OkObjectResult>(result);
-            var dto = Assert.IsType<UserTestDetailDto>(okObjectResult.Value);
-            Assert.NotNull(dto.resultFile);
-            Assert.Equal(Resources.Resources.CMSTestResultGetSuccessCode, dto.status_code);
-            _mockParticipantTestRepository.Verify(s => s.GetAsyncTestResult(It.IsAny<string>()), Times.Once);
-        }
-
-        [Fact]
-        public async Task GetTestResult_ReturnsInternalServerError_WhenExceptionOccurs()
-        {
-            if (_controller == null)
-            {
-                InitializeController();
-            }
-            // Arrange
-            var token = "someToken";
-            var tests = new List<ParticipantTestViewModal>();
-            _mockParticipantTestRepository.Setup(s => s.GetAsyncTestResult(It.IsAny<string>()))
-                            .ThrowsAsync(new Exception());
-
-            // Act
-            var result = await _controller.GetTestResult(token);
-
-            // Assert
-            var statusCodeResult = Assert.IsType<ObjectResult>(result);
-            Assert.Equal(StatusCodes.Status500InternalServerError, statusCodeResult.StatusCode);
         }
     }
 }

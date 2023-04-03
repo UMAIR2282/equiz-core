@@ -150,6 +150,9 @@
   <data name="CMSAuthRefreshTokenPostSuccessStatusCode" xml:space="preserve">
     <value>TOKENS_RENEWED_SUCCESS</value>
   </data>
+  <data name="CMSAuthRegisterSuccessStatusCode" xml:space="preserve">
+    <value>REGISTERATION_SUCCESS</value>
+  </data>
   <data name="CMSAuthSuccessStatusCode" xml:space="preserve">
     <value>LOGIN_SUCCESS</value>
   </data>
@@ -177,6 +180,9 @@
   <data name="CMSParticipantPostSuccessStatusCode" xml:space="preserve">
     <value>PARTICIPANT_CREATION_SUCCESS</value>
   </data>
+  <data name="CMSTestAlreadyExistsMessage" xml:space="preserve">
+    <value>Test already exists with same token</value>
+  </data>
   <data name="CMSTestBatchCloneFailureCode" xml:space="preserve">
     <value>CLONE_BATCH_TEST_FAILED</value>
   </data>
@@ -187,7 +193,7 @@
     <value>TEST_CLONE_FAILED</value>
   </data>
   <data name="CMSTestClonePostConflictMessage" xml:space="preserve">
-    <value>Test alraedy exists with same token</value>
+    <value>Test already exists with same token</value>
   </data>
   <data name="CMSTestClonePostFailureCode" xml:space="preserve">
     <value>CLONE_TEST_FAILED</value>
@@ -209,6 +215,9 @@
   </data>
   <data name="CMSTestGetSuccessCode" xml:space="preserve">
     <value>FETCH_MULTIPLE_TESTS_BRIEF_SUCCESS</value>
+  </data>
+  <data name="CMSTestNotFoundMessage" xml:space="preserve">
+    <value>No existing Token to update</value>
   </data>
   <data name="CMSTestPatchFailureCode" xml:space="preserve">
     <value>UPDATE_TEST_PATCH_FAILED</value>
@@ -314,5 +323,11 @@
   </data>
   <data name="FrontendTestGetSuccessCode" xml:space="preserve">
     <value>FRONTEND_FETCH_SINGLE_TEST_SUCCESS</value>
+  </data>
+  <data name="GeneralErrorSomethingWentWrong" xml:space="preserve">
+    <value>Something went wrong. Please try again later.</value>
+  </data>
+  <data name="NotFoundStatusCode" xml:space="preserve">
+    <value>NOT_FOUND</value>
   </data>
 </root>

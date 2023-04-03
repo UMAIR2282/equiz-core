@@ -160,6 +160,15 @@ namespace EQuiz.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to REGISTERATION_SUCCESS.
+        /// </summary>
+        public static string CMSAuthRegisterSuccessStatusCode {
+            get {
+                return ResourceManager.GetString("CMSAuthRegisterSuccessStatusCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to LOGIN_SUCCESS.
         /// </summary>
         public static string CMSAuthSuccessStatusCode {
@@ -241,6 +250,15 @@ namespace EQuiz.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Test already exists with same token.
+        /// </summary>
+        public static string CMSTestAlreadyExistsMessage {
+            get {
+                return ResourceManager.GetString("CMSTestAlreadyExistsMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to CLONE_BATCH_TEST_FAILED.
         /// </summary>
         public static string CMSTestBatchCloneFailureCode {
@@ -268,7 +286,7 @@ namespace EQuiz.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Test alraedy exists with same token.
+        ///   Looks up a localized string similar to Test already exists with same token.
         /// </summary>
         public static string CMSTestClonePostConflictMessage {
             get {
@@ -336,6 +354,15 @@ namespace EQuiz.Resources {
         public static string CMSTestGetSuccessCode {
             get {
                 return ResourceManager.GetString("CMSTestGetSuccessCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No existing Token to update.
+        /// </summary>
+        public static string CMSTestNotFoundMessage {
+            get {
+                return ResourceManager.GetString("CMSTestNotFoundMessage", resourceCulture);
             }
         }
         
@@ -651,6 +678,24 @@ namespace EQuiz.Resources {
         public static string FrontendTestGetSuccessCode {
             get {
                 return ResourceManager.GetString("FrontendTestGetSuccessCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Something went wrong. Please try again later..
+        /// </summary>
+        public static string GeneralErrorSomethingWentWrong {
+            get {
+                return ResourceManager.GetString("GeneralErrorSomethingWentWrong", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to NOT_FOUND.
+        /// </summary>
+        public static string NotFoundStatusCode {
+            get {
+                return ResourceManager.GetString("NotFoundStatusCode", resourceCulture);
             }
         }
     }

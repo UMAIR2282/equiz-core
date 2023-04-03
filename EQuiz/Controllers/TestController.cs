@@ -22,6 +22,7 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Transactions;
 using static MongoDB.Bson.Serialization.Serializers.SerializerHelper;
 using static System.Net.Mime.MediaTypeNames;
 
@@ -159,6 +160,16 @@ namespace EQuiz.Controllers
             try
             {
                 string userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
+                var existing = await _testsService.GetAsyncByToken(test?.token, userId);
+                if(existing?.Id != null)
+                {
+                    return Ok(new TestDetailDto
+                    {
+                        token = existing?.token,
+                        message = Resources.Resources.CMSTestAlreadyExistsMessage,
+                        status_code = Resources.Resources.CMSTestPostFailureCode
+                    });
+                }
 
                 if (test != null && test.token != null)
                 {
@@ -173,110 +184,115 @@ namespace EQuiz.Controllers
 
                                 //item.sequenceId = seqID++;
 
-                                //if (item.wordItem != null)
-                                //{
-                                //    item.wordItem.sequenceId = 1;
-                                //}
+                                if (item.wordItem != null)
+                                {
+                                    item.wordItem.sequenceId = 1;
+                                }
 
-                                //if (item.wordItems != null)
-                                //{
-                                //    item.wordItems.sequenceId = 1;
-                                //}
+                                if (item.wordItems != null)
+                                {
+                                    item.wordItems.sequenceId = 1;
+                                }
 
-                                //if (item.pairs != null && item.pairs.Count > 0)
-                                //{
-                                //    int pSeqID = 1;
-                                //    foreach (var pair in item.pairs)
-                                //    {
-                                //        pair.sequenceId = pSeqID++;
-                                //    }
-                                //}
+                                if (item.pairs != null && item.pairs.Count > 0)
+                                {
+                                    int pSeqID = 1;
+                                    foreach (var pair in item.pairs)
+                                    {
+                                        pair.sequenceId = pSeqID++;
+                                    }
+                                }
 
-                                //if (item.sourceItem != null)
-                                //{
-                                //    item.sourceItem.sequenceId = 1;
-                                //}
+                                if (item.sourceItem != null)
+                                {
+                                    item.sourceItem.sequenceId = 1;
+                                }
 
-                                //if (item.targetItems != null && item.targetItems.Count > 0)
-                                //{
-                                //    int pSeqID = 1;
-                                //    foreach (var targetItem in item.targetItems)
-                                //    {
-                                //        targetItem.sequenceId = pSeqID++;
-                                //    }
-                                //}
+                                if (item.targetItems != null && item.targetItems.Count > 0)
+                                {
+                                    int pSeqID = 1;
+                                    foreach (var targetItem in item.targetItems)
+                                    {
+                                        targetItem.sequenceId = pSeqID++;
+                                    }
+                                }
 
-                                //if (item.firstHeader != null)
-                                //{
-                                //    item.firstHeader.sequenceId = 1;
-                                //}
+                                if (item.firstHeader != null)
+                                {
+                                    item.firstHeader.sequenceId = 1;
+                                }
 
-                                //if (item.secondHeader != null)
-                                //{
-                                //    item.secondHeader.sequenceId = 1;
-                                //}
-                                //if (item.thirdHeader != null)
-                                //{
-                                //    item.thirdHeader.sequenceId = 1;
-                                //}
-                                //if (item.fourthHeader != null)
-                                //{
-                                //    item.fourthHeader.sequenceId = 1;
-                                //}
+                                if (item.secondHeader != null)
+                                {
+                                    item.secondHeader.sequenceId = 1;
+                                }
+                                if (item.thirdHeader != null)
+                                {
+                                    item.thirdHeader.sequenceId = 1;
+                                }
+                                if (item.fourthHeader != null)
+                                {
+                                    item.fourthHeader.sequenceId = 1;
+                                }
 
-                                //if (item.firstHeaderItems != null && item.firstHeaderItems.Count > 0)
-                                //{
-                                //    int hSeqID = 1;
-                                //    foreach (var headerItem in item.firstHeaderItems)
-                                //    {
-                                //        headerItem.sequenceId = hSeqID++;
-                                //    }
-                                //}
-                                //if (item.secondHeaderItems != null && item.secondHeaderItems.Count > 0)
-                                //{
-                                //    int hSeqID = 1;
-                                //    foreach (var headerItem in item.secondHeaderItems)
-                                //    {
-                                //        headerItem.sequenceId = hSeqID++;
-                                //    }
-                                //}
-                                //if (item.thirdHeaderItems != null && item.thirdHeaderItems.Count > 0)
-                                //{
-                                //    int hSeqID = 1;
-                                //    foreach (var headerItem in item.thirdHeaderItems)
-                                //    {
-                                //        headerItem.sequenceId = hSeqID++;
-                                //    }
-                                //}
-                                //if (item.fourthHeaderItems != null && item.fourthHeaderItems.Count > 0)
-                                //{
-                                //    int hSeqID = 1;
-                                //    foreach (var headerItem in item.fourthHeaderItems)
-                                //    {
-                                //        headerItem.sequenceId = hSeqID++;
-                                //    }
-                                //}
-                                //if (item.incorrectHeaderItems != null && item.incorrectHeaderItems.Count > 0)
-                                //{
-                                //    int hSeqID = 1;
-                                //    foreach (var headerItem in item.incorrectHeaderItems)
-                                //    {
-                                //        headerItem.sequenceId = hSeqID++;
-                                //    }
-                                //}
+                                if (item.firstHeaderItems != null && item.firstHeaderItems.Count > 0)
+                                {
+                                    int hSeqID = 1;
+                                    foreach (var headerItem in item.firstHeaderItems)
+                                    {
+                                        headerItem.sequenceId = hSeqID++;
+                                    }
+                                }
+                                if (item.secondHeaderItems != null && item.secondHeaderItems.Count > 0)
+                                {
+                                    int hSeqID = 1;
+                                    foreach (var headerItem in item.secondHeaderItems)
+                                    {
+                                        headerItem.sequenceId = hSeqID++;
+                                    }
+                                }
+                                if (item.thirdHeaderItems != null && item.thirdHeaderItems.Count > 0)
+                                {
+                                    int hSeqID = 1;
+                                    foreach (var headerItem in item.thirdHeaderItems)
+                                    {
+                                        headerItem.sequenceId = hSeqID++;
+                                    }
+                                }
+                                if (item.fourthHeaderItems != null && item.fourthHeaderItems.Count > 0)
+                                {
+                                    int hSeqID = 1;
+                                    foreach (var headerItem in item.fourthHeaderItems)
+                                    {
+                                        headerItem.sequenceId = hSeqID++;
+                                    }
+                                }
+                                if (item.incorrectHeaderItems != null && item.incorrectHeaderItems.Count > 0)
+                                {
+                                    int hSeqID = 1;
+                                    foreach (var headerItem in item.incorrectHeaderItems)
+                                    {
+                                        headerItem.sequenceId = hSeqID++;
+                                    }
+                                }
                             }
                         }
                     }
                     test.UserId = userId;
-                    var testID = await _testsService.UpsertTestAsync(test);
+                    using (var scope = new TransactionScope())
+                    {
+                        var testID = await _testsService.UpsertTestAsync(test);
 
-                    test = await _testsService.GetAsyncByToken(test.token, userId);
+                        test = await _testsService.GetAsyncByToken(test.token, userId);
 
-                    string folderPath = Path.Combine(projectRootFolder.ToString(), ConfigFile.AudioRootFolder, testID);
+                        string folderPath = Path.Combine(projectRootFolder.ToString(), ConfigFile.AudioRootFolder, testID);
 
-                    _audioFileProcessor.DeleteDirectory(folderPath);
+                        _audioFileProcessor.DeleteDirectory(folderPath);
 
-                    _audioFileProcessor.ProccessQuestions(test.questions, testID);
+                        _audioFileProcessor.ProccessQuestions(test.questions, testID);
+
+                        scope.Complete();
+                    }
 
                     return Ok(new TestDetailDto
                     {
@@ -320,18 +336,33 @@ namespace EQuiz.Controllers
                     }
 
                     string userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
+                    var existing = await _testsService.GetAsyncByToken(test.token, userId);
+                    if (existing == null || existing?.Id == null)
+                    {
+                        return Ok(new TestDetailDto
+                        {
+                            token = test?.token,
+                            message = Resources.Resources.CMSTestNotFoundMessage,
+                            status_code = Resources.Resources.CMSTestPutFailureCode
+                        });
+                    }
 
                     test.UserId = userId;
                     test.token = token ?? test.token;
-                    var testID = await _testsService.UpsertTestAsync(test);
+                    using (var scope = new TransactionScope())
+                    {
+                        var testID = await _testsService.UpsertTestAsync(test);
 
-                    test = await _testsService.GetAsyncByToken(test.token, userId);
+                        test = await _testsService.GetAsyncByToken(test.token, userId);
 
-                    string folderPath = Path.Combine(projectRootFolder.ToString(), ConfigFile.AudioRootFolder, testID);
+                        string folderPath = Path.Combine(projectRootFolder.ToString(), ConfigFile.AudioRootFolder, testID);
 
-                    _audioFileProcessor.DeleteDirectory(folderPath);
+                        _audioFileProcessor.DeleteDirectory(folderPath);
 
-                    if (test?.questions != null) _audioFileProcessor.ProccessQuestions(test?.questions, testID);
+                        if (test?.questions != null) _audioFileProcessor.ProccessQuestions(test?.questions, testID);
+
+                        scope.Complete();
+                    }
 
                     return Ok(new TestDetailDto
                     {
@@ -374,13 +405,26 @@ namespace EQuiz.Controllers
 
                     var newTest = await _testsService.GetAsyncByToken(test.token, userId);
 
-                    if (newTest != null && newTest.questions != null && newTest.questions.Count > 0)
+                    if (newTest == null || newTest?.Id == null)
                     {
-                        string folderPath = Path.Combine(projectRootFolder.ToString(), ConfigFile.AudioRootFolder, newTest.Id);
-
-                        _audioFileProcessor.DeleteDirectory(folderPath);
+                        return Ok(new TestDetailDto
+                        {
+                            token = test?.token,
+                            message = Resources.Resources.CMSTestNotFoundMessage,
+                            status_code = Resources.Resources.CMSTestPutFailureCode
+                        });
                     }
-                    _audioFileProcessor.ProccessQuestions(newTest.questions, newTest.Id);
+                    using (var scope = new TransactionScope())
+                    {
+                        if (newTest != null && newTest.questions != null && newTest.questions.Count > 0)
+                        {
+                            string folderPath = Path.Combine(projectRootFolder.ToString(), ConfigFile.AudioRootFolder, newTest.Id);
+
+                            _audioFileProcessor.DeleteDirectory(folderPath);
+                        }
+                        _audioFileProcessor.ProccessQuestions(newTest.questions, newTest.Id);
+                        scope.Complete();
+                    }
                     return Ok(new TestDetailDto
                     {
                         token = token,
@@ -476,7 +520,7 @@ namespace EQuiz.Controllers
 
                 string userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
 
-                string tokenPrefix = token.Substring(0, copiedTestTokenPrefixPoint);
+                string tokenPrefix = token.Substring(0, testTokenPrefix?.Length ?? 0);
                 List<Test> lstTest = await _testsService.GetAsyncBatchCloneTests(tokenPrefix, userId);
 
                 List<string> lstTokens = new List<string>();
@@ -487,9 +531,10 @@ namespace EQuiz.Controllers
                     {
                         var props = Helper.SplitTestName(test.name);
                         var newName = test.name;
-                        if ((char.IsDigit(test.token[test.token.Length - 1]) && string.Concat(test.token.Where(char.IsNumber)).Length == 3) && (props != null && props.ClassStr != null && props.YearStr != null && props.BlockStr != null) &&
+                        var remainingToken = token.Substring(copiedTestTokenPrefixPoint);
+                        if ((char.IsDigit(remainingToken[remainingToken.Length - 1]) && string.Concat(remainingToken.Where(char.IsNumber)).Length == 3) && (props != null && props.ClassStr != null && props.YearStr != null && props.BlockStr != null) &&
 
-                            string.Concat(test.token.Where(char.IsNumber)) == string.Concat(props.YearStr.Where(char.IsNumber)) + string.Concat(props.ClassStr.Where(char.IsNumber)) + string.Concat(props.BlockStr.Where(char.IsNumber))
+                            string.Concat(remainingToken.Where(char.IsNumber)) == string.Concat(props.YearStr.Where(char.IsNumber)) + string.Concat(props.ClassStr.Where(char.IsNumber)) + string.Concat(props.BlockStr.Where(char.IsNumber))
                             )
                         {
                             newName = titleCaption + " " + yearCaption + " " + string.Concat(props.YearStr.Where(char.IsNumber)) + " " + classCaption + " " + string.Concat(props.ClassStr.Where(char.IsNumber)) + " " + blockCaption + " " + string.Concat(props.BlockStr.Where(char.IsNumber));

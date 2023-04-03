@@ -85,7 +85,7 @@ namespace EQuiz.Controllers
                     refreshTokenInfo.Expires = DateTime.UtcNow.AddDays(refreshTokenValidityInDays);
                     refreshTokenInfo.IsExpired = false;
                     refreshTokenInfo.Created = DateTime.UtcNow;
-                    refreshTokenInfo.CreatedByIp = model.ipAddress;
+                    refreshTokenInfo.CreatedByIp = HttpContext?.Connection?.RemoteIpAddress?.ToString();
                     refreshTokenInfo.Revoked = null;
 
                     refreshTokenInfo.IsActive = true;
@@ -164,7 +164,7 @@ namespace EQuiz.Controllers
                             _refreshToken.IsExpired = true;
                             _refreshToken.IsActive = false;
                             _refreshToken.Revoked = DateTime.UtcNow;
-                            _refreshToken.RevokedByIp = model.ipAddress;
+                            _refreshToken.RevokedByIp = HttpContext?.Connection?.RemoteIpAddress?.ToString();
                             _refreshToken.Token = null;
                             await _refreshTokenService.UpdateAsync(_refreshToken.Id, _refreshToken);
 
@@ -185,7 +185,7 @@ namespace EQuiz.Controllers
                             _refreshToken.IsExpired = true;
                             _refreshToken.IsActive = false;
                             _refreshToken.Revoked = DateTime.UtcNow;
-                            _refreshToken.RevokedByIp = model.ipAddress;
+                            _refreshToken.RevokedByIp = HttpContext?.Connection?.RemoteIpAddress?.ToString();
                             _refreshToken.Token = null;
                             await _refreshTokenService.UpdateAsync(_refreshToken.Id, _refreshToken);
 
@@ -214,7 +214,7 @@ namespace EQuiz.Controllers
                         _refreshToken.IsExpired = true;
                         _refreshToken.IsActive = false;
                         _refreshToken.Revoked = DateTime.UtcNow;
-                        _refreshToken.RevokedByIp = model.ipAddress;
+                        _refreshToken.RevokedByIp = HttpContext?.Connection?.RemoteIpAddress?.ToString();
                         _refreshToken.Token = null;
                         await _refreshTokenService.UpdateAsync(_refreshToken.Id, _refreshToken);
 
@@ -276,7 +276,7 @@ namespace EQuiz.Controllers
                 _refreshToken.Token = newRefreshToken;
                 _refreshToken.Expires = DateTime.UtcNow.AddDays(refreshTokenValidityInDays);
                 _refreshToken.IsExpired = false;
-                _refreshToken.CreatedByIp = model.ipAddress;
+                _refreshToken.CreatedByIp = HttpContext?.Connection?.RemoteIpAddress?.ToString();
 
                 await _refreshTokenService.UpdateAsync(_refreshToken.Id, _refreshToken);
 
@@ -301,15 +301,17 @@ namespace EQuiz.Controllers
             try
             {
                 User user = new User();
-                var userExists = await _userService.GetAsyncByEmail(model.Email);
+                var userExists = await _userService.GetAsyncByEmail(model.email);
                 var Identifier = await IdentifierExists(Helper.RandomString(12));
 
                 if (userExists != null)
                     return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "User already exists!" });
 
-                user.Password = DataEncryptor.Encrypt("KaJ541IH3sg7TDYZ3Nn2Idd10DipISuxSXzH6/I0Klc=", model.Password, true);
-                user.Email = model.Email;
+                user.Password = DataEncryptor.Encrypt("KaJ541IH3sg7TDYZ3Nn2Idd10DipISuxSXzH6/I0Klc=", model.password, true);
+                user.Email = model.email;
                 user.Identifier = Identifier;
+                user.FullName = model.fullName;
+                user.RoleId = model.roleId ?? 2;
                 user.CreatedDateTime = DateTime.UtcNow;
                 user.UpdatedDateTime = null;
                 var result = await _userService.CreateAsync(user);
@@ -318,10 +320,9 @@ namespace EQuiz.Controllers
 
                 return Ok(new RegisterDto
                 {
-                    Status = "Success",
-                    Identifier = user.Identifier,
-                    Message = "User created successfully!",
-                    Email = user.Email
+                    status_code = Resources.Resources.CMSAuthRegisterSuccessStatusCode,
+                    identifier = user.Identifier,
+                    email = user.Email
                 });
             }
             catch (Exception ex)
@@ -379,7 +380,7 @@ namespace EQuiz.Controllers
                     refreshTokenInfo.Expires = DateTime.UtcNow.AddDays(refreshTokenValidityInDays);
                     refreshTokenInfo.IsExpired = false;
                     refreshTokenInfo.Created = DateTime.UtcNow;
-                    refreshTokenInfo.CreatedByIp = model.ipAddress;
+                    refreshTokenInfo.CreatedByIp = HttpContext?.Connection?.RemoteIpAddress?.ToString();
                     refreshTokenInfo.Revoked = null;
 
                     refreshTokenInfo.IsActive = true;
@@ -458,7 +459,7 @@ namespace EQuiz.Controllers
                             _refreshToken.IsExpired = true;
                             _refreshToken.IsActive = false;
                             _refreshToken.Revoked = DateTime.UtcNow;
-                            _refreshToken.RevokedByIp = model.ipAddress;
+                            _refreshToken.RevokedByIp = HttpContext?.Connection?.RemoteIpAddress?.ToString();
                             _refreshToken.Token = null;
                             await _refreshTokenService.UpdateAsync(_refreshToken.Id, _refreshToken);
 
@@ -479,7 +480,7 @@ namespace EQuiz.Controllers
                             _refreshToken.IsExpired = true;
                             _refreshToken.IsActive = false;
                             _refreshToken.Revoked = DateTime.UtcNow;
-                            _refreshToken.RevokedByIp = model.ipAddress;
+                            _refreshToken.RevokedByIp = HttpContext?.Connection?.RemoteIpAddress?.ToString();
                             _refreshToken.Token = null;
                             await _refreshTokenService.UpdateAsync(_refreshToken.Id, _refreshToken);
 
@@ -508,7 +509,7 @@ namespace EQuiz.Controllers
                         _refreshToken.IsExpired = true;
                         _refreshToken.IsActive = false;
                         _refreshToken.Revoked = DateTime.UtcNow;
-                        _refreshToken.RevokedByIp = model.ipAddress;
+                        _refreshToken.RevokedByIp = HttpContext?.Connection?.RemoteIpAddress?.ToString();
                         _refreshToken.Token = null;
                         await _refreshTokenService.UpdateAsync(_refreshToken.Id, _refreshToken);
 
@@ -529,8 +530,8 @@ namespace EQuiz.Controllers
             {
                 return BadRequest(new StatusMessageDto
                 {
-                    message = "Something went wrong",
-                    status_code = "LOGOUT_FAILED"
+                    message = Resources.Resources.GeneralErrorSomethingWentWrong,
+                    status_code = Resources.Resources.FrontendAuthRefreshTokenPatchFailureStatusCode
                 });
             }
         }
@@ -574,7 +575,7 @@ namespace EQuiz.Controllers
                 _refreshToken.Token = newRefreshToken;
                 _refreshToken.Expires = DateTime.UtcNow.AddDays(refreshTokenValidityInDays);
                 _refreshToken.IsExpired = false;
-                _refreshToken.CreatedByIp = model.ipAddress;
+                _refreshToken.CreatedByIp = HttpContext?.Connection?.RemoteIpAddress?.ToString();
 
                 await _refreshTokenService.UpdateAsync(_refreshToken.Id, _refreshToken);
 
@@ -588,11 +589,6 @@ namespace EQuiz.Controllers
             catch (Exception ex)
             {
                 _logger.LogInformation("HttpPost auth/refreshToken Exception:: " + ex.Message);
-                //return BadRequest(new
-                //{
-                //    message = "Invalid refresh token",
-                //    status_code = "TOKENS_RENEWED_FAILED"
-                //});
                 return StatusCode(StatusCodes.Status500InternalServerError, ex.StackTrace);
             }
         }
