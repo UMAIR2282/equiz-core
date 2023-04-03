@@ -48,7 +48,7 @@ namespace EQuiz.StringHelper
                     var question = userTest.questions.Where(x => x.sequenceId == item.sequenceId).FirstOrDefault();
                     if (question != null)
                     {
-                        if (item.interfaceTag.ToLower() == "selector")
+                        if (item.interfaceTag == InterfaceTags.Selector)
                         {
                             if (!string.IsNullOrWhiteSpace(item.answer))
                             {
@@ -70,7 +70,7 @@ namespace EQuiz.StringHelper
                                 }
                             }
                         }
-                        else if (item.interfaceTag.ToLower() == "gamification")
+                        else if (item.interfaceTag == InterfaceTags.Gamification)
                         {
                             var incorrect = item.attemptedChoices != null && item.attemptedChoices.Count > 0 ? item.attemptedChoices.Count : 0;
                             var sdpia = question.score * (20 / 100);
@@ -87,7 +87,7 @@ namespace EQuiz.StringHelper
                                 //item.isCorrect = true;
                             }
                         }
-                        else if (item.interfaceTag.ToLower() == "rhymification")
+                        else if (item.interfaceTag == InterfaceTags.Rhymification)
                         {
                             var correctAnsCount = 0;
                             foreach (var pair in item.pairs)
@@ -123,11 +123,11 @@ namespace EQuiz.StringHelper
                             var score = question.score * (correctAnsCount / question.pairs.Count);
                             item.gainScore = score;
                         }
-                        else if (item.interfaceTag.ToLower() == "doppler")
+                        else if (item.interfaceTag == InterfaceTags.Doppler)
                         {
                             var incorrectAttempt = item.incorrectTagsDNDPlain != null && item.incorrectTagsDNDPlain.Count > 0 ? item.incorrectTagsDNDPlain.Count : 0;
                             var sdpia = Math.Max(1 / (item.targetItems != null && item.targetItems.Count > 0 ? item.targetItems.Count : 0), 0.20);
-                            var score = Math.Max(question.score * (1 - (incorrectAttempt * sdpia)), 0);
+                            var score = Math.Max(question.score * (1 - Convert.ToDecimal(incorrectAttempt * sdpia)), 0);
                             question.gainScore = score;
                             if (score > 0)
                             {
@@ -139,7 +139,7 @@ namespace EQuiz.StringHelper
                                 item.totalNoOfAttempts = (question.totalNoOfAttempts != null ? question.totalNoOfAttempts : 0) + 1;
                             }
                         }
-                        else if (item.interfaceTag.ToLower() == "buckets")
+                        else if (item.interfaceTag == InterfaceTags.Buckets)
                         {
                             var totalAnswers = (item.firstHeaderItems != null && item.firstHeaderItems.Count > 0 ? item.firstHeaderItems.Count : 0) + (item.secondHeaderItems != null && item.secondHeaderItems.Count > 0 ? item.secondHeaderItems.Count : 0) + (item.thirdHeaderItems != null && item.thirdHeaderItems.Count > 0 ? item.thirdHeaderItems.Count : 0) + (item.fourthHeaderItems != null && item.fourthHeaderItems.Count > 0 ? item.fourthHeaderItems.Count : 0);
 
@@ -151,7 +151,7 @@ namespace EQuiz.StringHelper
 
                             var incorrectAttempts = (item.incorrectTagsDNDPlain != null && item.incorrectTagsDNDPlain.Count > 0 ? item.incorrectTagsDNDPlain.Count : 0);
 
-                            var finalscore = Math.Max(question.score * (1 - (incorrectAttempts * sdpia)), 0);
+                            var finalscore = Math.Max(question.score * (1 - Convert.ToDecimal(incorrectAttempts * sdpia)), 0);
                             var Score = finalscore * (totalCorrect / totalAnswers);
                             item.gainScore = Score;
                             if (Score > 0)

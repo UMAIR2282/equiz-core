@@ -66,7 +66,7 @@ namespace EQuiz.Controllers
         [HttpGet]
         [Route("frontend/test/{token}")]
         [Authorize(Roles = "Participant,Tester")]
-        public async Task<IActionResult> GetTest(string token)
+        public async Task<IActionResult> GetTest(string token = "se233")
         {
             try
             {
@@ -76,15 +76,25 @@ namespace EQuiz.Controllers
 
                 if (usertest != null)
                 {
-                    return Ok(new UserTestDetailDto
+                    List<Question> lstTestQuestions = new List<Question>();
+                    foreach (var item in usertest.questions)
                     {
-                        test = usertest,
+                        Question testQuestion = new Question();
+                        CommonFunctions.MatchAndMap(item, testQuestion);
+                        lstTestQuestions.Add(testQuestion);
+                    }
+
+                    return Ok(new FrontEndTestDetailDto
+                    {
+                        test = new TestDetail { additionalDetails = usertest.additionalDetails, name = usertest.name, token = usertest.token },
+                        questions = lstTestQuestions,
+                        serverDateTime = DateTime.UtcNow,
                         status_code = Resources.Resources.FrontendTestGetSuccessCode
                     });
                 }
                 else
                 {
-                    return NotFound(new UserTestDetailDto
+                    return NotFound(new FrontEndTestDetailDto
                     {
                         status_code = Resources.Resources.FrontendTestGetFailureCode,
                         serverDateTime = DateTime.UtcNow
@@ -105,6 +115,7 @@ namespace EQuiz.Controllers
             try
             {
                 string userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
+                //userId = "63b41fc16e17a0e72105d164";
 
                 UserTest usertest = await GetTestDetails(token, userId);
 
@@ -112,7 +123,12 @@ namespace EQuiz.Controllers
                 {
                     return Ok(new UserTestDetailDto
                     {
-                        test = usertest,
+                        serverDateTime = DateTime.UtcNow,
+                        response = new
+                        {
+                            creationDate = usertest.createdDate,
+                            RequestBody = usertest.questions
+                        },
                         status_code = Resources.Resources.FrontendResponseGetSuccessCode
                     });
                 }
@@ -161,6 +177,8 @@ namespace EQuiz.Controllers
                     usertest.UserId = userId;
                     usertest.TestId = test.Id;
                     usertest.Id = null;
+                    usertest.lastModifiedDate = DateTime.UtcNow;
+                    usertest.createdDate = DateTime.UtcNow;
 
                     var testId = _testsService.UpsertUserTestAsync(usertest);
                 }
@@ -172,9 +190,9 @@ namespace EQuiz.Controllers
                 var isRandomize = usertest.additionalDetails.isRandomizeQuestions;
                 if (isRandomize)
                 {
-                    var answeredQuestions = usertest.questions.Where(x => x.hasAnswered == true).OrderBy(x => x.sequenceId).ToList();
+                    var answeredQuestions = usertest.questions.Where(x => x.hasUpdated == true).OrderBy(x => x.randomizedSequenceId).ToList();
 
-                    var unAnsweredQuestions = usertest.questions.Where(x => x.hasAnswered == false).Select(m => new { Model = m, RandomId = Guid.NewGuid() })
+                    var unAnsweredQuestions = usertest.questions.Where(x => x.hasUpdated == false).Select(m => new { Model = m, RandomId = Guid.NewGuid() })
                         .OrderByDescending(m => m.RandomId)
                         .Select(m => m.Model)
                         .ToList();
@@ -182,6 +200,10 @@ namespace EQuiz.Controllers
                     usertest.questions = answeredQuestions;
 
                     usertest.questions.AddRange(unAnsweredQuestions);
+                }
+                else
+                {
+                    usertest.questions = usertest.questions.OrderBy(x => x.sequenceId).ToList();
                 }
             }
             return usertest;

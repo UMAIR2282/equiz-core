@@ -55,6 +55,19 @@ public class TestsService
         }
     }
 
+    public async Task<List<Test>> GetAsyncTestsInfoByUser(string UserId)
+    {
+        try
+        {
+            List<Test> lstTests = await _repository.GetAsyncByUser(UserId);
+            return lstTests;
+        }
+        catch (Exception)
+        {
+            throw;
+        }
+    }
+
     public List<Test> AudioFilesURL(List<Test> lstTests)
     {
         var rootPath = ConfigFile.eQuizAPIBase + ConfigFile.AudioRootFolder;
@@ -384,7 +397,19 @@ public class TestsService
             throw;
         }
     }
-    //GetCompSubmissionsCount
+
+    public async Task<long> GetUserTestsCount(string token)
+    {
+        try
+        {
+            return await _userTestRepository.GetUserTestsCount(token);
+        }
+        catch (Exception)
+        {
+            return 0;
+        }
+    }
+    //
 
     public async Task<UserTest> GetUserTestAsyncByToken(string token, string UserId)
     {
@@ -409,11 +434,13 @@ public class TestsService
 
     public List<UserTest> UserTestAudioFilesURL(List<UserTest> lstTests)
     {
+        
         var rootPath = ConfigFile.eQuizAPIBase + ConfigFile.AudioRootFolder;
         if (lstTests != null && lstTests.Count > 0)
         {
             foreach (var item in lstTests)
             {
+                rootPath = rootPath + "/" + item.TestId;
                 if (item.questions != null && item.questions.Count > 0)
                 {
                     foreach (var ques in item.questions)

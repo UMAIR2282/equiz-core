@@ -144,6 +144,11 @@ namespace EQuiz.Utility
         {
             try
             {
+                if (audioClip.Contains(",") && audioClip.Split(",").Length > 0)
+                {
+                    audioClip = audioClip.Split(",")[1].ToString();
+                }
+
                 byte[] filebytes = Convert.FromBase64String(audioClip);
 
                 string folderPath = Path.Combine(projectRootFolder.ToString(), ConfigFile.AudioRootFolder, testID, guidPath);

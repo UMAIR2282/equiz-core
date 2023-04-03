@@ -92,7 +92,11 @@ namespace EQuiz.DAL.Repositories
 
             return await _TestsCollection.Find(x => x.token == Token).ToListAsync();
         }
-        //
+
+        public async Task<long> GetUserTestsCount(string Token)
+        {
+            return await _TestsCollection.Find(x => x.token == Token).CountAsync();
+        }
 
         public async Task<long> GetCompSubmissionsCount(string Token)
         {
@@ -108,7 +112,10 @@ namespace EQuiz.DAL.Repositories
         {
             try
             {
+                UserTest testExists = await _TestsCollection.Find(x => x.token == test.token && x.UserId == test.UserId).FirstOrDefaultAsync();
+
                 var filters = Builders<UserTest>.Filter.Where(s => s.token == test.token && s.UserId == test.UserId);
+
 
                 var update = Builders<UserTest>.Update
                     .Set(p => p.name, test.name)
@@ -117,6 +124,7 @@ namespace EQuiz.DAL.Repositories
                     .Set(p => p.token, test.token)
                     .Set(p => p.UserId, test.UserId)
                     .Set(p => p.lastModifiedDate, DateTime.UtcNow)
+                    .Set(p => p.createdDate, testExists != null && testExists.createdDate != null ? testExists.createdDate : DateTime.UtcNow)
                     .Set(p => p.questions, test.questions)
                     .Set(p => p.isFinished, test.isFinished)
                     .Set(p => p.finishedOn, test.finishedOn);

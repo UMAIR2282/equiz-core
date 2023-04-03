@@ -55,7 +55,7 @@ namespace EQuiz.Controllers
 
                 var user = await _userService.GetAsyncByEmail(model.email);
 
-                var Password = DataEncryptor.Encrypt("KaJ541IH3sg7TDYZ3Nn2Idd10DipISuxSXzH6/I0Klc=", model.password, true);
+                var Password = DataEncryptor.Encrypt(ConfigFile.AuthEncrptionKey, model.password, true);
 
                 if (user != null && await _userService.GetAsyncByEmailPassword(model.email, Password) != null)
                 {
@@ -102,17 +102,19 @@ namespace EQuiz.Controllers
                     }
 
                     return Ok(new
-                        AuthDto {
-                            accessToken = new JwtSecurityTokenHandler().WriteToken(token),
-                            refreshToken = refToken,
-                            status_code = Resources.Resources.CMSAuthSuccessStatusCode
-                        });
+                        AuthDto
+                    {
+                        accessToken = new JwtSecurityTokenHandler().WriteToken(token),
+                        refreshToken = refToken,
+                        status_code = Resources.Resources.CMSAuthSuccessStatusCode
+                    });
                 }
 
                 Response.StatusCode = (int)HttpStatusCode.Unauthorized;
 
                 return Unauthorized(new
-                 AuthDto {
+                 AuthDto
+                {
                     message = Resources.Resources.CMSAuthFailureMessage,
                     status_code = Resources.Resources.CMSAuthFailureStatusCode
                 });
@@ -307,11 +309,11 @@ namespace EQuiz.Controllers
                 if (userExists != null)
                     return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "User already exists!" });
 
-                user.Password = DataEncryptor.Encrypt("KaJ541IH3sg7TDYZ3Nn2Idd10DipISuxSXzH6/I0Klc=", model.password, true);
+                user.Password = DataEncryptor.Encrypt(ConfigFile.AuthEncrptionKey, model.password, true);
                 user.Email = model.email;
                 user.Identifier = Identifier;
                 user.FullName = model.fullName;
-                user.RoleId = model.roleId ?? 2;
+                user.RoleId = model.roleId ?? 1;
                 user.CreatedDateTime = DateTime.UtcNow;
                 user.UpdatedDateTime = null;
                 var result = await _userService.CreateAsync(user);
@@ -356,7 +358,7 @@ namespace EQuiz.Controllers
                 //var user = await _userService.GetAsyncByIdentifier(Identifier);
                 var user = await _participantService.GetAsyncByIdentifier(model.Identifier);
                 if (user != null)
-                {    
+                {
                     var claims = _JWTValidator.ParticipantClaimsToList(user.Identifier, user.Id, "Participant");
 
                     var token = _JWTValidator.CreateToken(claims);

@@ -698,5 +698,14 @@ namespace EQuiz.Resources {
                 return ResourceManager.GetString("NotFoundStatusCode", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to TEST_UPDATE_FAILED_RESPONSE_ALREADY_RECORDED_FOR_THIS_TEST.
+        /// </summary>
+        public static string UserTestResponseExists {
+            get {
+                return ResourceManager.GetString("UserTestResponseExists", resourceCulture);
+            }
+        }
     }
 }

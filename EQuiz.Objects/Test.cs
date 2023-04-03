@@ -33,6 +33,8 @@ namespace EQuiz.Objects
         public string? token { get; set; }
         public DateTime? lastModifiedDate { get; set; }
 
+        public DateTime? createdDate { get; set; }
+
         [BsonRepresentation(BsonType.ObjectId)]
         [BsonElement("UserId")]
         public string? UserId { get; set; }
@@ -42,6 +44,13 @@ namespace EQuiz.Objects
 
         //[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public List<Question>? questions { get; set; }
+    }
+
+    public class TestDetail
+    {
+        public string? name { get; set; }
+        public string? token { get; set; }
+        public AdditionalDetails? additionalDetails { get; set; }
     }
 
     public class AdditionalDetails
@@ -343,6 +352,7 @@ namespace EQuiz.Objects
         public string? name { get; set; }
         public string? token { get; set; }
         public DateTime? lastModifiedDate { get; set; }
+        public DateTime? createdDate { get; set; }
 
         [BsonRepresentation(BsonType.ObjectId)]
         [BsonElement("UserId")]
@@ -367,7 +377,9 @@ namespace EQuiz.Objects
 
     public class UserTestQuestion : Question
     {
+        public int? randomizedSequenceId { get; set; } = 0;
         public bool? hasAnswered { get; set; } = false;
+        public bool hasUpdated { get; set; } = false;
         public bool? isCorrect { get; set; } = false;
         public decimal? gainScore { get; set; }
         public List<UserAttemptedChoices>? attemptedChoices { get; set; }

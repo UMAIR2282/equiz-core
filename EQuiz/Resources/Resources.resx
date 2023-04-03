@@ -330,4 +330,7 @@
   <data name="NotFoundStatusCode" xml:space="preserve">
     <value>NOT_FOUND</value>
   </data>
+  <data name="UserTestResponseExists" xml:space="preserve">
+    <value>TEST_UPDATE_FAILED_RESPONSE_ALREADY_RECORDED_FOR_THIS_TEST</value>
+  </data>
 </root>

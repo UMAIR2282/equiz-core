@@ -20,6 +20,20 @@
         public DateTime? serverDateTime { get; set; }
     }
 
+    public class FrontEndTestDetailDto
+    {
+        public TestDetail? test { get; set; }
+        public List<Question>? questions { get; set; }
+        public dynamic? response { get; set; }
+        public string? status_code { get; set; }
+        public string? resultFile { get; set; }
+        public string? message { get; set; }
+        public string? token { get; set; }
+        public int? total { get; set; }
+
+        public DateTime? serverDateTime { get; set; }
+    }
+
     public class UserTestDataDto
     {
         public string? token { get; set; }

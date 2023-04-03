@@ -61,7 +61,7 @@ namespace EQuiz.Controllers
             {
                 string userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
 
-                var tests = await _testsService.GetAsyncByUser(userId);
+                var tests = await _testsService.GetAsyncTestsInfoByUser(userId);
                 if (tests != null && tests.Count > 0)
                 {
                     List<TestViewModel> testList = new List<TestViewModel>();
@@ -392,14 +392,16 @@ namespace EQuiz.Controllers
             {
                 if (test != null)
                 {
-                    //if (test != null && test.questions != null && test.questions.Count > 0)
-                    //{
-                    //    foreach (var item in test.questions)
-                    //    {
-                    //        item.Id = Guid.NewGuid().ToString();
-                    //    }
-                    //}
-
+                    var userTestsCount = await _testsService.GetUserTestsCount(token);
+                    if (userTestsCount > 0)
+                    {
+                        //UserTestResponseExists
+                        return Ok(new TestDetailDto
+                        {
+                            token = token,
+                            status_code = Resources.Resources.UserTestResponseExists
+                        });
+                    }
                     await _testsService.UpdateTestQuestion(test, token);
                     string userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
 
@@ -606,25 +608,24 @@ namespace EQuiz.Controllers
 
                 if (test != null && test.questions != null && test.questions.Count > 0)
                 {
-                    foreach (var item in test.questions)
+                    string testFolderPath = Path.Combine(projectRootFolder.ToString(), ConfigFile.AudioRootFolder, test.Id);
+
+                    System.IO.DirectoryInfo testDI = new DirectoryInfo(testFolderPath);
+
+                    if (testDI.Exists)
                     {
-                        string folderPath = Path.Combine(projectRootFolder.ToString(), ConfigFile.AudioRootFolder, item.Id);
-
-                        System.IO.DirectoryInfo di = new DirectoryInfo(folderPath);
-                        if (di.Exists)
+                        foreach (FileInfo file in testDI.GetFiles())
                         {
-                            foreach (FileInfo file in di.GetFiles())
-                            {
-                                file.Delete();
-                            }
-                            foreach (DirectoryInfo dir in di.GetDirectories())
-                            {
-                                dir.Delete(true);
-                            }
-
-                            Directory.Delete(folderPath);
+                            file.Delete();
                         }
+                        foreach (DirectoryInfo dir in testDI.GetDirectories())
+                        {
+                            dir.Delete(true);
+                        }
+
+                        Directory.Delete(testFolderPath);
                     }
+
                 }
                 return NoContent();
             }

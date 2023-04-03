@@ -25,6 +25,7 @@ builder.Services.Configure<DatabaseSettings>(
 ConfigFile.eQuizAPIBase = builder.Configuration.GetValue<string>("ProjConfig:eQuizAPI");
 ConfigFile.AudioRootFolder = builder.Configuration.GetValue<string>("ProjConfig:AudioRootFolder");
 ConfigFile.TestResultsFolder = builder.Configuration.GetValue<string>("ProjConfig:TestResultsFolder");
+ConfigFile.AuthEncrptionKey = builder.Configuration.GetValue<string>("ProjConfig:AuthEncrptionKey");
 
 #region Services Singleton
 

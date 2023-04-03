@@ -100,7 +100,7 @@ namespace EQuiz.Controllers
                 var response = userTest.FirstOrDefault();
                 if (response != null && response?.isFinished == false && response?.additionalDetails?.deadline?.dateTime != null && response?.additionalDetails?.deadline?.dateTime <= DateTime.Now)
                 {
-                    response = CommonFunctions.CalculateFinalScore(response, response);
+                    response = EQuiz.StringHelper.CommonFunctions.CalculateFinalScore(response, response);
                     response.isFinished = true;
                     var testID = await _testsService.UpsertUserTestAsync(response);
                 }

@@ -68,6 +68,8 @@ namespace EQuiz.DAL.Repositories
         {
             try
             {
+                Test testExists = await _TestsCollection.Find(x => x.token == test.token).FirstOrDefaultAsync();
+
                 var filters = Builders<Test>.Filter.Eq("token", test.token);
 
                 var update = Builders<Test>.Update
@@ -76,6 +78,7 @@ namespace EQuiz.DAL.Repositories
                     .Set(p => p.token, test.token)
                     .Set(p => p.UserId, test.UserId)
                     .Set(p => p.lastModifiedDate, DateTime.UtcNow)
+                    .Set(p => p.createdDate, testExists != null && testExists.createdDate != null ? testExists.createdDate : DateTime.UtcNow)
                     .Set(p => p.questions, test.questions);
                 UpdateResult result = await _TestsCollection.UpdateOneAsync(filters, update, new UpdateOptions { IsUpsert = true });
 
