@@ -91,23 +91,34 @@ namespace EQuiz.Controllers
 
         [HttpGet]
         [Route("cms/test/result/{token}")]
-        [Authorize(Roles = "Administrator,Teacher")]
+        //[Authorize(Roles = "Administrator,Teacher")]
         public async Task<IActionResult> GetTestResult(string token)
         {
             try
             {
                 var userTest = await _testsService.GetAsyncAllByToken(token);
-                var response = userTest.FirstOrDefault();
-                if (response != null && response?.isFinished == false && response?.additionalDetails?.deadline?.dateTime != null && response?.additionalDetails?.deadline?.dateTime <= DateTime.Now)
+
+                foreach (var item in userTest)
                 {
-                    response = EQuiz.StringHelper.CommonFunctions.CalculateFinalScore(response, response);
-                    response.isFinished = true;
-                    var testID = await _testsService.UpsertUserTestAsync(response);
+                    if (item != null && item?.isFinished == false && item?.additionalDetails?.deadline?.dateTime != null && item?.additionalDetails?.deadline?.dateTime <= DateTime.Now)
+                    {
+                        var testItem = BAL.Utils.CommonFunctions.CalculateFinalScore(item, item);
+                        testItem.isFinished = true;
+                        await _testsService.UpsertUserTestAsync(testItem);
+                    }
                 }
+
+                //var response = userTest.FirstOrDefault();
+                //if (response != null && response?.isFinished == false && response?.additionalDetails?.deadline?.dateTime != null && response?.additionalDetails?.deadline?.dateTime <= DateTime.Now)
+                //{
+                //    response = EQuiz.StringHelper.CommonFunctions.CalculateFinalScore(response, response);
+                //    response.isFinished = true;
+                //    var testID = await _testsService.UpsertUserTestAsync(response);
+                //}
 
                 var lstTestResult = await _testsService.GetAsyncTestResult(token);
 
-                if(lstTestResult?.Count <= 0)
+                if (lstTestResult == null || lstTestResult?.Count <= 0)
                 {
                     return NotFound(new UserTestDetailDto
                     {
@@ -132,14 +143,39 @@ namespace EQuiz.Controllers
                         participantQuestionScore.score = ques.score;
                         participantQuestionScore.gainScore = ques.gainScore;
                         participantQuestionScore.Attempts = ques.totalNoOfAttempts;
+
+                        if (ques.interfaceTag == InterfaceTags.Gamification)
+                        {
+                            participantQuestionScore.incorrectAttempts = ques.attemptedChoices != null ? ques.attemptedChoices.Count : 0;
+                        }
+                        else if (ques.interfaceTag == InterfaceTags.Doppler)
+                        {
+                            participantQuestionScore.incorrectAttempts = ques.incorrectTagsDNDPlain != null ? ques.incorrectTagsDNDPlain.Count : 0;
+                        }
+                        else if (ques.interfaceTag == InterfaceTags.Buckets)
+                        {
+                            participantQuestionScore.incorrectAttempts = ques.incorrectTagsDNDBucket != null ? ques.incorrectTagsDNDBucket.Count : 0;
+                            participantQuestionScore.bucketNumber = ques.incorrectTagsDNDBucket != null ? ques.incorrectTagsDNDBucket.FirstOrDefault().bucketNumber : 0;
+                        }
+                        else if (ques.interfaceTag == InterfaceTags.Rhymification)
+                        {
+                            int? incorrectAttemps = 0;
+                            foreach (var pairItem in ques.pairs.Where(x => x.isCorrect == false))
+                            {
+                                incorrectAttemps = pairItem.sequenceId;
+                            }
+                            participantQuestionScore.incorrectAttempts = incorrectAttemps;
+                        }
+
                         participantQuestionScore.score = ques.gainScore;
                         participantQuestionScore.SequenceId = ques.sequenceId;
                         participantQuestionScore.QuestionTitle = ques.promptEn;
+                        participantQuestionScore.interfaceTag = ques.interfaceTag;
                         participantQuestionScores.Add(participantQuestionScore);
                     }
                 }
 
-                var questionsGroup = participantQuestionScores.GroupBy(t => new { SequenceId = t.SequenceId }, (key, g) => g.OrderByDescending(y => y.SequenceId).First()).OrderBy(x => x.SequenceId).ToList();
+                List<ParticipantQuestionScore> questionsGroup = participantQuestionScores.GroupBy(t => new { SequenceId = t.SequenceId }, (key, g) => g.OrderByDescending(y => y.SequenceId).First()).OrderBy(x => x.SequenceId).ToList();
 
                 var questionTitlesGroup = participantQuestionScores.GroupBy(t => new { SequenceId = t.SequenceId, QuestionTitle = t.QuestionTitle }, (key, g) => g.OrderByDescending(y => y.SequenceId).First()).OrderBy(x => x.SequenceId).ToList();
 
@@ -166,11 +202,30 @@ namespace EQuiz.Controllers
                 td.Cell(1, 1).SetValue("Name");
                 td.Cell(1, 2).SetValue("Token");
                 td.Cell(1, 3).SetValue("Finished On");
+                td.Cell(1, 4).SetValue("Last Modified On");
+                td.Cell(1, 5).SetValue("Randomize Questions?");
+                td.Cell(1, 6).SetValue("Randomize Choices?");
+                td.Cell(1, 7).SetValue("Replay Sound Limit");
+                td.Cell(1, 8).SetValue("Is Unlimited Replay?");
+                td.Cell(1, 9).SetValue("Deadline");
+                td.Cell(1, 10).SetValue("Deadline Enabled?");
+                td.Cell(1, 11).SetValue("Timer Minutes");
+                td.Cell(1, 12).SetValue("Time Seconds");
 
 
                 td.Cell(2, 1).SetValue(test.name);
                 td.Cell(2, 2).SetValue(test.token);
                 td.Cell(2, 3).SetValue(test.finishedOn.ToString("o"));
+                td.Cell(2, 4).SetValue(test.lastModifiedDate.ToString("o"));
+                td.Cell(2, 5).SetValue(test.additionalDetails.isRandomizeQuestions);
+                td.Cell(2, 6).SetValue(test.additionalDetails.isRandomizeChoices);
+                td.Cell(2, 7).SetValue(test.additionalDetails.replaySoundLimit);
+                td.Cell(2, 8).SetValue(test.additionalDetails.isUnlimitedReplay);
+
+                td.Cell(2, 9).SetValue(test.additionalDetails.deadline.dateTime.ToString("o"));
+                td.Cell(2, 10).SetValue(test.additionalDetails.deadline.isEnabled);
+                td.Cell(2, 11).SetValue(test.additionalDetails.timer.minutes);
+                td.Cell(2, 12).SetValue(test.additionalDetails.timer.seconds);
 
                 td.Cell(4, 1).SetValue("Question Title");
                 td.Cell(4, 2).SetValue("Sequence No");
@@ -189,7 +244,7 @@ namespace EQuiz.Controllers
 
                 foreach (var item in questionsGroup)
                 {
-                    string WorksheetTitle = "Results-" + item.SequenceId;
+                    string WorksheetTitle = "Results-" + item.interfaceTag;
 
 
                     workbook.AddWorksheet(WorksheetTitle);
@@ -197,22 +252,69 @@ namespace EQuiz.Controllers
 
                     Dictionary<List<int>, string> result = new Dictionary<List<int>, string>();
                     int x = 1;
-                    int y = 1;
-
-                    ws.Cell(1, 1).SetValue("Student Id");
-                    ws.Cell(1, 2).SetValue("Attempts");
-                    ws.Cell(1, 3).SetValue("Score");
-
-                    x = 2;
-                    y = 1;
-                    foreach (var ques in participantQuestionScores.Where(x => x.SequenceId == item.SequenceId))
+                    if (item.interfaceTag == InterfaceTags.Selector)
                     {
-                        ws.Cell(x, 1).SetValue(ques.StudentId);
-                        ws.Cell(x, 2).SetValue(ques.Attempts);
-                        ws.Cell(x, 3).SetValue(ques.gainScore);
-                        x = x + 1;
+                        ws.Cell(1, 1).SetValue("Student Id");
+                        ws.Cell(1, 2).SetValue("Gained Score");
+
+                        x = 2;
+                        foreach (var ques in participantQuestionScores.Where(x => x.SequenceId == item.SequenceId))
+                        {
+                            ws.Cell(x, 1).SetValue(ques.StudentId);
+                            ws.Cell(x, 2).SetValue(ques.gainScore);
+                            x = x + 1;
+                        }
                     }
-                    
+                    else if (item.interfaceTag == InterfaceTags.Gamification || item.interfaceTag == InterfaceTags.Doppler)
+                    {
+                        ws.Cell(1, 1).SetValue("Student Id");
+                        ws.Cell(1, 2).SetValue("Gained Score");
+                        ws.Cell(1, 3).SetValue("Incorrect Attempts");
+
+                        x = 2;
+                        foreach (var ques in participantQuestionScores.Where(x => x.SequenceId == item.SequenceId))
+                        {
+                            ws.Cell(x, 1).SetValue(ques.StudentId);
+                            ws.Cell(x, 2).SetValue(ques.gainScore);
+                            ws.Cell(x, 3).SetValue(ques.incorrectAttempts);
+                            x = x + 1;
+                        }
+                    }
+                    else if (item.interfaceTag == InterfaceTags.Buckets)
+                    {
+                        ws.Cell(1, 1).SetValue("Student Id");
+                        ws.Cell(1, 2).SetValue("Gained Score");
+                        ws.Cell(1, 3).SetValue("Incorrect Attempts");
+                        ws.Cell(1, 4).SetValue("Bucket Number");
+
+                        x = 2;
+                        foreach (var ques in participantQuestionScores.Where(x => x.SequenceId == item.SequenceId))
+                        {
+                            ws.Cell(x, 1).SetValue(ques.StudentId);
+                            ws.Cell(x, 2).SetValue(ques.gainScore);
+                            ws.Cell(x, 3).SetValue(ques.incorrectAttempts);
+                            ws.Cell(x, 4).SetValue(ques.bucketNumber);
+                            x = x + 1;
+                        }
+                    }
+                    else if (item.interfaceTag == InterfaceTags.Rhymification)
+                    {
+                        ws.Cell(1, 1).SetValue("Student Id");
+                        ws.Cell(1, 2).SetValue("Gained Score");
+                        ws.Cell(1, 3).SetValue("Total Achieveable Score");
+                        ws.Cell(1, 4).SetValue("Incorrect Attempts");
+
+                        x = 2;
+                        foreach (var ques in participantQuestionScores.Where(x => x.SequenceId == item.SequenceId))
+                        {
+                            ws.Cell(x, 1).SetValue(ques.StudentId);
+                            ws.Cell(x, 2).SetValue(ques.gainScore);
+                            ws.Cell(x, 3).SetValue(ques.score);
+                            ws.Cell(x, 4).SetValue(ques.incorrectAttempts);
+                            x = x + 1;
+                        }
+                    }
+
                     /*
                     foreach (var ques in participantQuestionScores.Where(x => x.SequenceId == item.SequenceId))
                     {

@@ -104,7 +104,7 @@ namespace EQuiz.Utility
             return Convert.ToBase64String(randomNumber);
         }
 
-        public ClaimsPrincipal? GetPrincipalFromExpiredToken(string? token)
+        public ClaimsPrincipal GetPrincipalFromExpiredToken(string token)
         {
             token = token.Replace("Bearer ", "");
             var tokenValidationParameters = new TokenValidationParameters

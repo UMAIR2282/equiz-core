@@ -22,16 +22,16 @@ namespace EQuiz.Objects
         public string? Username { get; set; }
 
         [BsonElement("Email")]
-        public string Email { get; set; } = null!;
+        public string? Email { get; set; } = null!;
 
         [BsonElement("Password")]
-        public string Password { get; set; } = null!;
+        public string? Password { get; set; } = null!;
 
         [BsonElement("RoleId")]
         public int RoleId { get; set; }
 
         [BsonElement("Identifier")]
-        public string Identifier { get; set; } = null!;
+        public string? Identifier { get; set; } = null!;
 
         [BsonElement("CreatedDateTime")]
         public DateTime? CreatedDateTime { get; set; }
@@ -48,10 +48,10 @@ namespace EQuiz.Objects
         public string? Id { get; set; }
 
         [BsonElement("FullName")]
-        public string FullName { get; set; } = null!;
+        public string? FullName { get; set; } = null!;
 
         [BsonElement("Identifier")]
-        public string Identifier { get; set; } = null!;
+        public string? Identifier { get; set; } = null!;
 
         [BsonElement("CreatedDateTime")]
         public DateTime? CreatedDateTime { get; set; }

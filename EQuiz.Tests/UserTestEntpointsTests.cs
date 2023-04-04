@@ -27,7 +27,7 @@ namespace EQuiz.Tests
 
         private QuestionModesService _questionModeService;
         private TestsService _testsService;
-        private Mock<ILogger<ParticipantController>> _loggerMock;
+        private Mock<ILogger<UserTestController>> _loggerMock;
         private Mock<Microsoft.AspNetCore.Hosting.IHostingEnvironment> _mockHostingEnvironment;
         private AudioFilesProcessor _audioFileProcessor;
 
@@ -50,7 +50,7 @@ namespace EQuiz.Tests
             _mockParticipantTestRepository = new Mock<IRepositoryParticipantTest<ParticipantTestViewModal>>();
 
             _testsService = new TestsService(_mockTestRepository.Object, _mockUserTestRepository.Object, _mockParticipantTestRepository.Object);
-            _loggerMock = new Mock<ILogger<ParticipantController>>();
+            _loggerMock = new Mock<ILogger<UserTestController>>();
             _mockHostingEnvironment = new Mock<Microsoft.AspNetCore.Hosting.IHostingEnvironment>();
             _mockHostingEnvironment.Setup(x => x.ContentRootPath).Returns("testpath");
             _audioFileProcessor = new AudioFilesProcessor(_mockHostingEnvironment.Object, mockAudioLogger.Object);

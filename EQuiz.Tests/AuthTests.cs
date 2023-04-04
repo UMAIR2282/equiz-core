@@ -18,7 +18,6 @@ namespace EQuiz.Tests
 {
     public class AuthTests
     {
-        private IConfiguration _configuration;
         private IHttpContextAccessor _httpContextAccessor;
 
         private UserService _userService;
@@ -127,7 +126,7 @@ namespace EQuiz.Tests
             }
             string refreshToken = "DkSb1pn5LRh/md9jJOE2awmOZKCt/LRziaAft4DW0YImOkSl+1HlueG98P9ZNZZwC8ZW6GhEmJ5JXfK4O6VRGA==";
             string accessToken = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJFbWFpbCI6InRlc3RAZXhhbXBsZS5jb20iLCJGdWxsTmFtZSI6IlRlc3QgVXNlciIsIklkZW50aWZpZXIiOiIxMjM0NTYiLCJJZCI6IjEyMzQ1NiIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL25hbWVpZGVudGlmaWVyIjoiMTIzNDU2IiwiaHR0cDovL3NjaGVtYXMueG1sc29hcC5vcmcvd3MvMjAwNS8wNS9pZGVudGl0eS9jbGFpbXMvbmFtZSI6InRlc3RAZXhhbXBsZS5jb20iLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJBZG1pbmlzdHJhdG9yIiwiZXhwIjoxNjc3Njc4NzM2LCJpc3MiOiJKV1RUZXN0SXNzdWVyIiwiYXVkIjoiSldUVGVzdEF1ZGllbmNlIn0.TAn-NmBq-YGPChWVBOWlgjradzT4NPGRMhgT7xwU90k";
-            string ip = "192.168.0.1";
+            
 
             _httpContextAccessor.HttpContext.Request.Headers.Add("Authorization", "Bearer " + accessToken);
 

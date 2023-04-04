@@ -35,16 +35,17 @@ namespace EQuiz.DAL.Repositories
         {
             try
             {
-                var lstParticipantTestViewModal = _TestsCollection
+                var lstParticipantTestViewModal =await _TestsCollection
                 .Aggregate()
                 .Match(c => c.token == Token && c.isFinished == true)
                 .Lookup("Participants", "UserId", "_id", "Participant")
                 .As<ParticipantTestViewModal>()
-                .ToList();
+                .ToListAsync();
                 return lstParticipantTestViewModal;
             }
             catch (Exception ex)
             {
+                var msg = ex.Message;
                 return null;
             }
 

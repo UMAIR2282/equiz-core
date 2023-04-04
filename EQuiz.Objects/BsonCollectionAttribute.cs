@@ -14,6 +14,6 @@ namespace EQuiz.Objects
         {
             _collectionName = collectionName;
         }
-        public string CollectionName => _collectionName;
+        public string? CollectionName => _collectionName;
     }
 }

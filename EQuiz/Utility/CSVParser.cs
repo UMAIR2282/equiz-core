@@ -82,6 +82,7 @@ namespace EQuiz.Utility
 
                         catch (Exception ex)
                         {
+                            var msg = ex.Message;
                             continue;
 
                         }
@@ -96,24 +97,12 @@ namespace EQuiz.Utility
             return obj;
         }
 
-
-        public static IEnumerable<T> toList<T>(this DataTable? dt)
-        {
-            List<T> data = new List<T>();
-            foreach (DataRow row in dt.Rows)
-            {
-                T item = GetItem<T>(row);
-                data.Add(item);
-            }
-            return data;
-        }
-
         public static string getExtension(this string name)
         {
             return Path.GetExtension(name);
 
         }
-        public static DataTable CSVToList(this IFormFile? file)
+        public static DataTable CSVToList(this IFormFile file)
         {
             if (file != null)
             {

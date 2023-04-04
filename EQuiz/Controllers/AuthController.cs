@@ -69,7 +69,9 @@ namespace EQuiz.Controllers
 
                     _ = int.TryParse(_configuration["JWT:RefreshTokenValidityInDays"], out int refreshTokenValidityInDays);
 
+#pragma warning disable CS8604 // Possible null reference argument.
                     RefreshToken refreshTokenInfo = await _refreshTokenService.GetAsyncByUser(user.Id);
+#pragma warning restore CS8604 // Possible null reference argument.
 
                     if (refreshTokenInfo == null)
                     {
@@ -78,14 +80,18 @@ namespace EQuiz.Controllers
                     }
                     else
                     {
+#pragma warning disable CS8601 // Possible null reference assignment.
                         refreshTokenInfo.ReplacedByToken = refreshTokenInfo.Token;
+#pragma warning restore CS8601 // Possible null reference assignment.
                     }
 
                     refreshTokenInfo.Token = refToken;
                     refreshTokenInfo.Expires = DateTime.UtcNow.AddDays(refreshTokenValidityInDays);
                     refreshTokenInfo.IsExpired = false;
                     refreshTokenInfo.Created = DateTime.UtcNow;
+#pragma warning disable CS8601 // Possible null reference assignment.
                     refreshTokenInfo.CreatedByIp = HttpContext?.Connection?.RemoteIpAddress?.ToString();
+#pragma warning restore CS8601 // Possible null reference assignment.
                     refreshTokenInfo.Revoked = null;
 
                     refreshTokenInfo.IsActive = true;
@@ -131,7 +137,7 @@ namespace EQuiz.Controllers
         {
             try
             {
-                ClaimsPrincipal? principal = null;
+                ClaimsPrincipal principal = null;
                 bool isValidToken = false;
                 var accessToken = _httpContextAccessor.HttpContext.Request.Headers["Authorization"].ToString().Replace("Bearer ", string.Empty);
                 try
@@ -426,7 +432,7 @@ namespace EQuiz.Controllers
         {
             try
             {
-                ClaimsPrincipal? principal = null;
+                ClaimsPrincipal principal = null;
                 bool isValidToken = false;
                 var accessToken = _httpContextAccessor.HttpContext.Request.Headers["Authorization"].ToString().Replace("Bearer ", string.Empty);
                 try
@@ -530,6 +536,7 @@ namespace EQuiz.Controllers
             }
             catch (Exception ex)
             {
+                var msg = ex.Message;
                 return BadRequest(new StatusMessageDto
                 {
                     message = Resources.Resources.GeneralErrorSomethingWentWrong,

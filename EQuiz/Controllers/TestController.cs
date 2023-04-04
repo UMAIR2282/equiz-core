@@ -161,7 +161,7 @@ namespace EQuiz.Controllers
             {
                 string userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
                 var existing = await _testsService.GetAsyncByToken(test?.token, userId);
-                if(existing?.Id != null)
+                if (existing?.Id != null)
                 {
                     return Ok(new TestDetailDto
                     {
@@ -173,6 +173,7 @@ namespace EQuiz.Controllers
 
                 if (test != null && test.token != null)
                 {
+                    _logger.LogInformation("HttpPost cms/test Test Body:: " + test);
                     if (test.questions != null && test.questions.Count > 0)
                     {
                         //int seqID = 1;
@@ -311,6 +312,7 @@ namespace EQuiz.Controllers
             }
             catch (Exception ex)
             {
+                _logger.LogInformation("HttpPost cms/test Exception:: " + ex.StackTrace);
                 return StatusCode(StatusCodes.Status500InternalServerError, ex.StackTrace);
             }
         }
@@ -346,7 +348,7 @@ namespace EQuiz.Controllers
                             status_code = Resources.Resources.CMSTestPutFailureCode
                         });
                     }
-
+                    _logger.LogInformation("HttpPut cms/test Test Body:: " + test);
                     test.UserId = userId;
                     test.token = token ?? test.token;
                     using (var scope = new TransactionScope())
@@ -379,6 +381,7 @@ namespace EQuiz.Controllers
             }
             catch (Exception ex)
             {
+                _logger.LogInformation("HttpPut cms/test Exception:: " + ex.StackTrace);
                 return StatusCode(StatusCodes.Status500InternalServerError, ex.StackTrace);
             }
         }
@@ -402,6 +405,7 @@ namespace EQuiz.Controllers
                             status_code = Resources.Resources.UserTestResponseExists
                         });
                     }
+                    _logger.LogInformation("HttpPatch cms/test Test Body:: " + test);
                     await _testsService.UpdateTestQuestion(test, token);
                     string userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
 
@@ -444,6 +448,7 @@ namespace EQuiz.Controllers
             }
             catch (Exception ex)
             {
+                _logger.LogInformation("HttpPatch cms/test Exception:: " + ex.StackTrace);
                 return StatusCode(StatusCodes.Status500InternalServerError, ex.StackTrace);
             }
         }
@@ -455,6 +460,7 @@ namespace EQuiz.Controllers
         {
             try
             {
+                _logger.LogInformation("HttpPost cms/test/clone token:: " + token + " ::testName:: " + testName + " ::testToken:: " + testToken);
                 string userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
 
                 Test test = await _testsService.GetAsyncByToken(token, userId);
@@ -507,6 +513,7 @@ namespace EQuiz.Controllers
             }
             catch (Exception ex)
             {
+                _logger.LogInformation("HttpPost cms/test/clone Exception:: " + ex.StackTrace);
                 return StatusCode(StatusCodes.Status500InternalServerError, ex.StackTrace);
             }
         }
@@ -518,7 +525,7 @@ namespace EQuiz.Controllers
         {
             try
             {
-
+                _logger.LogInformation("HttpPost cms/test/batch/clone token:: " + token + " ::titleCaption:: " + titleCaption + " ::yearCaption:: " + yearCaption + " ::classCaption:: " + classCaption + " ::blockCaption:: " + blockCaption + " ::testTokenPrefix:: " + testTokenPrefix + " ::copiedTestTokenPrefixPoint:: " + copiedTestTokenPrefixPoint);
 
                 string userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
 
@@ -589,6 +596,7 @@ namespace EQuiz.Controllers
             }
             catch (Exception ex)
             {
+                _logger.LogInformation("HttpPost cms/test/batch/clone Exception:: " + ex.StackTrace);
                 return StatusCode(StatusCodes.Status500InternalServerError, ex.StackTrace);
             }
         }
@@ -600,6 +608,7 @@ namespace EQuiz.Controllers
         {
             try
             {
+                _logger.LogInformation("HttpDelete cms/test token:: " + token);
                 string userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
 
                 var test = await _testsService.GetAsyncByToken(token, userId);
@@ -631,10 +640,11 @@ namespace EQuiz.Controllers
             }
             catch (Exception ex)
             {
+                _logger.LogInformation("HttpDelete cms/test Exception:: " + ex.StackTrace);
                 return StatusCode(StatusCodes.Status500InternalServerError, ex.StackTrace);
             }
         }
-       
+
         #endregion
     }
 }

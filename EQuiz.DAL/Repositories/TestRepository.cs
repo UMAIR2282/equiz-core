@@ -99,6 +99,7 @@ namespace EQuiz.DAL.Repositories
             }
             catch (Exception ex)
             {
+                var msg = ex.Message;
                 return null;
             }
         }
@@ -128,7 +129,7 @@ namespace EQuiz.DAL.Repositories
             }
             catch (Exception ex)
             {
-
+                var msg = ex.Message;
                 throw;
             }
 
@@ -161,6 +162,7 @@ namespace EQuiz.DAL.Repositories
             }
             catch (Exception ex)
             {
+                var msg = ex.Message;
                 return null;
             }
         }
@@ -171,8 +173,8 @@ namespace EQuiz.DAL.Repositories
         public static Test CopyAllTestFieldsTo(object obj, object src)
         {
             Test updatedTest = new Test();
-            object? quesionsList = null;
-            object? additionalDetails = null;
+            object quesionsList = null;
+            object additionalDetails = null;
             Type tModelType = src.GetType();
             BindingFlags flags = BindingFlags.Public | BindingFlags.Instance |
                 BindingFlags.SetField | BindingFlags.SetProperty;
@@ -224,6 +226,7 @@ namespace EQuiz.DAL.Repositories
             }
             catch (Exception ex)
             {
+                var msg = ex.Message;
                 return null;
             }
 
@@ -232,8 +235,8 @@ namespace EQuiz.DAL.Repositories
         public static UserTest CopyAllUserTestFieldsTo(object obj, object src)
         {
             UserTest updatedTest = new UserTest();
-            object? quesionsList = null;
-            object? additionalDetails = null;
+            object quesionsList = null;
+            object additionalDetails = null;
             Type tModelType = src.GetType();
             BindingFlags flags = BindingFlags.Public | BindingFlags.Instance |
                 BindingFlags.SetField | BindingFlags.SetProperty;
@@ -257,6 +260,7 @@ namespace EQuiz.DAL.Repositories
                 }
                 catch (Exception ex)
                 {
+                    var msg = ex.Message;
                     canChangeType = false;
                 }
 
@@ -299,19 +303,17 @@ namespace EQuiz.DAL.Repositories
                     //updatedTest.additionalDetails = newAdditionalDetails;
                     updatedTest.additionalDetails.CopyAllFieldsTo(newAdditionalDetails);
                 }
-                var aaa = "";
                 return updatedTest;
             }
             catch (Exception ex)
             {
+                var msg = ex.Message;
                 return null;
             }
         }
 
         public static void CopyAllFieldsTo(this object obj, object src)
         {
-            object? quesionsList = null;
-            object? additionalDetails = null;
             Type tModelType = src.GetType();
             BindingFlags flags = BindingFlags.Public | BindingFlags.Instance |
                 BindingFlags.SetField | BindingFlags.SetProperty;
@@ -333,6 +335,7 @@ namespace EQuiz.DAL.Repositories
                 }
                 catch (Exception ex)
                 {
+                    var msg = ex.Message;
 
                 }
             }

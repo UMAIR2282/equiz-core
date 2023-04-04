@@ -87,6 +87,7 @@ namespace EQuiz.DAL.Repositories
             }
             catch (Exception ex)
             {
+                var msg = ex.Message;
                 //return null;
             }
 
@@ -95,17 +96,17 @@ namespace EQuiz.DAL.Repositories
 
         public async Task<long> GetUserTestsCount(string Token)
         {
-            return await _TestsCollection.Find(x => x.token == Token).CountAsync();
+            return await _TestsCollection.Find(x => x.token == Token).CountDocumentsAsync();
         }
 
         public async Task<long> GetCompSubmissionsCount(string Token)
         {
-            return await _TestsCollection.Find(x => x.token == Token && x.isFinished == true).CountAsync();
+            return await _TestsCollection.Find(x => x.token == Token && x.isFinished == true).CountDocumentsAsync();
         }
 
         public async Task<long> GetInprogressSubmissionsCount(string Token)
         {
-            return await _TestsCollection.Find(x => x.token == Token && x.isFinished == false).CountAsync();
+            return await _TestsCollection.Find(x => x.token == Token && x.isFinished == false).CountDocumentsAsync();
         }
 
         public async Task<string> UpsertTestAsync(UserTest test)
@@ -146,6 +147,7 @@ namespace EQuiz.DAL.Repositories
             }
             catch (Exception ex)
             {
+                var msg = ex.Message;
                 return null;
             }
         }
@@ -177,7 +179,7 @@ namespace EQuiz.DAL.Repositories
             }
             catch (Exception ex)
             {
-
+                var msg = ex.Message;
                 throw;
             }
 
@@ -210,6 +212,7 @@ namespace EQuiz.DAL.Repositories
             }
             catch (Exception ex)
             {
+                var msg = ex.Message;
                 return null;
             }
         }

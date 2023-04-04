@@ -1,11 +1,14 @@
 ﻿using EQuiz.Objects;
+using Microsoft.Extensions.Logging;
 using System.Linq;
+using System.Net.WebSockets;
 using System.Reflection;
 
 namespace EQuiz.BAL.Utils
 {
     public static class CommonFunctions
     {
+        public static readonly ILogger _logger;
         public static void MatchAndMap<TSource, TDestination>(this TSource source, TDestination destination)
             where TSource : class, new()
             where TDestination : class, new()
@@ -27,7 +30,7 @@ namespace EQuiz.BAL.Utils
                         }
                         catch (Exception ex)
                         {
-
+                            var msg = ex.Message;
                         }
                     }
                 }
@@ -43,19 +46,23 @@ namespace EQuiz.BAL.Utils
         {
             try
             {
+                _logger.LogInformation("CalculateFinalScore response:: " + response + " ::UserTest:: " + userTest);
                 foreach (var item in response.questions)
                 {
-                    var question = userTest.questions.Where(x => x.sequenceId == item.sequenceId).FirstOrDefault();
+                    var question = userTest.questions.Where(x => x.randomizedSequenceId == item.sequenceId).FirstOrDefault();
                     if (question != null)
                     {
+                        item.hasAnswered = true;
                         if (item.interfaceTag == InterfaceTags.Selector)
                         {
                             if (!string.IsNullOrWhiteSpace(item.answer))
                             {
-                                item.hasAnswered = true;
+                                _logger.LogInformation("CalculateFinalScore Selector Answer:: " + item.answer);
+
+                                //item.hasAnswered = true;
                                 item.totalNoOfAttempts = (question.totalNoOfAttempts != null ? question.totalNoOfAttempts : 0) + 1;
                             }
-                            if (item.answer == question.wordItem.name)
+                            if (!string.IsNullOrWhiteSpace(question.wordItem.name) && item.answer == question.wordItem.name.ToCharArray()[0].ToString())
                             {
                                 item.gainScore = question.score;
                                 item.isCorrect = true;
@@ -72,9 +79,19 @@ namespace EQuiz.BAL.Utils
                         }
                         else if (item.interfaceTag == InterfaceTags.Gamification)
                         {
+                            _logger.LogInformation("CalculateFinalScore Gamification Answer:: " + item.answer);
                             var incorrect = item.attemptedChoices != null && item.attemptedChoices.Count > 0 ? item.attemptedChoices.Count : 0;
                             var sdpia = question.score * (20 / 100);
-                            var score = Math.Max(question.score * (1 - (incorrect * (20 / 100))), 0);
+                            decimal score = 0;
+                            if (string.IsNullOrWhiteSpace(item.answer))
+                            {
+                                score = 0;
+                            }
+                            else
+                            {
+                                score = Math.Max(question.score * (1 - (incorrect * (20 / 100))), 0);
+                            }
+
                             item.gainScore = score;
                             if (score > 0)
                             {
@@ -82,8 +99,8 @@ namespace EQuiz.BAL.Utils
                             }
                             if (incorrect > 0)
                             {
-                                item.hasAnswered = true;
-                                item.totalNoOfAttempts = (question.totalNoOfAttempts != null ? question.totalNoOfAttempts : 0) + 1;
+                                //item.hasAnswered = true;
+                                item.totalNoOfAttempts = !string.IsNullOrWhiteSpace(item.answer) ? item.attemptedChoices.Count + 1 : item.attemptedChoices.Count;
                                 //item.isCorrect = true;
                             }
                         }
@@ -98,17 +115,21 @@ namespace EQuiz.BAL.Utils
                                 if (givenanswer != null && !string.IsNullOrWhiteSpace(givenanswer.chosenAnswer))
                                 {
                                     pair.hasAnswered = true;
-                                    item.hasAnswered = true;
+                                    //item.hasAnswered = true;
                                     item.totalNoOfAttempts = (question.totalNoOfAttempts != null ? question.totalNoOfAttempts : 0) + 1;
                                     item.answer = CommonFunctions.GetBool(givenanswer.chosenAnswer.ToLower()).ToString();
+
+                                    _logger.LogInformation("CalculateFinalScore Rhymification Answer:: " + item.answer + " ::Pair SequenceID:: " + pair.sequenceId);
                                 }
                                 if (givenanswer != null && quesPair.isRhymed == CommonFunctions.GetBool(givenanswer.chosenAnswer.ToLower()))
                                 {
                                     correctAnsCount++;
+                                    pair.isCorrect = true;
 
                                 }
                                 else
                                 {
+                                    pair.isCorrect = false;
                                     if (!Convert.ToBoolean(question.hasAnswered) && givenanswer != null)
                                     {
                                         item.firstWrongAttempt = CommonFunctions.GetBool(givenanswer.chosenAnswer.ToLower()).ToString();
@@ -125,6 +146,9 @@ namespace EQuiz.BAL.Utils
                         }
                         else if (item.interfaceTag == InterfaceTags.Doppler)
                         {
+
+                            var targetTagCount = item.targetTag.Count;
+
                             var incorrectAttempt = item.incorrectTagsDNDPlain != null && item.incorrectTagsDNDPlain.Count > 0 ? item.incorrectTagsDNDPlain.Count : 0;
                             decimal sdpia = (decimal)Math.Max(1 / (item.targetItems != null && item.targetItems.Count > 0 ? item.targetItems.Count : 0), 0.20);
                             var score = Math.Max(question.score * (1 - (incorrectAttempt * sdpia)), 0);
@@ -135,8 +159,8 @@ namespace EQuiz.BAL.Utils
                             }
                             if (incorrectAttempt > 0 || (item.targetItems != null && item.targetItems.Count > 0))
                             {
-                                item.hasAnswered = true;
-                                item.totalNoOfAttempts = (question.totalNoOfAttempts != null ? question.totalNoOfAttempts : 0) + 1;
+                                //item.hasAnswered = true;
+                                item.totalNoOfAttempts = question.incorrectTagsDNDPlain.Count + item.targetItems.Count;
                             }
                         }
                         else if (item.interfaceTag == InterfaceTags.Buckets)
@@ -149,7 +173,7 @@ namespace EQuiz.BAL.Utils
 
                             decimal sdpia = (decimal)Math.Max(1 / totalAvailableAnswers, 0.20);
 
-                            var incorrectAttempts = (item.incorrectTagsDNDPlain != null && item.incorrectTagsDNDPlain.Count > 0 ? item.incorrectTagsDNDPlain.Count : 0);
+                            var incorrectAttempts = (item.incorrectTagsDNDBucket != null && item.incorrectTagsDNDBucket.Count > 0 ? item.incorrectTagsDNDBucket.Count : 0);
 
                             var finalscore = Math.Max(question.score * (1 - (incorrectAttempts * sdpia)), 0);
                             var Score = finalscore * (totalCorrect / totalAnswers);
@@ -160,7 +184,7 @@ namespace EQuiz.BAL.Utils
                             }
                             if (totalCorrect > 0)
                             {
-                                item.hasAnswered = true;
+                                //item.hasAnswered = true;
                                 item.totalNoOfAttempts = (question.totalNoOfAttempts != null ? question.totalNoOfAttempts : 0) + 1;
                             }
                         }
@@ -175,6 +199,7 @@ namespace EQuiz.BAL.Utils
             }
             catch (Exception ex)
             {
+                _logger.LogInformation("CalculateFinalScore Exception:: " + ex.StackTrace);
                 return response;
             }
         }

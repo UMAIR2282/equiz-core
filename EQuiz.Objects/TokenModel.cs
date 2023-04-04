@@ -26,16 +26,16 @@ namespace EQuiz.Objects
         public DateTime Created { get; set; }
 
         [BsonElement("CreatedByIp")]
-        public string CreatedByIp { get; set; } = null!;
+        public string? CreatedByIp { get; set; } = null!;
 
         [BsonElement("Revoked")]
         public DateTime? Revoked { get; set; }
 
         [BsonElement("RevokedByIp")]
-        public string RevokedByIp { get; set; } = null!;
+        public string? RevokedByIp { get; set; } = null!;
 
         [BsonElement("ReplacedByToken")]
-        public string ReplacedByToken { get; set; } = null!;
+        public string? ReplacedByToken { get; set; } = null!;
 
         [BsonElement("IsActive")]
         public bool IsActive { get; set; }

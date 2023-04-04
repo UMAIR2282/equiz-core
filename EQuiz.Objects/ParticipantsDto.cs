@@ -11,6 +11,6 @@
     }
     public class CreateParticipantDto
     {
-        public string identifier { get; set; }
+        public string? identifier { get; set; }
     }
 }

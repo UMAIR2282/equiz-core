@@ -46,10 +46,6 @@ builder.Services.AddSingleton<IRepositoryTest<Test>, TestRepository>();
 builder.Services.AddSingleton<IRepositoryUserTest<UserTest>, UserTestRepository>();
 builder.Services.AddSingleton<TestsService, TestsService>();
 
-//BookRepository : 
-builder.Services.AddSingleton<IRepositoryEQuiz<Book>, BookRepository>();
-builder.Services.AddSingleton<BooksService, BooksService>();
-
 //QuestionModeRepository : 
 builder.Services.AddSingleton<IRepositoryQuestionMode<QuestionMode>, QuestionModeRepository>();
 builder.Services.AddSingleton<QuestionModesService, QuestionModesService>();

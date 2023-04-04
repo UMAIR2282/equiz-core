@@ -8,7 +8,7 @@ namespace EQuiz.Objects
 {
     public class CSVFile
     {
-        public string identifier { get; set; }
+        public string? identifier { get; set; }
         
     }
 }

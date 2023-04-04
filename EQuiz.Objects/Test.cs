@@ -17,8 +17,8 @@ namespace EQuiz.Objects
         [BsonId]
         [BsonRepresentation(BsonType.ObjectId)]
         public string? Id { get; set; }
-        public string tag { get; set; }
-        public string name { get; set; }
+        public string? tag { get; set; }
+        public string? name { get; set; }
     }
 
     #region Admin Test Region
@@ -158,6 +158,7 @@ namespace EQuiz.Objects
         public string? secondUrl { get; set; }
         public bool isRhymed { get; set; }
         public bool? hasAnswered { get; set; } = false;
+        public bool isCorrect { get; set; }
     }
 
     public class WordItem
@@ -328,10 +329,10 @@ namespace EQuiz.Objects
 
     public class TestClassProps
     {
-        public string Name { get; set; }
-        public string YearStr { get; set; }
-        public string ClassStr { get; set; }
-        public string BlockStr { get; set; }
+        public string? Name { get; set; }
+        public string? YearStr { get; set; }
+        public string? ClassStr { get; set; }
+        public string? BlockStr { get; set; }
     }
 
     #endregion
@@ -369,7 +370,7 @@ namespace EQuiz.Objects
     }
     public class UserTestViewModel
     {
-        public UserTest userTest { get; set; }
+        public UserTest? userTest { get; set; }
         public decimal? TotalScoregained { get; set; }
 
         public decimal AvergaeTimeSpent { get; set; } = 0;
@@ -434,6 +435,7 @@ namespace EQuiz.Objects
     {
         public int? randomizedSequenceId { get; set; }
         public int? bucketNumber { get; set; }
+        public int? totalNoOfAttempts { get; set; }
     }
 
     public class UserUnAttemptedTagsDNDPlain
@@ -476,7 +478,7 @@ namespace EQuiz.Objects
 
     public class Answer
     {
-        public string chosenAnswer { get; set; }
+        public string? chosenAnswer { get; set; }
         public int randomizedSequenceId { get; set; }
     }
 
@@ -488,31 +490,34 @@ namespace EQuiz.Objects
     {
         [BsonId]
         [BsonRepresentation(BsonType.ObjectId)]
-        public string id { get; set; }
-        public string token { get; set; }
+        public string? id { get; set; }
+        public string? token { get; set; }
 
         [BsonRepresentation(BsonType.ObjectId)]
-        public string TestId { get; set; }
+        public string? TestId { get; set; }
 
         [BsonRepresentation(BsonType.ObjectId)]
-        public string UserId { get; set; }
-        public AdditionalDetails additionalDetails { get; set; }
+        public string? UserId { get; set; }
+        public AdditionalDetails? additionalDetails { get; set; }
         public DateTime finishedOn { get; set; }
         public bool isFinished { get; set; }
         public DateTime lastModifiedDate { get; set; }
-        public string name { get; set; }
-        public List<UserTestQuestion> questions { get; set; }
-        public List<Participant> Participant { get; set; }
+        public string? name { get; set; }
+        public List<UserTestQuestion>? questions { get; set; }
+        public List<Participant>? Participant { get; set; }
     }
 
     public class ParticipantQuestionScore
     {
         public decimal? score { get; set; }
         public decimal? gainScore { get; set; }
-        public string StudentId { get; set; }
+        public string? StudentId { get; set; }
         public int? Attempts { get; set; }
+        public int? incorrectAttempts { get; set; }
+        public int? bucketNumber { get; set; }
         public int? SequenceId { get; set; }
-        public string QuestionTitle { get; set; }
+        public string? QuestionTitle { get; set; }
+        public InterfaceTags? interfaceTag { get; set; }
     }
 
 }

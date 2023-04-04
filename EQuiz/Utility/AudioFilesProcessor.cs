@@ -137,6 +137,7 @@ namespace EQuiz.Utility
             }
             catch (Exception ex)
             {
+                var msg = ex.Message;
             }
         }
 

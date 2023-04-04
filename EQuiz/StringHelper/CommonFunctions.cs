@@ -27,7 +27,7 @@ namespace EQuiz.StringHelper
                         }
                         catch (Exception ex)
                         {
-
+                            var msg = ex.Message;
                         }
                     }
                 }
@@ -45,7 +45,7 @@ namespace EQuiz.StringHelper
             {
                 foreach (var item in response.questions)
                 {
-                    var question = userTest.questions.Where(x => x.sequenceId == item.sequenceId).FirstOrDefault();
+                    var question = userTest.questions.Where(x => x.randomizedSequenceId == item.sequenceId).FirstOrDefault();
                     if (question != null)
                     {
                         if (item.interfaceTag == InterfaceTags.Selector)
@@ -170,6 +170,7 @@ namespace EQuiz.StringHelper
             }
             catch (Exception ex)
             {
+                var msg = ex.Message;
                 return response;
             }
         }
