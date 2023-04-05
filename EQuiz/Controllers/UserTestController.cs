@@ -206,24 +206,11 @@ namespace EQuiz.Controllers
                     {
                         foreach (var item in unAnsweredQuestions.Where(x => x.interfaceTag == InterfaceTags.Rhymification))
                         {
-                            //var pairsSequenceIds = item.pairs.Select(x => x.sequenceId).ToList();
-
-                            //var answeredSequenceIds = item.answers.Select(x => x.randomizedSequenceId).ToList();
-
-
-                            //var unansweredPairs = item.pairs.Where(p => answeredSequenceIds.Any(ri => p.sequenceId != ri.Value)).Select(m => new { Model = m, RandomId = Guid.NewGuid() })
-                            //    .OrderByDescending(m => m.RandomId)
-                            //    .Select(m => m.Model).ToList();
-
-
                             var respSeqIds = item.answers.Select(a => a.randomizedSequenceId).ToList();
-
                             var queSeqIds = item.pairs.Select(p => p.sequenceId).ToList();
-
                             var remainingSeqIds = queSeqIds.Except(respSeqIds).ToList();
 
                             if (test.additionalDetails.isRandomizeChoices)
-
                             {
                                 remainingSeqIds=remainingSeqIds.Select(m => new { Model = m, RandomId = Guid.NewGuid() })
                                 .OrderByDescending(m => m.RandomId)
@@ -231,7 +218,6 @@ namespace EQuiz.Controllers
                             }
 
                             var finSeqIds = respSeqIds.Concat(remainingSeqIds).ToList();
-
                             item.pairs = item.pairs.OrderBy(a => finSeqIds.IndexOf(a.sequenceId)).ToList();
                             
                         }
