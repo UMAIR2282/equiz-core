@@ -40,7 +40,32 @@
       "secondHeaderTags": null,
       "thirdHeaderTags": null,
       "fourthHeaderTags": null,
-      "incorrectTagsDNDBucket": null,
+      "incorrectTagsDNDBucket": [
+        {
+          "randomizedSequenceId": 1,
+          "bucketNumber": "1"
+        },
+        {
+          "randomizedSequenceId": 2,
+          "bucketNumber": "1"
+        },
+        {
+          "randomizedSequenceId": 1,
+          "bucketNumber": "1"
+        },
+        {
+          "randomizedSequenceId": 3,
+          "bucketNumber": "1"
+        },
+        {
+          "randomizedSequenceId": 1,
+          "bucketNumber": "2"
+        },
+        {
+          "randomizedSequenceId": 2,
+          "bucketNumber": "2"
+        }
+      ],
       "id": "4d8035e9-b346-4756-8be9-54fa20caf9f9",
       "sequenceId": 1,
       "promptEn": "English Prompt - Selector",

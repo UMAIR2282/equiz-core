@@ -246,98 +246,261 @@ public class ResultsService
                 totalNoOfAttempts.Add(scoreCount);
             }
 
-
-            dynamic question = new
+            if (item.Key.interfaceTag == InterfaceTags.Selector)
             {
-                score = qmaxScore,
-                averageScore = qaverageScore,
-                scoreChart = new
+                dynamic questionFields = new
                 {
-                    labels = new[] { lstqno },
-                    data = new[] { chartQuesRanges }
-                },
-                commonMistakes = new
+                    score = qmaxScore,
+                    averageScore = qaverageScore,
+                    commonMistakes = new
+                    {
+                        label = commonMistakeLabels,
+                        data = commonMistakeData,
+                    },
+                    selectorResult = new
+                    {
+                        label = new[] { selectorCorrectLabels },
+                        data = new[] { selectorCorrectData },
+                    }
+                };
+                questions.Add(questionFields);
+            }
+            else if (item.Key.interfaceTag == InterfaceTags.Gamification)
+            {
+                dynamic questionFields = new
                 {
-                    label = commonMistakeLabels,
-                    data = commonMistakeData,
-                },
-                totalNumOfAttempts = new
+                    score = qmaxScore,
+                    averageScore = qaverageScore,
+                    scoreChart = new
+                    {
+                        labels = new[] { lstqno },
+                        data = new[] { chartQuesRanges }
+                    },
+                    commonMistakes = new
+                    {
+                        label = commonMistakeLabels,
+                        data = commonMistakeData,
+                    },
+                    totalNumOfAttempts = new
+                    {
+                        label = new[] { lstqno },
+                        data = new[] { totalNoOfAttempts },
+                    },
+                    firstWrongAttempt = new
+                    {
+                        label = new[] { wrongAttemptsTitles },
+                        data = new[] { wrongAttemptsScores },
+                    }
+                };
+                questions.Add(questionFields);
+            }
+            else if (item.Key.interfaceTag == InterfaceTags.Rhymification)
+            {
+                dynamic questionFields = new
                 {
-                    label = new[] { lstqno },
-                    data = new[] { totalNoOfAttempts },
-                },
-                firstWrongAttempt = new
+                    score = qmaxScore,
+                    averageScore = qaverageScore,
+                    scoreChart = new
+                    {
+                        labels = new[] { lstqno },
+                        data = new[] { chartQuesRanges }
+                    }
+                };
+                questions.Add(questionFields);
+            }
+            else if (item.Key.interfaceTag == InterfaceTags.Doppler)
+            {
+                dynamic questionFields = new
                 {
-                    label = new[] { wrongAttemptsTitles },
-                    data = new[] { wrongAttemptsScores },
-                },
-                selectorResult = new
+                    score = qmaxScore,
+                    averageScore = qaverageScore,
+                    scoreChart = new
+                    {
+                        labels = new[] { lstqno },
+                        data = new[] { chartQuesRanges }
+                    },
+                    commonMistakes = new
+                    {
+                        label = commonMistakeLabels,
+                        data = commonMistakeData,
+                    },
+                    totalNumOfAttempts = new
+                    {
+                        label = new[] { lstqno },
+                        data = new[] { totalNoOfAttempts },
+                    },
+                    firstWrongAttempt = new
+                    {
+                        label = new[] { wrongAttemptsTitles },
+                        data = new[] { wrongAttemptsScores },
+                    }
+                };
+                questions.Add(questionFields);
+            }
+            else if (item.Key.interfaceTag == InterfaceTags.Buckets)
+            {
+                Dictionary<string, int> firstBucketMistakes = new Dictionary<string, int>();
+                Dictionary<string, int> secondBucketMistakes = new Dictionary<string, int>();
+                Dictionary<string, int> thirdBucketMistakes = new Dictionary<string, int>();
+                Dictionary<string, int> fourthBucketMistakes = new Dictionary<string, int>();
+
+
+                Dictionary<string, int> firstBucketFirstMistakes = new Dictionary<string, int>();
+                Dictionary<string, int> secondBucketFirstMistakes = new Dictionary<string, int>();
+                Dictionary<string, int> thirdBucketFirstMistakes = new Dictionary<string, int>();
+                Dictionary<string, int> fourthBucketFirstMistakes = new Dictionary<string, int>();
+
+                foreach (var bucketQuestion in currentQuestions)
                 {
-                    label = new[] { selectorCorrectLabels },
-                    data = new[] { selectorCorrectData },
-                },
-                firstBucketCommonMistakes = new
+                    if (bucketQuestion.incorrectTagsDNDBucket != null && bucketQuestion.incorrectTagsDNDBucket.Count > 0)
+                    {
+                        var firstBuckets = bucketQuestion.incorrectTagsDNDBucket.Where(x => x.bucketNumber == 1).GroupBy(n => new { n.randomizedSequenceId })
+                            .Select(n => new
+                            {
+                                label = n.Key,
+                                Count = n.Count()
+                            }).OrderByDescending(x => x.Count).Take(5).ToList();
+                        foreach (var bucket in firstBuckets)
+                        {
+                            firstBucketMistakes.Add(bucket.label.ToString(), bucket.Count);
+                        }
+
+                        var secondBuckets = bucketQuestion.incorrectTagsDNDBucket.Where(x => x.bucketNumber == 2).GroupBy(n => new { n.randomizedSequenceId })
+                            .Select(n => new
+                            {
+                                label = n.Key,
+                                Count = n.Count()
+                            }).OrderByDescending(x => x.Count).Take(5).ToList();
+                        foreach (var bucket in secondBuckets)
+                        {
+                            secondBucketMistakes.Add(bucket.label.ToString(), bucket.Count);
+                        }
+
+                        var thirdBuckets = bucketQuestion.incorrectTagsDNDBucket.Where(x => x.bucketNumber == 3).GroupBy(n => new { n.randomizedSequenceId })
+                            .Select(n => new
+                            {
+                                label = n.Key,
+                                Count = n.Count()
+                            }).OrderByDescending(x => x.Count).Take(5).ToList();
+                        foreach (var bucket in secondBuckets)
+                        {
+                            thirdBucketMistakes.Add(bucket.label.ToString(), bucket.Count);
+                        }
+
+                        var fourthBuckets = bucketQuestion.incorrectTagsDNDBucket.Where(x => x.bucketNumber == 4).GroupBy(n => new { n.randomizedSequenceId })
+                            .Select(n => new
+                            {
+                                label = n.Key,
+                                Count = n.Count()
+                            }).OrderByDescending(x => x.Count).Take(5).ToList();
+                        foreach (var bucket in secondBuckets)
+                        {
+                            fourthBucketMistakes.Add(bucket.label.ToString(), bucket.Count);
+                        }
+
+
+
+                        var firstmistake = bucketQuestion.incorrectTagsDNDBucket.Where(x => x.bucketNumber == 1).ToList();
+
+                        var firstSeqID = firstmistake != null && firstmistake.Count > 0 ? firstmistake[0].randomizedSequenceId : 0;
+                        var count = firstmistake != null && firstmistake.Count > 0 ? firstmistake.Where(x => x.randomizedSequenceId == firstSeqID).Count() : 0;
+                        firstBucketFirstMistakes.Add(firstSeqID.ToString(), count);
+
+                        var secondtmistake = bucketQuestion.incorrectTagsDNDBucket.Where(x => x.bucketNumber == 2).ToList();
+
+                        var secondSeqID = firstmistake != null && firstmistake.Count > 0 ? firstmistake[0].randomizedSequenceId : 0;
+                        var secondcount = firstmistake != null && firstmistake.Count > 0 ? firstmistake.Where(x => x.randomizedSequenceId == secondSeqID).Count() : 0;
+                        secondBucketFirstMistakes.Add(secondSeqID.ToString(), secondcount);
+
+                        var thirdmistake = bucketQuestion.incorrectTagsDNDBucket.Where(x => x.bucketNumber == 3).ToList();
+
+                        var thirdSeqID = firstmistake != null && firstmistake.Count > 0 ? firstmistake[0].randomizedSequenceId : 0;
+                        var thirdcount = firstmistake != null && firstmistake.Count > 0 ? firstmistake.Where(x => x.randomizedSequenceId == thirdSeqID).Count() : 0;
+                        thirdBucketFirstMistakes.Add(thirdSeqID.ToString(), thirdcount);
+
+                        var fourthmistake = bucketQuestion.incorrectTagsDNDBucket.Where(x => x.bucketNumber == 4).ToList();
+
+                        var fourthSeqID = firstmistake != null && firstmistake.Count > 0 ? firstmistake[0].randomizedSequenceId : 0;
+                        var fourthcount = firstmistake != null && firstmistake.Count > 0 ? firstmistake.Where(x => x.randomizedSequenceId == fourthSeqID).Count() : 0;
+                        fourthBucketFirstMistakes.Add(fourthSeqID.ToString(), fourthcount);
+                    }
+                }
+
+
+
+                dynamic questionFields = new
                 {
-                    label = new[] { "" },
-                    data = new[] { "" },
-                },
-                secondBucketCommonMistakes = new
-                {
-                    label = new[] { "" },
-                    data = new[] { "" },
-                },
-                thirdBucketCommonMistakes = new
-                {
-                    label = new[] { "" },
-                    data = new[] { "" },
-                },
-                fourthBucketCommonMistakes = new
-                {
-                    label = new[] { "" },
-                    data = new[] { "" },
-                },
-                firstBucketFirstWrongAttempt = new
-                {
-                    label = new[] { "" },
-                    data = "    ",
-                },
-                secondBucketFirstWrongAttempt = new
-                {
-                    label = new[] { "" },
-                    data = new[] { "" },
-                },
-                thirdBucketFirstWrongAttempt = new
-                {
-                    label = new[] { "" },
-                    data = new[] { "" },
-                },
-                fourthBucketFirstWrongAttempt = new
-                {
-                    label = new[] { "" },
-                    data = new[] { "" },
-                },
-                firstBucketTotalNumOfAttempts = new
-                {
-                    label = new[] { "" },
-                    data = new[] { "" },
-                },
-                secondBucketTotalNumOfAttempts = new
-                {
-                    label = new[] { "" },
-                    data = new[] { "" },
-                },
-                thirdBucketTotalNumOfAttempts = new
-                {
-                    label = new[] { "" },
-                    data = new[] { "" },
-                },
-                fourthBucketTotalNumOfAttempts = new
-                {
-                    label = new[] { "" },
-                    data = new[] { "" },
-                },
-            };
-            questions.Add(question);
+                    score = qmaxScore,
+                    averageScore = qaverageScore,
+                    scoreChart = new
+                    {
+                        labels = new[] { lstqno },
+                        data = new[] { chartQuesRanges }
+                    },
+                    firstBucketCommonMistakes = new
+                    {
+                        label = firstBucketMistakes != null && firstBucketMistakes.Count > 0 ? firstBucketMistakes.Keys.ToArray() : null,
+                        data = firstBucketMistakes != null && firstBucketMistakes.Count > 0 ? firstBucketMistakes.Values.ToArray() : null,
+                    },
+                    secondBucketCommonMistakes = new
+                    {
+                        label = secondBucketMistakes != null && secondBucketMistakes.Count > 0 ? secondBucketMistakes.Keys.ToArray() : null,
+                        data = secondBucketMistakes != null && secondBucketMistakes.Count > 0 ? secondBucketMistakes.Values.ToArray() : null,
+                    },
+                    thirdBucketCommonMistakes = new
+                    {
+                        label = thirdBucketMistakes != null && thirdBucketMistakes.Count > 0 ? thirdBucketMistakes.Keys.ToArray() : null,
+                        data = thirdBucketMistakes != null && thirdBucketMistakes.Count > 0 ? thirdBucketMistakes.Values.ToArray() : null,
+                    },
+                    fourthBucketCommonMistakes = new
+                    {
+                        label = fourthBucketMistakes != null && fourthBucketMistakes.Count > 0 ? fourthBucketMistakes.Keys.ToArray() : null,
+                        data = fourthBucketMistakes != null && fourthBucketMistakes.Count > 0 ? fourthBucketMistakes.Values.ToArray() : null,
+                    },
+                    firstBucketFirstWrongAttempt = new
+                    {
+                        label = firstBucketFirstMistakes != null && firstBucketFirstMistakes.Count > 0 ? firstBucketFirstMistakes.Keys.ToArray() : null,
+                        data = firstBucketFirstMistakes != null && firstBucketFirstMistakes.Count > 0 ? firstBucketFirstMistakes.Values.ToArray() : null,
+                    },
+                    secondBucketFirstWrongAttempt = new
+                    {
+                        label = secondBucketFirstMistakes != null && secondBucketFirstMistakes.Count > 0 ? secondBucketFirstMistakes.Keys.ToArray() : null,
+                        data = secondBucketFirstMistakes != null && secondBucketFirstMistakes.Count > 0 ? secondBucketFirstMistakes.Values.ToArray() : null,
+                    },
+                    thirdBucketFirstWrongAttempt = new
+                    {
+                        label = thirdBucketFirstMistakes != null && thirdBucketFirstMistakes.Count > 0 ? thirdBucketFirstMistakes.Keys.ToArray() : null,
+                        data = thirdBucketFirstMistakes != null && thirdBucketFirstMistakes.Count > 0 ? thirdBucketFirstMistakes.Values.ToArray() : null,
+                    },
+                    fourthBucketFirstWrongAttempt = new
+                    {
+                        label = fourthBucketFirstMistakes != null && fourthBucketFirstMistakes.Count > 0 ? fourthBucketFirstMistakes.Keys.ToArray() : null,
+                        data = fourthBucketFirstMistakes != null && fourthBucketFirstMistakes.Count > 0 ? fourthBucketFirstMistakes.Values.ToArray() : null,
+                    },
+                    firstBucketTotalNumOfAttempts = new
+                    {
+                        label = new[] { "" },
+                        data = new[] { "" },
+                    },
+                    secondBucketTotalNumOfAttempts = new
+                    {
+                        label = new[] { "" },
+                        data = new[] { "" },
+                    },
+                    thirdBucketTotalNumOfAttempts = new
+                    {
+                        label = new[] { "" },
+                        data = new[] { "" },
+                    },
+                    fourthBucketTotalNumOfAttempts = new
+                    {
+                        label = new[] { "" },
+                        data = new[] { "" },
+                    }
+                };
+                questions.Add(questionFields);
+            }
+
         }
 
         var quesTitles = newLstQuestions.Select(x => x.Title).ToArray();

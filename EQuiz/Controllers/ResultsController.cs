@@ -39,9 +39,25 @@ namespace EQuiz.Controllers
 
         [HttpGet]
         [Route("cms/visualization/{token}")]
-        [Authorize(Roles = "Participant,Tester")]
+        //[Authorize(Roles = "Participant,Tester")]
         public async Task<IActionResult> CMSVisualization(string token)
         {
+
+            List<int> remainingSeqIds = new List<int>();
+            remainingSeqIds.Add(1);
+            remainingSeqIds.Add(2);
+            remainingSeqIds.Add(3);
+            remainingSeqIds.Add(4);
+            remainingSeqIds.Add(5);
+            remainingSeqIds.Add(6);
+            remainingSeqIds = remainingSeqIds.Select(m => new { Model = m, RandomId = Guid.NewGuid() })
+                                    .OrderByDescending(m => m.RandomId)
+                                    .Select(m => m.Model).ToList();
+            foreach (var item in remainingSeqIds)
+            {
+                
+            }
+
             var response = await ResultsService.GetVisualizationResults(_testsService, token);
 
             if ((response?.Submission?.completed ?? 0) == 0 && (response?.Submission?.inProgress ?? 0) > 0)

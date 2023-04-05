@@ -36,6 +36,8 @@ using System.Text.RegularExpressions;
 using static MongoDB.Bson.Serialization.Serializers.SerializerHelper;
 using static System.Net.Mime.MediaTypeNames;
 using DocumentFormat.OpenXml.Drawing;
+using DocumentFormat.OpenXml.Math;
+using DocumentFormat.OpenXml.Office2016.Drawing.ChartDrawing;
 
 namespace EQuiz.Controllers
 {
@@ -199,6 +201,76 @@ namespace EQuiz.Controllers
                         .Select(m => m.Model)
                         .ToList();
 
+                    var isRandomizeChoices = usertest.additionalDetails.isRandomizeChoices;
+                    if (isRandomizeChoices)
+                    {
+                        foreach (var item in unAnsweredQuestions.Where(x => x.interfaceTag == InterfaceTags.Rhymification))
+                        {
+                            //var pairsSequenceIds = item.pairs.Select(x => x.sequenceId).ToList();
+
+                            //var answeredSequenceIds = item.answers.Select(x => x.randomizedSequenceId).ToList();
+
+
+                            //var unansweredPairs = item.pairs.Where(p => answeredSequenceIds.Any(ri => p.sequenceId != ri.Value)).Select(m => new { Model = m, RandomId = Guid.NewGuid() })
+                            //    .OrderByDescending(m => m.RandomId)
+                            //    .Select(m => m.Model).ToList();
+
+
+                            var respSeqIds = item.answers.Select(a => a.randomizedSequenceId).ToList();
+
+                            var queSeqIds = item.pairs.Select(p => p.sequenceId).ToList();
+
+                            var remainingSeqIds = queSeqIds.Except(respSeqIds).ToList();
+
+                            if (test.additionalDetails.isRandomizeChoices)
+
+                            {
+                                remainingSeqIds=remainingSeqIds.Select(m => new { Model = m, RandomId = Guid.NewGuid() })
+                                .OrderByDescending(m => m.RandomId)
+                                .Select(m => m.Model).ToList();
+                            }
+
+                            var finSeqIds = respSeqIds.Concat(remainingSeqIds).ToList();
+
+                            item.pairs = item.pairs.OrderBy(a => finSeqIds.IndexOf(a.sequenceId)).ToList();
+                            
+                        }
+
+                        foreach (var item in unAnsweredQuestions.Where(x => x.interfaceTag == InterfaceTags.Doppler))
+                        {
+                            var targetItems = item.targetItems.Select(m => new { Model = m, RandomId = Guid.NewGuid() })
+                                .OrderByDescending(m => m.RandomId)
+                                .Select(m => m.Model).ToList();
+
+                            item.targetItems = targetItems;
+                        }
+
+                        foreach (var item in unAnsweredQuestions.Where(x => x.interfaceTag == InterfaceTags.Buckets))
+                        {
+                            var firstHeaderItems = item.firstHeaderItems.Select(m => new { Model = m, RandomId = Guid.NewGuid() })
+                                .OrderByDescending(m => m.RandomId)
+                                .Select(m => m.Model).ToList();
+                            item.firstHeaderItems = firstHeaderItems;
+
+                            var secondHeaderItems = item.secondHeaderItems.Select(m => new { Model = m, RandomId = Guid.NewGuid() })
+                                .OrderByDescending(m => m.RandomId)
+                                .Select(m => m.Model).ToList();
+                            item.secondHeaderItems = secondHeaderItems;
+
+                            var thirdHeaderItems = item.thirdHeaderItems.Select(m => new { Model = m, RandomId = Guid.NewGuid() })
+                                .OrderByDescending(m => m.RandomId)
+                                .Select(m => m.Model).ToList();
+                            item.thirdHeaderItems = thirdHeaderItems;
+
+                            var fourthHeaderItems = item.fourthHeaderItems.Select(m => new { Model = m, RandomId = Guid.NewGuid() })
+                                .OrderByDescending(m => m.RandomId)
+                                .Select(m => m.Model).ToList();
+                            item.fourthHeaderItems = fourthHeaderItems;
+                        }
+
+
+
+                    }
                     usertest.questions = answeredQuestions;
 
                     usertest.questions.AddRange(unAnsweredQuestions);
