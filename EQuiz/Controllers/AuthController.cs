@@ -69,9 +69,7 @@ namespace EQuiz.Controllers
 
                     _ = int.TryParse(_configuration["JWT:RefreshTokenValidityInDays"], out int refreshTokenValidityInDays);
 
-#pragma warning disable CS8604 // Possible null reference argument.
                     RefreshToken refreshTokenInfo = await _refreshTokenService.GetAsyncByUser(user.Id);
-#pragma warning restore CS8604 // Possible null reference argument.
 
                     if (refreshTokenInfo == null)
                     {
@@ -80,18 +78,14 @@ namespace EQuiz.Controllers
                     }
                     else
                     {
-#pragma warning disable CS8601 // Possible null reference assignment.
                         refreshTokenInfo.ReplacedByToken = refreshTokenInfo.Token;
-#pragma warning restore CS8601 // Possible null reference assignment.
                     }
 
                     refreshTokenInfo.Token = refToken;
                     refreshTokenInfo.Expires = DateTime.UtcNow.AddDays(refreshTokenValidityInDays);
                     refreshTokenInfo.IsExpired = false;
                     refreshTokenInfo.Created = DateTime.UtcNow;
-#pragma warning disable CS8601 // Possible null reference assignment.
                     refreshTokenInfo.CreatedByIp = HttpContext?.Connection?.RemoteIpAddress?.ToString();
-#pragma warning restore CS8601 // Possible null reference assignment.
                     refreshTokenInfo.Revoked = null;
 
                     refreshTokenInfo.IsActive = true;
@@ -253,10 +247,6 @@ namespace EQuiz.Controllers
             {
                 var _refreshToken = await _refreshTokenService.GetAsyncByToken(model.refreshToken);
 
-#pragma warning disable CS8600 // Converting null literal or possible null value to non-nullable type.
-#pragma warning disable CS8602 // Dereference of a possibly null reference.
-#pragma warning restore CS8602 // Dereference of a possibly null reference.
-#pragma warning restore CS8600 // Converting null literal or possible null value to non-nullable type.
 
                 //var user = await _userManager.FindByNameAsync(username);
 
@@ -282,6 +272,7 @@ namespace EQuiz.Controllers
                 _ = int.TryParse(_configuration["JWT:RefreshTokenValidityInDays"], out int refreshTokenValidityInDays);
 
                 _refreshToken.Token = newRefreshToken;
+                _refreshToken.ReplacedByToken = model.refreshToken;
                 _refreshToken.Expires = DateTime.UtcNow.AddDays(refreshTokenValidityInDays);
                 _refreshToken.IsExpired = false;
                 _refreshToken.CreatedByIp = HttpContext?.Connection?.RemoteIpAddress?.ToString();
@@ -553,11 +544,6 @@ namespace EQuiz.Controllers
             {
                 var _refreshToken = await _refreshTokenService.GetAsyncByToken(model.refreshToken);
 
-#pragma warning disable CS8600 // Converting null literal or possible null value to non-nullable type.
-#pragma warning disable CS8602 // Dereference of a possibly null reference.
-#pragma warning restore CS8602 // Dereference of a possibly null reference.
-#pragma warning restore CS8600 // Converting null literal or possible null value to non-nullable type.
-
                 //var user = await _userManager.FindByNameAsync(username);
 
                 if (_refreshToken == null || _refreshToken.Token != model.refreshToken || _refreshToken.Expires <= DateTime.Now || _refreshToken.IsExpired == true)
@@ -582,6 +568,7 @@ namespace EQuiz.Controllers
                 _ = int.TryParse(_configuration["JWT:RefreshTokenValidityInDays"], out int refreshTokenValidityInDays);
 
                 _refreshToken.Token = newRefreshToken;
+                _refreshToken.ReplacedByToken = model.refreshToken;
                 _refreshToken.Expires = DateTime.UtcNow.AddDays(refreshTokenValidityInDays);
                 _refreshToken.IsExpired = false;
                 _refreshToken.CreatedByIp = HttpContext?.Connection?.RemoteIpAddress?.ToString();

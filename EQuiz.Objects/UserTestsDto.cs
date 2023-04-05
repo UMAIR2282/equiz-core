@@ -1,4 +1,6 @@
-﻿namespace EQuiz.Objects
+﻿using System.Text.Json.Serialization;
+
+namespace EQuiz.Objects
 {
     public class UserTestsDto
     {
@@ -39,8 +41,15 @@
         public string? token { get; set; }
         public string? name { get; set; }
         public dynamic? submission { get; set; }
+        
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public dynamic? overallPerformance { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public List<dynamic>? questions { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public int? totalNumOfQuestions { get; set; }
     }
 
     public class UserTestDataResponseDto

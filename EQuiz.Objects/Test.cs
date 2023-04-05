@@ -110,8 +110,11 @@ namespace EQuiz.Objects
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public SourceItem? sourceItem { get; set; }
 
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public int sartingPos { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public int endingPos { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public bool isHideTheRest { get; set; }
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -378,31 +381,52 @@ namespace EQuiz.Objects
 
     public class UserTestQuestion : Question
     {
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public int? randomizedSequenceId { get; set; } = 0;
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public bool? hasAnswered { get; set; } = false;
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public bool hasUpdated { get; set; } = false;
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public bool? isCorrect { get; set; } = false;
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public decimal? gainScore { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public List<UserAttemptedChoices>? attemptedChoices { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         private string[]? RandomizedLetters;
         public string[]? randomizedLetters
         {
             get { return RandomizedLetters; }
             set { RandomizedLetters = value; }
         }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? answer { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? firstWrongAttempt { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public int? totalNoOfAttempts { get; set; } = 0;
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public List<UserAnswer>? answers { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public List<UserUnAttemptedTagsDNDPlain>? unAttemptedTagsDNDPlain { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public List<UserSourceTag>? sourceTag { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public List<UserTargetTag>? targetTag { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public List<UserIncorrectTagsDNDPlain>? incorrectTagsDNDPlain { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public List<unAttemptedTagsDNDBucket>? unAttemptedTagsDNDBucket { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public List<firstHeaderTags>? firstHeaderTags { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public List<secondHeaderTags>? secondHeaderTags { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public List<thirdHeaderTags>? thirdHeaderTags { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public List<fourthHeaderTags>? fourthHeaderTags { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public List<incorrectTagsDNDBucket>? incorrectTagsDNDBucket { get; set; }
 
     }

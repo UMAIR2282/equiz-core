@@ -1,5 +1,7 @@
 ﻿using EQuiz.Objects;
 using EQuiz.BAL.Utils;
+using System.Collections.Generic;
+using System.Net.Sockets;
 
 namespace EQuiz.BAL.Services;
 
@@ -86,22 +88,109 @@ public class ResultsService
                              Count = n.Count()
                          }).ToList();
 
-            var commonMistakes1 = currentQuestions.Where(x => x.isCorrect == false).GroupBy(n => new { n.interfaceTag, answer = n.answer })
+
+            Dictionary<string, int> commonMistakes = new Dictionary<string, int>();
+
+
+            var selectorCommonMistakes = currentQuestions.Where(x => x.isCorrect == false && x.interfaceTag == InterfaceTags.Selector).GroupBy(n => new { n.interfaceTag, answer = n.answer })
                          .Select(n => new
                          {
                              interfaceTag = n.Key,
-                             answer = n.Key.answer,
+                             label = n.Key.answer,
                              Count = n.Count()
                          }).ToList();
 
-            dynamic commonMistakeLabels = new List<dynamic>();
-            dynamic commonMistakeData = new List<dynamic>();
-
-            foreach (var cques in commonMistakes1)
+            foreach (var cques in selectorCommonMistakes)
             {
-                commonMistakeLabels.Add(cques.answer);
-                commonMistakeData.Add(cques.Count);
+                commonMistakes.Add(cques.label, cques.Count);
             }
+
+            var rhymificationQuestions = currentQuestions.Where(x => x.interfaceTag == InterfaceTags.Rhymification).ToList();
+
+            foreach (var rhym in rhymificationQuestions)
+            {
+                if (rhym.pairs != null && rhym.pairs.Count > 0 && rhym.answers != null && rhym.answers.Count > 0)
+                {
+                    Dictionary<string, int> pairMistakes = new Dictionary<string, int>();
+                    foreach (var pair in rhym.pairs)
+                    {
+                        var givenanswer = rhym.answers.Where(x => x.randomizedSequenceId == pair.sequenceId).FirstOrDefault();
+                        if (givenanswer != null && pair.isRhymed != CommonFunctions.GetBool(givenanswer.chosenAnswer.ToLower()))
+                        {
+                            pairMistakes.Add(givenanswer.chosenAnswer.ToLower(), 1);
+                        }
+                    }
+                    var rhymificationCommonMistakes = pairMistakes.GroupBy(n => new { n.Key })
+                         .Select(n => new
+                         {
+                             label = n.Key,
+                             Count = n.Count()
+                         }).ToList();
+                    foreach (var rm in rhymificationCommonMistakes)
+                    {
+                        commonMistakes.Add(rm.label.ToString(), rm.Count);
+                    }
+                }
+            }
+
+            var gamificationQuestions = currentQuestions.Where(x => x.interfaceTag == InterfaceTags.Gamification).ToList();
+            foreach (var gamification in gamificationQuestions)
+            {
+                if (gamification.attemptedChoices != null && gamification.attemptedChoices.Count > 0)
+                {
+                    var dopplerCommonMistakes = gamification.attemptedChoices.GroupBy(n => new { n.item })
+                         .Select(n => new
+                         {
+                             label = n.Key,
+                             Count = n.Count()
+                         }).ToList();
+                    foreach (var gm in dopplerCommonMistakes)
+                    {
+                        commonMistakes.Add(gm.label.ToString(), gm.Count);
+                    }
+                }
+            }
+
+            var dopplerQuestions = currentQuestions.Where(x => x.interfaceTag == InterfaceTags.Doppler).ToList();
+            foreach (var doppler in dopplerQuestions)
+            {
+                if (doppler.incorrectTagsDNDPlain != null && doppler.incorrectTagsDNDPlain.Count > 0)
+                {
+                    var dopplerCommonMistakes = doppler.incorrectTagsDNDPlain.GroupBy(n => new { n.randomizedSequenceId })
+                         .Select(n => new
+                         {
+                             label = n.Key,
+                             Count = n.Count()
+                         }).ToList();
+                    foreach (var dm in dopplerCommonMistakes)
+                    {
+                        commonMistakes.Add(dm.label.ToString(), dm.Count);
+                    }
+                }
+            }
+
+            var bucketsQuestions = currentQuestions.Where(x => x.interfaceTag == InterfaceTags.Buckets).ToList();
+            foreach (var bucket in bucketsQuestions)
+            {
+                if (bucket.incorrectTagsDNDBucket != null && bucket.incorrectTagsDNDBucket.Count > 0)
+                {
+                    var bucketsCommonMistakes = bucket.incorrectTagsDNDBucket.GroupBy(n => new { n.bucketNumber })
+                         .Select(n => new
+                         {
+                             label = n.Key,
+                             Count = n.Count()
+                         }).ToList();
+                    foreach (var bm in bucketsCommonMistakes)
+                    {
+                        commonMistakes.Add(bm.label.ToString(), bm.Count);
+                    }
+                }
+            }
+
+            var topFiveMistakes = commonMistakes != null && commonMistakes.Count > 0 ? commonMistakes.OrderByDescending(m => m.Value).Take(5).ToDictionary(m => m.Key, m => m.Value) : new Dictionary<string, int>();
+
+            string[] commonMistakeLabels = topFiveMistakes != null && topFiveMistakes.Count > 0 ? topFiveMistakes.Keys.ToArray() : null;
+            int[] commonMistakeData = topFiveMistakes != null && topFiveMistakes.Count > 0 ? topFiveMistakes.Values.ToArray() : null;
 
             var fristWrongAttempst = currentQuestions.Where(x => x.isCorrect == false && !string.IsNullOrWhiteSpace(x.firstWrongAttempt)).GroupBy(n => new { n.interfaceTag, firstWrongAttempt = n.firstWrongAttempt, answer = n.answer })
                          .Select(n => new

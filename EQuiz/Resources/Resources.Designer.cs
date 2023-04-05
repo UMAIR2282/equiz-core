@@ -448,6 +448,15 @@ namespace EQuiz.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to VISUALIZE_RESULTS_NO_RESPONSE_SUCCESS.
+        /// </summary>
+        public static string CMSVisualizationGetNoResponseSuccessCode {
+            get {
+                return ResourceManager.GetString("CMSVisualizationGetNoResponseSuccessCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to VISUALIZE_RESULTS_SUCCESS.
         /// </summary>
         public static string CMSVisualizationGetSuccessCode {

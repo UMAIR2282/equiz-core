@@ -246,6 +246,9 @@
   <data name="CMSTestResultGetSuccessCode" xml:space="preserve">
     <value>FETCH_RESULTS_SUCCESS</value>
   </data>
+  <data name="CMSVisualizationGetNoResponseSuccessCode" xml:space="preserve">
+    <value>VISUALIZE_RESULTS_NO_RESPONSE_SUCCESS</value>
+  </data>
   <data name="CMSVisualizationGetSuccessCode" xml:space="preserve">
     <value>VISUALIZE_RESULTS_SUCCESS</value>
   </data>

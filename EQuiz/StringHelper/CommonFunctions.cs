@@ -4,7 +4,7 @@ using System.Reflection;
 
 namespace EQuiz.StringHelper
 {
-    public static class CommonFunctions
+    public static class CommonFunctions1
     {
         public static void MatchAndMap<TSource, TDestination>(this TSource source, TDestination destination)
             where TSource : class, new()
@@ -100,9 +100,9 @@ namespace EQuiz.StringHelper
                                     pair.hasAnswered = true;
                                     item.hasAnswered = true;
                                     item.totalNoOfAttempts = (question.totalNoOfAttempts != null ? question.totalNoOfAttempts : 0) + 1;
-                                    item.answer = CommonFunctions.GetBool(givenanswer.chosenAnswer.ToLower()).ToString();
+                                    item.answer = GetBool(givenanswer.chosenAnswer.ToLower()).ToString();
                                 }
-                                if (givenanswer != null && quesPair.isRhymed == CommonFunctions.GetBool(givenanswer.chosenAnswer.ToLower()))
+                                if (givenanswer != null && quesPair.isRhymed == GetBool(givenanswer.chosenAnswer.ToLower()))
                                 {
                                     correctAnsCount++;
 
@@ -111,7 +111,7 @@ namespace EQuiz.StringHelper
                                 {
                                     if (!Convert.ToBoolean(question.hasAnswered) && givenanswer != null)
                                     {
-                                        item.firstWrongAttempt = CommonFunctions.GetBool(givenanswer.chosenAnswer.ToLower()).ToString();
+                                        item.firstWrongAttempt = GetBool(givenanswer.chosenAnswer.ToLower()).ToString();
                                     }
                                     //item.isCorrect = false;
                                 }

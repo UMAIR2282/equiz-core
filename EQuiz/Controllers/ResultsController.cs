@@ -53,13 +53,14 @@ namespace EQuiz.Controllers
                         token = token,
                         name = response?.TestName ?? string.Empty,
                         submission = response?.Submission,
+                        questions = response?.Questions,
                     },
                     status_code = Resources.Resources.CMSVisualizationGetSuccessCode,
                     serverDateTime = DateTime.UtcNow
                 });
             }
 
-            if ((response?.Submission?.inProgress ?? 0) > 0 && (response?.Submission?.inProgress ?? 0) > 0)
+            if ((response?.Submission?.completed ?? 0) > 0 && (response?.Submission?.inProgress ?? 0) > 0)
             {
                 return Ok(new UserTestDataResponseDto
                 {
@@ -74,6 +75,20 @@ namespace EQuiz.Controllers
                     },
                     message = "",
                     status_code = Resources.Resources.CMSVisualizationGetSuccessCode,
+                    serverDateTime = DateTime.UtcNow
+                });
+            }
+            if ((response?.Submission?.completed ?? 0) == 0 && (response?.Submission?.inProgress ?? 0) == 0)
+            {
+                return Ok(new UserTestDataResponseDto
+                {
+                    data = new UserTestDataDto
+                    {
+                        token = token,
+                        name = response?.TestName ?? string.Empty,
+                        totalNumOfQuestions = response?.Questions.ToList().Count,
+                    },
+                    status_code = Resources.Resources.CMSVisualizationGetNoResponseSuccessCode,
                     serverDateTime = DateTime.UtcNow
                 });
             }
