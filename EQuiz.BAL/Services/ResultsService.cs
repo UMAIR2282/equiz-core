@@ -2,6 +2,8 @@
 using EQuiz.BAL.Utils;
 using System.Collections.Generic;
 using System.Net.Sockets;
+using System.Collections;
+using System.Reflection.Emit;
 
 namespace EQuiz.BAL.Services;
 
@@ -35,6 +37,9 @@ public class ResultsService
 
             userTestViewModel.TotalScoregained = Convert.ToDecimal(item.questions.Where(x => x.hasAnswered == true).Sum(x => x.gainScore));
             userTestViewModel.AvergaeTimeSpent = (decimal)(item.finishedOn != null ? item.finishedOn.Value.Subtract(item.lastModifiedDate.Value).TotalSeconds : 0);
+
+            item.questions.ToList().ForEach(b => b.participantId = item.UserId);
+
             userTestQuestions.AddRange(item.questions.Where(x => x.hasAnswered == true));
             userTestViewModel.userTest = item;
             lstUserTestViewModel.Add(userTestViewModel);
@@ -105,6 +110,7 @@ public class ResultsService
                 commonMistakes.Add(cques.label, cques.Count);
             }
 
+            /*
             var rhymificationQuestions = currentQuestions.Where(x => x.interfaceTag == InterfaceTags.Rhymification).ToList();
 
             foreach (var rhym in rhymificationQuestions)
@@ -132,6 +138,7 @@ public class ResultsService
                     }
                 }
             }
+            */
 
             var gamificationQuestions = currentQuestions.Where(x => x.interfaceTag == InterfaceTags.Gamification).ToList();
             foreach (var gamification in gamificationQuestions)
@@ -169,23 +176,7 @@ public class ResultsService
                 }
             }
 
-            var bucketsQuestions = currentQuestions.Where(x => x.interfaceTag == InterfaceTags.Buckets).ToList();
-            foreach (var bucket in bucketsQuestions)
-            {
-                if (bucket.incorrectTagsDNDBucket != null && bucket.incorrectTagsDNDBucket.Count > 0)
-                {
-                    var bucketsCommonMistakes = bucket.incorrectTagsDNDBucket.GroupBy(n => new { n.bucketNumber })
-                         .Select(n => new
-                         {
-                             label = n.Key,
-                             Count = n.Count()
-                         }).ToList();
-                    foreach (var bm in bucketsCommonMistakes)
-                    {
-                        commonMistakes.Add(bm.label.ToString(), bm.Count);
-                    }
-                }
-            }
+
 
             var topFiveMistakes = commonMistakes != null && commonMistakes.Count > 0 ? commonMistakes.OrderByDescending(m => m.Value).Take(5).ToDictionary(m => m.Key, m => m.Value) : new Dictionary<string, int>();
 
@@ -339,6 +330,50 @@ public class ResultsService
             }
             else if (item.Key.interfaceTag == InterfaceTags.Buckets)
             {
+                List<incorrectTagsDNDBucket> incorrectTagsDNDBuckets = new List<incorrectTagsDNDBucket>();
+                List<FirstHeaderItem> firstHeaderItems = new List<FirstHeaderItem>();
+                List<SecondHeaderItem> secondHeaderItems = new List<SecondHeaderItem>();
+                List<ThirdHeaderItem> thirdHeaderItems = new List<ThirdHeaderItem>();
+                List<FourthHeaderItem> fourthHeaderItems = new List<FourthHeaderItem>();
+
+                foreach (var bucketQuestion in currentQuestions)
+                {
+                    if (bucketQuestion.incorrectTagsDNDBucket != null && bucketQuestion.incorrectTagsDNDBucket.Count > 0)
+                    {
+                        bucketQuestion.incorrectTagsDNDBucket.ToList().ForEach(b => b.participantId = bucketQuestion.participantId);
+                        bucketQuestion.incorrectTagsDNDBucket.ToList().ForEach(b => b.questionId = bucketQuestion.Id);
+                        incorrectTagsDNDBuckets.AddRange(bucketQuestion.incorrectTagsDNDBucket);
+                    }
+
+                    if (bucketQuestion.firstHeaderItems != null && bucketQuestion.firstHeaderItems.Count > 0)
+                    {
+                        bucketQuestion.firstHeaderItems.ToList().ForEach(b => b.participantId = bucketQuestion.participantId);
+                        bucketQuestion.firstHeaderItems.ToList().ForEach(b => b.questionId = bucketQuestion.Id);
+                        firstHeaderItems.AddRange(bucketQuestion.firstHeaderItems);
+                    }
+
+                    if (bucketQuestion.secondHeaderItems != null && bucketQuestion.secondHeaderItems.Count > 0)
+                    {
+                        bucketQuestion.secondHeaderItems.ToList().ForEach(b => b.participantId = bucketQuestion.participantId);
+                        bucketQuestion.secondHeaderItems.ToList().ForEach(b => b.questionId = bucketQuestion.Id);
+                        secondHeaderItems.AddRange(bucketQuestion.secondHeaderItems);
+                    }
+
+                    if (bucketQuestion.thirdHeaderItems != null && bucketQuestion.thirdHeaderItems.Count > 0)
+                    {
+                        bucketQuestion.thirdHeaderItems.ToList().ForEach(b => b.participantId = bucketQuestion.participantId);
+                        bucketQuestion.thirdHeaderItems.ToList().ForEach(b => b.questionId = bucketQuestion.Id);
+                        thirdHeaderItems.AddRange(bucketQuestion.thirdHeaderItems);
+                    }
+
+                    if (bucketQuestion.fourthHeaderItems != null && bucketQuestion.fourthHeaderItems.Count > 0)
+                    {
+                        bucketQuestion.fourthHeaderItems.ToList().ForEach(b => b.participantId = bucketQuestion.participantId);
+                        bucketQuestion.fourthHeaderItems.ToList().ForEach(b => b.questionId = bucketQuestion.Id);
+                        fourthHeaderItems.AddRange(bucketQuestion.fourthHeaderItems);
+                    }
+                }
+
                 Dictionary<string, int> firstBucketMistakes = new Dictionary<string, int>();
                 Dictionary<string, int> secondBucketMistakes = new Dictionary<string, int>();
                 Dictionary<string, int> thirdBucketMistakes = new Dictionary<string, int>();
@@ -350,82 +385,163 @@ public class ResultsService
                 Dictionary<string, int> thirdBucketFirstMistakes = new Dictionary<string, int>();
                 Dictionary<string, int> fourthBucketFirstMistakes = new Dictionary<string, int>();
 
-                foreach (var bucketQuestion in currentQuestions)
+
+
+
+                if (firstHeaderItems != null && firstHeaderItems.Count > 0)
                 {
-                    if (bucketQuestion.incorrectTagsDNDBucket != null && bucketQuestion.incorrectTagsDNDBucket.Count > 0)
+                    var firstHeaderItem = firstHeaderItems.GroupBy(n => new { questionId = n.questionId, participantId = n.participantId })
+                            .Select(n => new
+                            {
+                                label = n.Key.participantId,
+                                quesion = n.Key.questionId,
+                                Count = n.Count()
+                            }).OrderByDescending(x => x.Count).ToList();
+
+
+                    var firstBuckets = incorrectTagsDNDBuckets.Where(x => x.bucketNumber == 1).GroupBy(n => new { questionId = n.questionId, participantId = n.participantId })
+                            .Select(n => new
+                            {
+                                label = n.Key.participantId,
+                                quesion = n.Key.questionId,
+                                Count = n.Count()
+                            }).OrderByDescending(x => x.Count).ToList();
+
+                    var firstTotalAttempats = firstBuckets;
+                    if ((firstTotalAttempats == null || firstTotalAttempats.Count == 0) && (firstHeaderItem != null && firstHeaderItem.Count > 0))
                     {
-                        var firstBuckets = bucketQuestion.incorrectTagsDNDBucket.Where(x => x.bucketNumber == 1).GroupBy(n => new { n.randomizedSequenceId })
-                            .Select(n => new
-                            {
-                                label = n.Key,
-                                Count = n.Count()
-                            }).OrderByDescending(x => x.Count).Take(5).ToList();
-                        foreach (var bucket in firstBuckets)
-                        {
-                            firstBucketMistakes.Add(bucket.label.ToString(), bucket.Count);
-                        }
-
-                        var secondBuckets = bucketQuestion.incorrectTagsDNDBucket.Where(x => x.bucketNumber == 2).GroupBy(n => new { n.randomizedSequenceId })
-                            .Select(n => new
-                            {
-                                label = n.Key,
-                                Count = n.Count()
-                            }).OrderByDescending(x => x.Count).Take(5).ToList();
-                        foreach (var bucket in secondBuckets)
-                        {
-                            secondBucketMistakes.Add(bucket.label.ToString(), bucket.Count);
-                        }
-
-                        var thirdBuckets = bucketQuestion.incorrectTagsDNDBucket.Where(x => x.bucketNumber == 3).GroupBy(n => new { n.randomizedSequenceId })
-                            .Select(n => new
-                            {
-                                label = n.Key,
-                                Count = n.Count()
-                            }).OrderByDescending(x => x.Count).Take(5).ToList();
-                        foreach (var bucket in secondBuckets)
-                        {
-                            thirdBucketMistakes.Add(bucket.label.ToString(), bucket.Count);
-                        }
-
-                        var fourthBuckets = bucketQuestion.incorrectTagsDNDBucket.Where(x => x.bucketNumber == 4).GroupBy(n => new { n.randomizedSequenceId })
-                            .Select(n => new
-                            {
-                                label = n.Key,
-                                Count = n.Count()
-                            }).OrderByDescending(x => x.Count).Take(5).ToList();
-                        foreach (var bucket in secondBuckets)
-                        {
-                            fourthBucketMistakes.Add(bucket.label.ToString(), bucket.Count);
-                        }
-
-
-
-                        var firstmistake = bucketQuestion.incorrectTagsDNDBucket.Where(x => x.bucketNumber == 1).ToList();
-
-                        var firstSeqID = firstmistake != null && firstmistake.Count > 0 ? firstmistake[0].randomizedSequenceId : 0;
-                        var count = firstmistake != null && firstmistake.Count > 0 ? firstmistake.Where(x => x.randomizedSequenceId == firstSeqID).Count() : 0;
-                        firstBucketFirstMistakes.Add(firstSeqID.ToString(), count);
-
-                        var secondtmistake = bucketQuestion.incorrectTagsDNDBucket.Where(x => x.bucketNumber == 2).ToList();
-
-                        var secondSeqID = firstmistake != null && firstmistake.Count > 0 ? firstmistake[0].randomizedSequenceId : 0;
-                        var secondcount = firstmistake != null && firstmistake.Count > 0 ? firstmistake.Where(x => x.randomizedSequenceId == secondSeqID).Count() : 0;
-                        secondBucketFirstMistakes.Add(secondSeqID.ToString(), secondcount);
-
-                        var thirdmistake = bucketQuestion.incorrectTagsDNDBucket.Where(x => x.bucketNumber == 3).ToList();
-
-                        var thirdSeqID = firstmistake != null && firstmistake.Count > 0 ? firstmistake[0].randomizedSequenceId : 0;
-                        var thirdcount = firstmistake != null && firstmistake.Count > 0 ? firstmistake.Where(x => x.randomizedSequenceId == thirdSeqID).Count() : 0;
-                        thirdBucketFirstMistakes.Add(thirdSeqID.ToString(), thirdcount);
-
-                        var fourthmistake = bucketQuestion.incorrectTagsDNDBucket.Where(x => x.bucketNumber == 4).ToList();
-
-                        var fourthSeqID = firstmistake != null && firstmistake.Count > 0 ? firstmistake[0].randomizedSequenceId : 0;
-                        var fourthcount = firstmistake != null && firstmistake.Count > 0 ? firstmistake.Where(x => x.randomizedSequenceId == fourthSeqID).Count() : 0;
-                        fourthBucketFirstMistakes.Add(fourthSeqID.ToString(), fourthcount);
+                        firstTotalAttempats = firstHeaderItem;
                     }
+                    else if (firstTotalAttempats != null && firstTotalAttempats.Count > 0 && (firstHeaderItem != null && firstHeaderItem.Count > 0))
+                    {
+                        firstTotalAttempats = (from fh in firstHeaderItem
+                                               join fb in firstBuckets
+                                                on new { fh.label, fh.quesion } equals new { fb.label, fb.quesion }
+                                               select new { label = fb.label, quesion = fb.quesion, Count = (fb.Count + fh.Count) })
+                                   .ToList();
+                    }
+
+                    var firstBucketsCC = firstTotalAttempats.GroupBy(n => new { questionId = n.quesion, participantId = n.label })
+                            .Select(n => new
+                            {
+                                label = n.Key.participantId,
+                                quesion = n.Key.questionId,
+                                Count = n.Count()
+                            }).OrderByDescending(x => x.Count).ToList();
+
+                    var firstBucketsC = firstTotalAttempats.GroupBy(n => new { n.Count })
+                            .Select(n => new
+                            {
+                                label = n.Key.Count,
+                                Count = n.Count()
+                            }).OrderByDescending(x => x.Count).Take(5).ToList();
+
+
+                    var result1 = (from fh in firstHeaderItem
+                                   join fb in firstBuckets
+                                    on new { fh.label, fh.quesion } equals new { fb.label, fb.quesion }
+                                   select new { participantId = fb.label, questionId = fb.quesion, Count = (fb.Count + fh.Count) })
+                                   .ToList();
+
+
+                    var firstBucketTotalNoOfAttempts = result1.GroupBy(n => new { n.Count })
+                            .Select(n => new
+                            {
+                                label = n.Key.Count,
+                                Count = n.Count()
+                            }).OrderByDescending(x => x.Count).Take(5).ToList();
                 }
 
+                if (incorrectTagsDNDBuckets != null && incorrectTagsDNDBuckets.Count > 0)
+                {
+                    var ss = incorrectTagsDNDBuckets.Where(x => x.bucketNumber == 1).ToList();
+                    var firstBucketsCC = incorrectTagsDNDBuckets.Where(x => x.bucketNumber == 1).GroupBy(n => new { questionId = n.questionId, participantId = n.participantId })
+                            .Select(n => new
+                            {
+                                label = n.Key.participantId,
+                                quesion = n.Key.questionId,
+                                Count = n.Count()
+                            }).OrderByDescending(x => x.Count).ToList();
+
+                    var firstBucketsC = firstBucketsCC.GroupBy(n => new { n.Count })
+                            .Select(n => new
+                            {
+                                label = n.Key.Count,
+                                Count = n.Count()
+                            }).OrderByDescending(x => x.Count).Take(5).ToList();
+
+
+
+                    var firstBuckets = incorrectTagsDNDBuckets.Where(x => x.bucketNumber == 1).GroupBy(n => new { n.randomizedSequenceId })
+                            .Select(n => new
+                            {
+                                label = n.Key.randomizedSequenceId,
+                                Count = n.Count()
+                            }).OrderByDescending(x => x.Count).Take(5).ToList();
+                    foreach (var bucket in firstBuckets)
+                    {
+                        firstBucketMistakes.Add(bucket.label.ToString(), bucket.Count);
+                    }
+
+                    var secondBuckets = incorrectTagsDNDBuckets.Where(x => x.bucketNumber == 2).GroupBy(n => new { n.randomizedSequenceId })
+                        .Select(n => new
+                        {
+                            label = n.Key.randomizedSequenceId,
+                            Count = n.Count()
+                        }).OrderByDescending(x => x.Count).Take(5).ToList();
+                    foreach (var bucket in secondBuckets)
+                    {
+                        secondBucketMistakes.Add(bucket.label.ToString(), bucket.Count);
+                    }
+
+                    var thirdBuckets = incorrectTagsDNDBuckets.Where(x => x.bucketNumber == 3).GroupBy(n => new { n.randomizedSequenceId })
+                        .Select(n => new
+                        {
+                            label = n.Key.randomizedSequenceId,
+                            Count = n.Count()
+                        }).OrderByDescending(x => x.Count).Take(5).ToList();
+                    foreach (var bucket in secondBuckets)
+                    {
+                        thirdBucketMistakes.Add(bucket.label.ToString(), bucket.Count);
+                    }
+
+                    var fourthBuckets = incorrectTagsDNDBuckets.Where(x => x.bucketNumber == 4).GroupBy(n => new { n.randomizedSequenceId })
+                        .Select(n => new
+                        {
+                            label = n.Key.randomizedSequenceId,
+                            Count = n.Count()
+                        }).OrderByDescending(x => x.Count).Take(5).ToList();
+                    foreach (var bucket in secondBuckets)
+                    {
+                        fourthBucketMistakes.Add(bucket.label.ToString(), bucket.Count);
+                    }
+
+
+
+                    var firstmistake = incorrectTagsDNDBuckets.Where(x => x.bucketNumber == 1).ToList();
+
+                    var firstSeqID = firstmistake != null && firstmistake.Count > 0 ? firstmistake[0].randomizedSequenceId : 0;
+                    var count = firstmistake != null && firstmistake.Count > 0 ? firstmistake.Where(x => x.randomizedSequenceId == firstSeqID).Count() : 0;
+                    firstBucketFirstMistakes.Add(firstSeqID.ToString(), count);
+
+                    var secondtmistake = incorrectTagsDNDBuckets.Where(x => x.bucketNumber == 2).ToList();
+
+                    var secondSeqID = firstmistake != null && firstmistake.Count > 0 ? firstmistake[0].randomizedSequenceId : 0;
+                    var secondcount = firstmistake != null && firstmistake.Count > 0 ? firstmistake.Where(x => x.randomizedSequenceId == secondSeqID).Count() : 0;
+                    secondBucketFirstMistakes.Add(secondSeqID.ToString(), secondcount);
+
+                    var thirdmistake = incorrectTagsDNDBuckets.Where(x => x.bucketNumber == 3).ToList();
+
+                    var thirdSeqID = firstmistake != null && firstmistake.Count > 0 ? firstmistake[0].randomizedSequenceId : 0;
+                    var thirdcount = firstmistake != null && firstmistake.Count > 0 ? firstmistake.Where(x => x.randomizedSequenceId == thirdSeqID).Count() : 0;
+                    thirdBucketFirstMistakes.Add(thirdSeqID.ToString(), thirdcount);
+
+                    var fourthmistake = incorrectTagsDNDBuckets.Where(x => x.bucketNumber == 4).ToList();
+
+                    var fourthSeqID = firstmistake != null && firstmistake.Count > 0 ? firstmistake[0].randomizedSequenceId : 0;
+                    var fourthcount = firstmistake != null && firstmistake.Count > 0 ? firstmistake.Where(x => x.randomizedSequenceId == fourthSeqID).Count() : 0;
+                    fourthBucketFirstMistakes.Add(fourthSeqID.ToString(), fourthcount);
+                }
 
 
                 dynamic questionFields = new

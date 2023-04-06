@@ -212,13 +212,22 @@ namespace EQuiz.Objects
         public string? url { get; set; }
     }
 
-    public class FirstHeaderItem
+    public class FirstHeaderItem : BucketQuestionsViewModel
     {
         public int? sequenceId { get; set; }
         public string? audioClip { get; set; }
         public string? name { get; set; }
         public string? fileName { get; set; }
         public string? url { get; set; }
+    }
+
+    public class BucketQuestionsViewModel
+    {
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? participantId { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? questionId { get; set; }
     }
 
     public class FourthHeader
@@ -230,7 +239,7 @@ namespace EQuiz.Objects
         public string? url { get; set; }
     }
 
-    public class FourthHeaderItem
+    public class FourthHeaderItem : BucketQuestionsViewModel
     {
         public int? sequenceId { get; set; }
         public string? audioClip { get; set; }
@@ -257,7 +266,7 @@ namespace EQuiz.Objects
         public string? url { get; set; }
     }
 
-    public class SecondHeaderItem
+    public class SecondHeaderItem : BucketQuestionsViewModel
     {
         public int? sequenceId { get; set; }
         public string? audioClip { get; set; }
@@ -275,7 +284,7 @@ namespace EQuiz.Objects
         public string? url { get; set; }
     }
 
-    public class ThirdHeaderItem
+    public class ThirdHeaderItem : BucketQuestionsViewModel
     {
         public int? sequenceId { get; set; }
         public string? audioClip { get; set; }
@@ -428,7 +437,8 @@ namespace EQuiz.Objects
         public List<fourthHeaderTags>? fourthHeaderTags { get; set; }
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public List<incorrectTagsDNDBucket>? incorrectTagsDNDBucket { get; set; }
-
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? participantId { get; set; }
     }
 
     public class unAttemptedTagsDNDBucket
@@ -455,7 +465,7 @@ namespace EQuiz.Objects
         public int? randomizedSequenceId { get; set; }
     }
 
-    public class incorrectTagsDNDBucket
+    public class incorrectTagsDNDBucket : BucketQuestionsViewModel
     {
         public int? randomizedSequenceId { get; set; }
         public int? bucketNumber { get; set; }
