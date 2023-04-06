@@ -159,7 +159,7 @@ namespace EQuiz.Controllers
                         participantQuestionScore.StudentId = prticipant != null && prticipant.Count > 0 ? prticipant.FirstOrDefault().Identifier : "";
                         participantQuestionScore.score = ques.score;
                         participantQuestionScore.gainScore = ques.gainScore;
-                        participantQuestionScore.Attempts = ques.totalNoOfAttempts;
+                        //participantQuestionScore.Attempts = ques.totalNoOfAttempts;
 
                         if (ques.interfaceTag == InterfaceTags.Gamification)
                         {

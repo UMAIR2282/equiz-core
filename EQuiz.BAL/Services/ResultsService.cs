@@ -16,8 +16,9 @@ public class ResultsService
 
         foreach (var test in lstTest)
         {
-            if (test != null && test?.isFinished == false && test?.additionalDetails?.deadline?.dateTime <= DateTime.Now)
+            if (test != null && test?.isFinished == false && test?.additionalDetails?.deadline?.dateTime != null && test?.additionalDetails?.deadline?.dateTime <= DateTime.Now)
             {
+                test.questions = CommonFunctions.QuestionsForceSubmission(test.questions);
                 lstTest[index] = CommonFunctions.CalculateFinalScore(test, test);
                 lstTest[index].isFinished = true;
                 var testID = await _testsService.UpsertUserTestAsync(lstTest[index]);
@@ -651,7 +652,7 @@ public class ResultsService
 
                 #region Buckets Fields
 
-                
+
                 dynamic questionFields = new
                 {
                     score = qmaxScore,
