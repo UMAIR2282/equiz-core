@@ -385,93 +385,197 @@ public class ResultsService
                 Dictionary<string, int> thirdBucketFirstMistakes = new Dictionary<string, int>();
                 Dictionary<string, int> fourthBucketFirstMistakes = new Dictionary<string, int>();
 
+                Dictionary<string, int> firstBucketTotalAttempts = new Dictionary<string, int>();
+                Dictionary<string, int> secondBucketTotalAttempts = new Dictionary<string, int>();
+                Dictionary<string, int> thirdBucketTotalAttempts = new Dictionary<string, int>();
+                Dictionary<string, int> fourthBucketTotalAttempts = new Dictionary<string, int>();
+
+                #region First Bucket Attempts
+
+                var firstHeaderItem = firstHeaderItems.GroupBy(n => new { questionId = n.questionId, participantId = n.participantId })
+                            .Select(n => new
+                            {
+                                label = n.Key.participantId,
+                                quesion = n.Key.questionId,
+                                Count = n.Count()
+                            }).OrderByDescending(x => x.Count).ToList();
 
 
+                var firstBucketCounts = incorrectTagsDNDBuckets.Where(x => x.bucketNumber == 1).GroupBy(n => new { questionId = n.questionId, participantId = n.participantId })
+                        .Select(n => new
+                        {
+                            label = n.Key.participantId,
+                            quesion = n.Key.questionId,
+                            Count = n.Count()
+                        }).OrderByDescending(x => x.Count).ToList();
 
-                if (firstHeaderItems != null && firstHeaderItems.Count > 0)
+                var firstTotalAttempats = firstBucketCounts;
+                if ((firstTotalAttempats == null || firstTotalAttempats.Count == 0) && (firstHeaderItem != null && firstHeaderItem.Count > 0))
                 {
-                    var firstHeaderItem = firstHeaderItems.GroupBy(n => new { questionId = n.questionId, participantId = n.participantId })
-                            .Select(n => new
-                            {
-                                label = n.Key.participantId,
-                                quesion = n.Key.questionId,
-                                Count = n.Count()
-                            }).OrderByDescending(x => x.Count).ToList();
-
-
-                    var firstBuckets = incorrectTagsDNDBuckets.Where(x => x.bucketNumber == 1).GroupBy(n => new { questionId = n.questionId, participantId = n.participantId })
-                            .Select(n => new
-                            {
-                                label = n.Key.participantId,
-                                quesion = n.Key.questionId,
-                                Count = n.Count()
-                            }).OrderByDescending(x => x.Count).ToList();
-
-                    var firstTotalAttempats = firstBuckets;
-                    if ((firstTotalAttempats == null || firstTotalAttempats.Count == 0) && (firstHeaderItem != null && firstHeaderItem.Count > 0))
-                    {
-                        firstTotalAttempats = firstHeaderItem;
-                    }
-                    else if (firstTotalAttempats != null && firstTotalAttempats.Count > 0 && (firstHeaderItem != null && firstHeaderItem.Count > 0))
-                    {
-                        firstTotalAttempats = (from fh in firstHeaderItem
-                                               join fb in firstBuckets
-                                                on new { fh.label, fh.quesion } equals new { fb.label, fb.quesion }
-                                               select new { label = fb.label, quesion = fb.quesion, Count = (fb.Count + fh.Count) })
-                                   .ToList();
-                    }
-
-                    var firstBucketsCC = firstTotalAttempats.GroupBy(n => new { questionId = n.quesion, participantId = n.label })
-                            .Select(n => new
-                            {
-                                label = n.Key.participantId,
-                                quesion = n.Key.questionId,
-                                Count = n.Count()
-                            }).OrderByDescending(x => x.Count).ToList();
-
-                    var firstBucketsC = firstTotalAttempats.GroupBy(n => new { n.Count })
-                            .Select(n => new
-                            {
-                                label = n.Key.Count,
-                                Count = n.Count()
-                            }).OrderByDescending(x => x.Count).Take(5).ToList();
-
-
-                    var result1 = (from fh in firstHeaderItem
-                                   join fb in firstBuckets
-                                    on new { fh.label, fh.quesion } equals new { fb.label, fb.quesion }
-                                   select new { participantId = fb.label, questionId = fb.quesion, Count = (fb.Count + fh.Count) })
-                                   .ToList();
-
-
-                    var firstBucketTotalNoOfAttempts = result1.GroupBy(n => new { n.Count })
-                            .Select(n => new
-                            {
-                                label = n.Key.Count,
-                                Count = n.Count()
-                            }).OrderByDescending(x => x.Count).Take(5).ToList();
+                    firstTotalAttempats = firstHeaderItem;
                 }
+                else if (firstTotalAttempats != null && firstTotalAttempats.Count > 0 && (firstHeaderItem != null && firstHeaderItem.Count > 0))
+                {
+                    firstTotalAttempats = (from fh in firstHeaderItem
+                                           join fb in firstBucketCounts
+                                            on new { fh.label, fh.quesion } equals new { fb.label, fb.quesion }
+                                           select new { label = fb.label, quesion = fb.quesion, Count = (fb.Count + fh.Count) })
+                               .ToList();
+                }
+
+                var firstBucketsAttempts = firstTotalAttempats.GroupBy(n => new { n.Count })
+                        .Select(n => new
+                        {
+                            label = n.Key.Count,
+                            Count = n.Count()
+                        }).OrderByDescending(x => x.Count).Take(5).ToList();
+
+                foreach (var bucket in firstBucketsAttempts)
+                {
+                    firstBucketTotalAttempts.Add(bucket.label.ToString(), bucket.Count);
+                }
+                #endregion First Bucket Attempts
+
+                #region Second Bucket Attempts
+
+                var secondHeaderItem = secondHeaderItems.GroupBy(n => new { questionId = n.questionId, participantId = n.participantId })
+                            .Select(n => new
+                            {
+                                label = n.Key.participantId,
+                                quesion = n.Key.questionId,
+                                Count = n.Count()
+                            }).OrderByDescending(x => x.Count).ToList();
+
+
+                var secondBucketCounts = incorrectTagsDNDBuckets.Where(x => x.bucketNumber == 2).GroupBy(n => new { questionId = n.questionId, participantId = n.participantId })
+                        .Select(n => new
+                        {
+                            label = n.Key.participantId,
+                            quesion = n.Key.questionId,
+                            Count = n.Count()
+                        }).OrderByDescending(x => x.Count).ToList();
+
+                var secondTotalAttempats = secondBucketCounts;
+                if ((secondTotalAttempats == null || secondTotalAttempats.Count == 0) && (secondHeaderItem != null && secondHeaderItem.Count > 0))
+                {
+                    secondTotalAttempats = secondHeaderItem;
+                }
+                else if (secondTotalAttempats != null && secondTotalAttempats.Count > 0 && (secondHeaderItem != null && secondHeaderItem.Count > 0))
+                {
+                    secondTotalAttempats = (from fh in secondHeaderItem
+                                            join fb in secondBucketCounts
+                                            on new { fh.label, fh.quesion } equals new { fb.label, fb.quesion }
+                                            select new { label = fb.label, quesion = fb.quesion, Count = (fb.Count + fh.Count) })
+                               .ToList();
+                }
+
+                var secondBucketsAttempts = secondTotalAttempats.GroupBy(n => new { n.Count })
+                        .Select(n => new
+                        {
+                            label = n.Key.Count,
+                            Count = n.Count()
+                        }).OrderByDescending(x => x.Count).Take(5).ToList();
+
+                foreach (var bucket in secondBucketsAttempts)
+                {
+                    secondBucketTotalAttempts.Add(bucket.label.ToString(), bucket.Count);
+                }
+                #endregion Second Bucket Attempts
+
+                #region Thirds Bucket Attempts
+
+                var thirdHeaderItem = thirdHeaderItems.GroupBy(n => new { questionId = n.questionId, participantId = n.participantId })
+                            .Select(n => new
+                            {
+                                label = n.Key.participantId,
+                                quesion = n.Key.questionId,
+                                Count = n.Count()
+                            }).OrderByDescending(x => x.Count).ToList();
+
+
+                var thirdBucketCounts = incorrectTagsDNDBuckets.Where(x => x.bucketNumber == 3).GroupBy(n => new { questionId = n.questionId, participantId = n.participantId })
+                        .Select(n => new
+                        {
+                            label = n.Key.participantId,
+                            quesion = n.Key.questionId,
+                            Count = n.Count()
+                        }).OrderByDescending(x => x.Count).ToList();
+
+                var thirdTotalAttempats = thirdBucketCounts;
+                if ((thirdTotalAttempats == null || thirdTotalAttempats.Count == 0) && (thirdHeaderItem != null && thirdHeaderItem.Count > 0))
+                {
+                    thirdTotalAttempats = thirdHeaderItem;
+                }
+                else if (thirdTotalAttempats != null && thirdTotalAttempats.Count > 0 && (thirdHeaderItem != null && thirdHeaderItem.Count > 0))
+                {
+                    thirdTotalAttempats = (from fh in thirdHeaderItem
+                                           join fb in thirdBucketCounts
+                                           on new { fh.label, fh.quesion } equals new { fb.label, fb.quesion }
+                                           select new { label = fb.label, quesion = fb.quesion, Count = (fb.Count + fh.Count) })
+                               .ToList();
+                }
+
+                var thirdBucketsAttempts = thirdTotalAttempats.GroupBy(n => new { n.Count })
+                        .Select(n => new
+                        {
+                            label = n.Key.Count,
+                            Count = n.Count()
+                        }).OrderByDescending(x => x.Count).Take(5).ToList();
+
+                foreach (var bucket in thirdBucketsAttempts)
+                {
+                    thirdBucketTotalAttempts.Add(bucket.label.ToString(), bucket.Count);
+                }
+                #endregion Third Bucket Attempts
+
+                #region Fourth Bucket Attempts
+                var fourthHeaderItem = fourthHeaderItems.GroupBy(n => new { questionId = n.questionId, participantId = n.participantId })
+                            .Select(n => new
+                            {
+                                label = n.Key.participantId,
+                                quesion = n.Key.questionId,
+                                Count = n.Count()
+                            }).OrderByDescending(x => x.Count).ToList();
+
+
+                var fourthBucketCounts = incorrectTagsDNDBuckets.Where(x => x.bucketNumber == 4).GroupBy(n => new { questionId = n.questionId, participantId = n.participantId })
+                        .Select(n => new
+                        {
+                            label = n.Key.participantId,
+                            quesion = n.Key.questionId,
+                            Count = n.Count()
+                        }).OrderByDescending(x => x.Count).ToList();
+
+                var fourthTotalAttempats = fourthBucketCounts;
+                if ((fourthTotalAttempats == null || fourthTotalAttempats.Count == 0) && (fourthHeaderItem != null && fourthHeaderItem.Count > 0))
+                {
+                    fourthTotalAttempats = fourthHeaderItem;
+                }
+                else if (fourthTotalAttempats != null && fourthTotalAttempats.Count > 0 && (fourthHeaderItem != null && fourthHeaderItem.Count > 0))
+                {
+                    fourthTotalAttempats = (from fh in fourthHeaderItem
+                                            join fb in fourthBucketCounts
+                                            on new { fh.label, fh.quesion } equals new { fb.label, fb.quesion }
+                                            select new { label = fb.label, quesion = fb.quesion, Count = (fb.Count + fh.Count) })
+                               .ToList();
+                }
+
+                var fourthBucketsAttempts = fourthTotalAttempats.GroupBy(n => new { n.Count })
+                        .Select(n => new
+                        {
+                            label = n.Key.Count,
+                            Count = n.Count()
+                        }).OrderByDescending(x => x.Count).Take(5).ToList();
+
+                foreach (var bucket in fourthBucketsAttempts)
+                {
+                    fourthBucketTotalAttempts.Add(bucket.label.ToString(), bucket.Count);
+                }
+                #endregion Fourth Bucket Attempts
 
                 if (incorrectTagsDNDBuckets != null && incorrectTagsDNDBuckets.Count > 0)
                 {
-                    var ss = incorrectTagsDNDBuckets.Where(x => x.bucketNumber == 1).ToList();
-                    var firstBucketsCC = incorrectTagsDNDBuckets.Where(x => x.bucketNumber == 1).GroupBy(n => new { questionId = n.questionId, participantId = n.participantId })
-                            .Select(n => new
-                            {
-                                label = n.Key.participantId,
-                                quesion = n.Key.questionId,
-                                Count = n.Count()
-                            }).OrderByDescending(x => x.Count).ToList();
-
-                    var firstBucketsC = firstBucketsCC.GroupBy(n => new { n.Count })
-                            .Select(n => new
-                            {
-                                label = n.Key.Count,
-                                Count = n.Count()
-                            }).OrderByDescending(x => x.Count).Take(5).ToList();
-
-
-
+                    #region Buckets Common Mistakes
                     var firstBuckets = incorrectTagsDNDBuckets.Where(x => x.bucketNumber == 1).GroupBy(n => new { n.randomizedSequenceId })
                             .Select(n => new
                             {
@@ -515,8 +619,9 @@ public class ResultsService
                     {
                         fourthBucketMistakes.Add(bucket.label.ToString(), bucket.Count);
                     }
+                    #endregion Buckets Common Mistakes
 
-
+                    #region Buckets First Mistake
 
                     var firstmistake = incorrectTagsDNDBuckets.Where(x => x.bucketNumber == 1).ToList();
 
@@ -541,9 +646,12 @@ public class ResultsService
                     var fourthSeqID = firstmistake != null && firstmistake.Count > 0 ? firstmistake[0].randomizedSequenceId : 0;
                     var fourthcount = firstmistake != null && firstmistake.Count > 0 ? firstmistake.Where(x => x.randomizedSequenceId == fourthSeqID).Count() : 0;
                     fourthBucketFirstMistakes.Add(fourthSeqID.ToString(), fourthcount);
+                    #endregion Buckets First Mistake
                 }
 
+                #region Buckets Fields
 
+                
                 dynamic questionFields = new
                 {
                     score = qmaxScore,
@@ -595,25 +703,27 @@ public class ResultsService
                     },
                     firstBucketTotalNumOfAttempts = new
                     {
-                        label = new[] { "" },
-                        data = new[] { "" },
+                        label = firstBucketTotalAttempts != null && firstBucketTotalAttempts.Count > 0 ? firstBucketTotalAttempts.Keys.ToArray() : null,
+                        data = firstBucketTotalAttempts != null && firstBucketTotalAttempts.Count > 0 ? firstBucketTotalAttempts.Values.ToArray() : null,
                     },
                     secondBucketTotalNumOfAttempts = new
                     {
-                        label = new[] { "" },
-                        data = new[] { "" },
+                        label = secondBucketTotalAttempts != null && secondBucketTotalAttempts.Count > 0 ? secondBucketTotalAttempts.Keys.ToArray() : null,
+                        data = secondBucketTotalAttempts != null && secondBucketTotalAttempts.Count > 0 ? secondBucketTotalAttempts.Values.ToArray() : null,
                     },
                     thirdBucketTotalNumOfAttempts = new
                     {
-                        label = new[] { "" },
-                        data = new[] { "" },
+                        label = thirdBucketTotalAttempts != null && thirdBucketTotalAttempts.Count > 0 ? thirdBucketTotalAttempts.Keys.ToArray() : null,
+                        data = thirdBucketTotalAttempts != null && thirdBucketTotalAttempts.Count > 0 ? thirdBucketTotalAttempts.Values.ToArray() : null,
                     },
                     fourthBucketTotalNumOfAttempts = new
                     {
-                        label = new[] { "" },
-                        data = new[] { "" },
+                        label = fourthBucketTotalAttempts != null && fourthBucketTotalAttempts.Count > 0 ? fourthBucketTotalAttempts.Keys.ToArray() : null,
+                        data = fourthBucketTotalAttempts != null && fourthBucketTotalAttempts.Count > 0 ? fourthBucketTotalAttempts.Values.ToArray() : null,
                     }
                 };
+                #endregion Buckets Fields
+
                 questions.Add(questionFields);
             }
 
