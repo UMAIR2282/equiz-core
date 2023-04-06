@@ -1,6 +1,7 @@
 ﻿using ClosedXML.Excel;
 using EQuiz.BAL.Services;
 using EQuiz.BAL.Utils;
+using EQuiz.DAL.Models;
 using EQuiz.Objects;
 using EQuiz.StringHelper;
 using EQuiz.Utility;
@@ -39,8 +40,8 @@ namespace EQuiz.Controllers
 
         [HttpGet]
         [Route("cms/visualization/{token}")]
-        //[Authorize(Roles = "Participant,Tester")]
-        public async Task<IActionResult> CMSVisualization(string token="se335")
+        [Authorize(Roles = "Participant,Tester")]
+        public async Task<IActionResult> CMSVisualization(string token)
         {
             var response = await ResultsService.GetVisualizationResults(_testsService, token);
 
@@ -106,7 +107,7 @@ namespace EQuiz.Controllers
 
         [HttpGet]
         [Route("cms/test/result/{token}")]
-        //[Authorize(Roles = "Administrator,Teacher")]
+        [Authorize(Roles = "Administrator,Teacher")]
         public async Task<IActionResult> GetTestResult(string token)
         {
             try
@@ -117,7 +118,8 @@ namespace EQuiz.Controllers
                 {
                     if (item != null && item?.isFinished == false && item?.additionalDetails?.deadline?.dateTime != null && item?.additionalDetails?.deadline?.dateTime <= DateTime.Now)
                     {
-                        var testItem = BAL.Utils.CommonFunctions.CalculateFinalScore(item, item);
+                        item.questions = CommonFunctions.QuestionsForceSubmission(item.questions);
+                        var testItem = CommonFunctions.CalculateFinalScore(item, item);
                         testItem.isFinished = true;
                         await _testsService.UpsertUserTestAsync(testItem);
                     }
@@ -259,7 +261,7 @@ namespace EQuiz.Controllers
 
                 foreach (var item in questionsGroup)
                 {
-                    string WorksheetTitle = "Results-" + item.interfaceTag;
+                    string WorksheetTitle = "Results-" + item.SequenceId;
 
 
                     workbook.AddWorksheet(WorksheetTitle);

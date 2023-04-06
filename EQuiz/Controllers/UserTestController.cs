@@ -390,70 +390,7 @@ namespace EQuiz.Controllers
                     {
                         response.isFinished = true;
                         response.finishedOn = DateTime.UtcNow;
-
-                        foreach (var item in response.questions)
-                        {
-                            if (item.interfaceTag == InterfaceTags.Selector)
-                            {
-                                item.answer = string.Empty;
-                            }
-                            else if (item.interfaceTag == InterfaceTags.Gamification)
-                            {
-                                item.answer = string.Empty;
-                            }
-                            else if (item.interfaceTag == InterfaceTags.Rhymification)
-                            {
-                                foreach (var ans in item.answers)
-                                {
-                                    ans.chosenAnswer = "UnAttempted";
-                                }
-                            }
-                            else if (item.interfaceTag == InterfaceTags.Doppler)
-                            {
-                                List<UserUnAttemptedTagsDNDPlain> userUnAttemptedTagsDNDPlains = new List<UserUnAttemptedTagsDNDPlain>();
-                                UserUnAttemptedTagsDNDPlain userUnAttemptedTagsDNDPlain = new UserUnAttemptedTagsDNDPlain();
-                                foreach (var targetItem in item.targetItems)
-                                {
-                                    userUnAttemptedTagsDNDPlain.randomizedSequenceId = targetItem.sequenceId;
-                                    userUnAttemptedTagsDNDPlains.Add(userUnAttemptedTagsDNDPlain);
-                                }
-                                item.unAttemptedTagsDNDPlain = userUnAttemptedTagsDNDPlains;
-                                item.targetTag = null;
-                                item.incorrectTagsDNDPlain = null;
-                            }
-                            else if (item.interfaceTag == InterfaceTags.Buckets)
-                            {
-                                List<unAttemptedTagsDNDBucket> unAttemptedTagsDNDBuckets = new List<unAttemptedTagsDNDBucket>();
-                                unAttemptedTagsDNDBucket unAttemptedTagsDNDBucket = new unAttemptedTagsDNDBucket();
-                                foreach (var headerItems in item.firstHeaderItems)
-                                {
-                                    unAttemptedTagsDNDBucket.randomizedSequenceId = headerItems.sequenceId;
-                                    unAttemptedTagsDNDBuckets.Add(unAttemptedTagsDNDBucket);
-                                }
-                                foreach (var headerItems in item.secondHeaderItems)
-                                {
-                                    unAttemptedTagsDNDBucket.randomizedSequenceId = headerItems.sequenceId;
-                                    unAttemptedTagsDNDBuckets.Add(unAttemptedTagsDNDBucket);
-                                }
-                                foreach (var headerItems in item.thirdHeaderItems)
-                                {
-                                    unAttemptedTagsDNDBucket.randomizedSequenceId = headerItems.sequenceId;
-                                    unAttemptedTagsDNDBuckets.Add(unAttemptedTagsDNDBucket);
-                                }
-                                foreach (var headerItems in item.fourthHeaderItems)
-                                {
-                                    unAttemptedTagsDNDBucket.randomizedSequenceId = headerItems.sequenceId;
-                                    unAttemptedTagsDNDBuckets.Add(unAttemptedTagsDNDBucket);
-                                }
-                                foreach (var headerItems in item.incorrectHeaderItems)
-                                {
-                                    unAttemptedTagsDNDBucket.randomizedSequenceId = headerItems.sequenceId;
-                                    unAttemptedTagsDNDBuckets.Add(unAttemptedTagsDNDBucket);
-                                }
-
-                                item.unAttemptedTagsDNDBucket = unAttemptedTagsDNDBuckets;
-                            }
-                        }
+                        response.questions = CommonFunctions.QuestionsForceSubmission(response.questions);
                     }
 
                     if (response != null && response.isFinished == true)

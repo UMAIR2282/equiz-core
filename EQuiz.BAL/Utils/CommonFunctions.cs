@@ -8,7 +8,7 @@ namespace EQuiz.BAL.Utils
 {
     public static class CommonFunctions
     {
-        public static readonly ILogger _logger;
+        //public static readonly ILogger _logger;
 
         public static UserTest CalculateFinalScore(UserTest response, UserTest userTest)
         {
@@ -16,7 +16,7 @@ namespace EQuiz.BAL.Utils
             {
                 List<UserTestQuestion> userTestQuestions = new List<UserTestQuestion>();
 
-                _logger.LogInformation("CalculateFinalScore response:: " + response + " ::UserTest:: " + userTest);
+                //_logger.LogInformation("CalculateFinalScore response:: " + response + " ::UserTest:: " + userTest);
                 foreach (var item in response.questions)
                 {
                     UserTestQuestion userTestQuestion = new UserTestQuestion();
@@ -64,7 +64,7 @@ namespace EQuiz.BAL.Utils
             }
             catch (Exception ex)
             {
-                _logger.LogInformation("CalculateFinalScore Exception:: " + ex.StackTrace);
+                //_logger.LogInformation("CalculateFinalScore Exception:: " + ex.StackTrace);
                 return response;
             }
         }
@@ -73,7 +73,7 @@ namespace EQuiz.BAL.Utils
         {
             if (!string.IsNullOrWhiteSpace(item.answer))
             {
-                _logger.LogInformation("CalculateFinalScore Selector Answer:: " + item.answer);
+                //_logger.LogInformation("CalculateFinalScore Selector Answer:: " + item.answer);
 
                 item.totalNoOfAttempts = (question.totalNoOfAttempts != null ? question.totalNoOfAttempts : 0) + 1;
             }
@@ -96,7 +96,7 @@ namespace EQuiz.BAL.Utils
 
         public static UserTestQuestion GamificationScoreCalculation(UserTestQuestion item, UserTestQuestion question)
         {
-            _logger.LogInformation("CalculateFinalScore Gamification Answer:: " + item.answer);
+            //_logger.LogInformation("CalculateFinalScore Gamification Answer:: " + item.answer);
             var incorrect = item.attemptedChoices != null && item.attemptedChoices.Count > 0 ? item.attemptedChoices.Count : 0;
             var sdpia = question.score * (20 / 100);
             decimal score = 0;
@@ -114,11 +114,9 @@ namespace EQuiz.BAL.Utils
             {
                 item.isCorrect = true;
             }
-            if (incorrect > 0)
-            {
 
-                item.totalNoOfAttempts = !string.IsNullOrWhiteSpace(item.answer) ? item.attemptedChoices.Count + 1 : item.attemptedChoices.Count;
-            }
+            item.totalNoOfAttempts = !string.IsNullOrWhiteSpace(item.answer) ? item.attemptedChoices.Count + 1 : item.attemptedChoices.Count;
+            
             if (string.IsNullOrWhiteSpace(question.firstWrongAttempt))
             {
                 item.firstWrongAttempt = item.attemptedChoices.Count > 0 ? item.attemptedChoices.FirstOrDefault().item : "";
@@ -137,11 +135,10 @@ namespace EQuiz.BAL.Utils
                 if (givenanswer != null && !string.IsNullOrWhiteSpace(givenanswer.chosenAnswer))
                 {
                     pair.hasAnswered = true;
-
                     item.totalNoOfAttempts = (question.totalNoOfAttempts != null ? question.totalNoOfAttempts : 0) + 1;
                     item.answer = GetBool(givenanswer.chosenAnswer.ToLower()).ToString();
 
-                    _logger.LogInformation("CalculateFinalScore Rhymification Answer:: " + item.answer + " ::Pair SequenceID:: " + pair.sequenceId);
+                    //_logger.LogInformation("CalculateFinalScore Rhymification Answer:: " + item.answer + " ::Pair SequenceID:: " + pair.sequenceId);
                 }
                 if (givenanswer != null && quesPair.isRhymed == GetBool(givenanswer.chosenAnswer.ToLower()))
                 {
@@ -178,7 +175,7 @@ namespace EQuiz.BAL.Utils
             {
                 item.isCorrect = true;
             }
-            if (incorrectAttempt > 0 || (item.targetItems != null && item.targetItems.Count > 0))
+            if ((item.incorrectTagsDNDPlain != null && item.incorrectTagsDNDPlain.Count > 0) || (item.targetItems != null && item.targetItems.Count > 0))
             {
                 item.totalNoOfAttempts = question.incorrectTagsDNDPlain.Count + item.targetItems.Count;
             }
@@ -226,7 +223,7 @@ namespace EQuiz.BAL.Utils
                 foreach (var bucket in item.incorrectTagsDNDBucket)
                 {
                     var attemps = bucketAttemptsCount.Where(x => x.bucketNumber == bucket.bucketNumber).FirstOrDefault().totalAttempts;
-                    bucket.totalNoOfAttempts= attemps;
+                    bucket.totalNoOfAttempts = attemps;
                 }
             }
             if (string.IsNullOrWhiteSpace(question.firstWrongAttempt) && string.IsNullOrWhiteSpace(item.firstWrongAttempt))
@@ -274,6 +271,74 @@ namespace EQuiz.BAL.Utils
             return condition()
                 ? thenPath(elements)
                 : elsePath(elements);
+        }
+
+        public static List<UserTestQuestion> QuestionsForceSubmission(List<UserTestQuestion> questions)
+        {
+            foreach (var itemQuestion in questions)
+            {
+                if (itemQuestion.interfaceTag == InterfaceTags.Selector)
+                {
+                    itemQuestion.answer = string.Empty;
+                }
+                else if (itemQuestion.interfaceTag == InterfaceTags.Gamification)
+                {
+                    itemQuestion.answer = string.Empty;
+                }
+                else if (itemQuestion.interfaceTag == InterfaceTags.Rhymification)
+                {
+                    foreach (var ans in itemQuestion.answers)
+                    {
+                        ans.chosenAnswer = "UnAttempted";
+                    }
+                }
+                else if (itemQuestion.interfaceTag == InterfaceTags.Doppler)
+                {
+                    List<UserUnAttemptedTagsDNDPlain> userUnAttemptedTagsDNDPlains = new List<UserUnAttemptedTagsDNDPlain>();
+                    UserUnAttemptedTagsDNDPlain userUnAttemptedTagsDNDPlain = new UserUnAttemptedTagsDNDPlain();
+                    foreach (var targetItem in itemQuestion.targetItems)
+                    {
+                        userUnAttemptedTagsDNDPlain.randomizedSequenceId = targetItem.sequenceId;
+                        userUnAttemptedTagsDNDPlains.Add(userUnAttemptedTagsDNDPlain);
+                    }
+                    itemQuestion.unAttemptedTagsDNDPlain = userUnAttemptedTagsDNDPlains;
+                    itemQuestion.targetTag = null;
+                    itemQuestion.incorrectTagsDNDPlain = null;
+                }
+                else if (itemQuestion.interfaceTag == InterfaceTags.Buckets)
+                {
+                    List<unAttemptedTagsDNDBucket> unAttemptedTagsDNDBuckets = new List<unAttemptedTagsDNDBucket>();
+                    unAttemptedTagsDNDBucket unAttemptedTagsDNDBucket = new unAttemptedTagsDNDBucket();
+                    foreach (var headerItems in itemQuestion.firstHeaderItems)
+                    {
+                        unAttemptedTagsDNDBucket.randomizedSequenceId = headerItems.sequenceId;
+                        unAttemptedTagsDNDBuckets.Add(unAttemptedTagsDNDBucket);
+                    }
+                    foreach (var headerItems in itemQuestion.secondHeaderItems)
+                    {
+                        unAttemptedTagsDNDBucket.randomizedSequenceId = headerItems.sequenceId;
+                        unAttemptedTagsDNDBuckets.Add(unAttemptedTagsDNDBucket);
+                    }
+                    foreach (var headerItems in itemQuestion.thirdHeaderItems)
+                    {
+                        unAttemptedTagsDNDBucket.randomizedSequenceId = headerItems.sequenceId;
+                        unAttemptedTagsDNDBuckets.Add(unAttemptedTagsDNDBucket);
+                    }
+                    foreach (var headerItems in itemQuestion.fourthHeaderItems)
+                    {
+                        unAttemptedTagsDNDBucket.randomizedSequenceId = headerItems.sequenceId;
+                        unAttemptedTagsDNDBuckets.Add(unAttemptedTagsDNDBucket);
+                    }
+                    foreach (var headerItems in itemQuestion.incorrectHeaderItems)
+                    {
+                        unAttemptedTagsDNDBucket.randomizedSequenceId = headerItems.sequenceId;
+                        unAttemptedTagsDNDBuckets.Add(unAttemptedTagsDNDBucket);
+                    }
+
+                    itemQuestion.unAttemptedTagsDNDBucket = unAttemptedTagsDNDBuckets;
+                }
+            }
+            return questions;
         }
     }
 }
