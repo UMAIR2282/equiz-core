@@ -215,49 +215,55 @@ namespace EQuiz.Controllers
                 workbook.AddWorksheet(WorksheetTestDetails);
                 var td = workbook.Worksheet(WorksheetTestDetails);
 
+                int rowNo = 1;
+                td.Cell(rowNo, 1).SetValue("Name");
+                td.Cell(rowNo, 2).SetValue("Token");
+                td.Cell(rowNo, 3).SetValue("Finished On");
+                td.Cell(rowNo, 4).SetValue("Last Modified On");
+                td.Cell(rowNo, 5).SetValue("Randomize Questions?");
+                td.Cell(rowNo, 6).SetValue("Randomize Choices?");
+                td.Cell(rowNo, 7).SetValue("Replay Sound Limit");
+                td.Cell(rowNo, 8).SetValue("Is Unlimited Replay?");
+                td.Cell(rowNo, 9).SetValue("Deadline");
+                td.Cell(rowNo, 10).SetValue("Deadline Enabled?");
+                td.Cell(rowNo, 11).SetValue("Timer Minutes");
+                td.Cell(rowNo, 12).SetValue("Time Seconds");
 
-                td.Cell(1, 1).SetValue("Name");
-                td.Cell(1, 2).SetValue("Token");
-                td.Cell(1, 3).SetValue("Finished On");
-                td.Cell(1, 4).SetValue("Last Modified On");
-                td.Cell(1, 5).SetValue("Randomize Questions?");
-                td.Cell(1, 6).SetValue("Randomize Choices?");
-                td.Cell(1, 7).SetValue("Replay Sound Limit");
-                td.Cell(1, 8).SetValue("Is Unlimited Replay?");
-                td.Cell(1, 9).SetValue("Deadline");
-                td.Cell(1, 10).SetValue("Deadline Enabled?");
-                td.Cell(1, 11).SetValue("Timer Minutes");
-                td.Cell(1, 12).SetValue("Time Seconds");
+                rowNo = rowNo + 1;
+                foreach (var item in lstTestResult)
+                {
+                    td.Cell(rowNo, 1).SetValue(test.name);
+                    td.Cell(rowNo, 2).SetValue(test.token);
+                    td.Cell(rowNo, 3).SetValue(test.finishedOn.ToString("o"));
+                    td.Cell(rowNo, 4).SetValue(test.lastModifiedDate.ToString("o"));
+                    td.Cell(rowNo, 5).SetValue(test.additionalDetails.isRandomizeQuestions);
+                    td.Cell(rowNo, 6).SetValue(test.additionalDetails.isRandomizeChoices);
+                    td.Cell(rowNo, 7).SetValue(test.additionalDetails.replaySoundLimit);
+                    td.Cell(rowNo, 8).SetValue(test.additionalDetails.isUnlimitedReplay);
+                    td.Cell(rowNo, 9).SetValue(test.additionalDetails.deadline.dateTime.ToString("o"));
+                    td.Cell(rowNo, 10).SetValue(test.additionalDetails.deadline.isEnabled);
+                    td.Cell(rowNo, 11).SetValue(test.additionalDetails.timer.minutes);
+                    td.Cell(rowNo, 12).SetValue(test.additionalDetails.timer.seconds);
+                    rowNo = rowNo + 1;
+                }
 
+                rowNo = rowNo + 1;
+                td.Cell(rowNo, 1).SetValue("Question Title");
+                td.Cell(rowNo, 2).SetValue("Sequence No");
 
-                td.Cell(2, 1).SetValue(test.name);
-                td.Cell(2, 2).SetValue(test.token);
-                td.Cell(2, 3).SetValue(test.finishedOn.ToString("o"));
-                td.Cell(2, 4).SetValue(test.lastModifiedDate.ToString("o"));
-                td.Cell(2, 5).SetValue(test.additionalDetails.isRandomizeQuestions);
-                td.Cell(2, 6).SetValue(test.additionalDetails.isRandomizeChoices);
-                td.Cell(2, 7).SetValue(test.additionalDetails.replaySoundLimit);
-                td.Cell(2, 8).SetValue(test.additionalDetails.isUnlimitedReplay);
+                td.Row(rowNo).Style.Font.Bold = true;
 
-                td.Cell(2, 9).SetValue(test.additionalDetails.deadline.dateTime.ToString("o"));
-                td.Cell(2, 10).SetValue(test.additionalDetails.deadline.isEnabled);
-                td.Cell(2, 11).SetValue(test.additionalDetails.timer.minutes);
-                td.Cell(2, 12).SetValue(test.additionalDetails.timer.seconds);
-
-                td.Cell(4, 1).SetValue("Question Title");
-                td.Cell(4, 2).SetValue("Sequence No");
-
-                int xx = 5;
+                rowNo = rowNo + 1;
                 foreach (var item in questionTitlesGroup)
                 {
-                    td.Cell(xx, 1).SetValue(item.QuestionTitle);
-                    td.Cell(xx, 2).SetValue(item.SequenceId);
-                    xx = xx + 1;
+                    td.Cell(rowNo, 1).SetValue(item.QuestionTitle);
+                    td.Cell(rowNo, 2).SetValue(item.SequenceId);
+                    rowNo = rowNo + 1;
                 }
 
                 td.Columns().AdjustToContents();
                 td.Row(1).Style.Font.Bold = true;
-                td.Row(4).Style.Font.Bold = true;
+                
 
                 foreach (var item in questionsGroup)
                 {
