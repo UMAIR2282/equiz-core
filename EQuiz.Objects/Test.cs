@@ -88,6 +88,13 @@ namespace EQuiz.Objects
         Buckets = 4
     }
 
+    public enum pairAnswers
+    {
+        Yes,
+        No,
+        UnAttempted
+    }
+
     public class Question
     {
         public string? Id { get; set; }

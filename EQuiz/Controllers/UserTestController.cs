@@ -252,6 +252,11 @@ namespace EQuiz.Controllers
                                 .OrderByDescending(m => m.RandomId)
                                 .Select(m => m.Model).ToList();
                             item.fourthHeaderItems = fourthHeaderItems;
+
+                            var incorrectHeaderItems = item.incorrectHeaderItems.Select(m => new { Model = m, RandomId = Guid.NewGuid() })
+                                .OrderByDescending(m => m.RandomId)
+                                .Select(m => m.Model).ToList();
+                            item.incorrectHeaderItems = incorrectHeaderItems;
                         }
 
 

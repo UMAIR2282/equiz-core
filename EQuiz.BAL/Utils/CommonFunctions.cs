@@ -8,15 +8,18 @@ namespace EQuiz.BAL.Utils
 {
     public static class CommonFunctions
     {
-        //public static readonly ILogger _logger;
-
+        
+        /// <summary>
+        /// Function to calculate scores against user response
+        /// </summary>
+        /// <param name="response"></param>
+        /// <param name="userTest"></param>
+        /// <returns></returns>
         public static UserTest CalculateFinalScore(UserTest response, UserTest userTest)
         {
             try
             {
                 List<UserTestQuestion> userTestQuestions = new List<UserTestQuestion>();
-
-                //_logger.LogInformation("CalculateFinalScore response:: " + response + " ::UserTest:: " + userTest);
                 foreach (var item in response.questions)
                 {
                     UserTestQuestion userTestQuestion = new UserTestQuestion();
@@ -64,17 +67,21 @@ namespace EQuiz.BAL.Utils
             }
             catch (Exception ex)
             {
-                //_logger.LogInformation("CalculateFinalScore Exception:: " + ex.StackTrace);
+                var msg = ex.Message;
                 return response;
             }
         }
 
+        /// <summary>
+        /// Function to calculate score against Selector Type Questions from user response
+        /// </summary>
+        /// <param name="response"></param>
+        /// <param name="userTest"></param>
+        /// <returns></returns>
         public static UserTestQuestion SelectorScoreCalculation(UserTestQuestion item, UserTestQuestion question)
         {
             if (!string.IsNullOrWhiteSpace(item.answer))
             {
-                //_logger.LogInformation("CalculateFinalScore Selector Answer:: " + item.answer);
-
                 item.totalNoOfAttempts = (question.totalNoOfAttempts != null ? question.totalNoOfAttempts : 0) + 1;
             }
             if (!string.IsNullOrWhiteSpace(question.wordItem.name) && item.answer == question.wordItem.name.ToCharArray()[0].ToString())
@@ -94,9 +101,14 @@ namespace EQuiz.BAL.Utils
             return item;
         }
 
+        /// <summary>
+        /// Function to calculate score against Gamification Type Questions from user response
+        /// </summary>
+        /// <param name="response"></param>
+        /// <param name="userTest"></param>
+        /// <returns></returns>
         public static UserTestQuestion GamificationScoreCalculation(UserTestQuestion item, UserTestQuestion question)
         {
-            //_logger.LogInformation("CalculateFinalScore Gamification Answer:: " + item.answer);
             var incorrect = item.attemptedChoices != null && item.attemptedChoices.Count > 0 ? item.attemptedChoices.Count : 0;
             var sdpia = question.score * (20 / 100);
             decimal score = 0;
@@ -116,7 +128,7 @@ namespace EQuiz.BAL.Utils
             }
 
             item.totalNoOfAttempts = !string.IsNullOrWhiteSpace(item.answer) ? item.attemptedChoices.Count + 1 : item.attemptedChoices.Count;
-            
+
             if (string.IsNullOrWhiteSpace(question.firstWrongAttempt))
             {
                 item.firstWrongAttempt = item.attemptedChoices.Count > 0 ? item.attemptedChoices.FirstOrDefault().item : "";
@@ -124,6 +136,12 @@ namespace EQuiz.BAL.Utils
             return item;
         }
 
+        /// <summary>
+        /// Function to calculate score against Rhymification Type Questions from user response
+        /// </summary>
+        /// <param name="response"></param>
+        /// <param name="userTest"></param>
+        /// <returns></returns>
         public static UserTestQuestion RhymificationScoreCalculation(UserTestQuestion item, UserTestQuestion question)
         {
             var correctAnsCount = 0;
@@ -137,8 +155,6 @@ namespace EQuiz.BAL.Utils
                     pair.hasAnswered = true;
                     item.totalNoOfAttempts = (question.totalNoOfAttempts != null ? question.totalNoOfAttempts : 0) + 1;
                     item.answer = GetBool(givenanswer.chosenAnswer.ToLower()).ToString();
-
-                    //_logger.LogInformation("CalculateFinalScore Rhymification Answer:: " + item.answer + " ::Pair SequenceID:: " + pair.sequenceId);
                 }
                 if (givenanswer != null && quesPair.isRhymed == GetBool(givenanswer.chosenAnswer.ToLower()))
                 {
@@ -153,7 +169,6 @@ namespace EQuiz.BAL.Utils
                     {
                         item.firstWrongAttempt = GetBool(givenanswer.chosenAnswer.ToLower()).ToString();
                     }
-                    //item.isCorrect = false;
                 }
             }
             if (correctAnsCount == question.pairs.Count)
@@ -165,6 +180,12 @@ namespace EQuiz.BAL.Utils
             return item;
         }
 
+        /// <summary>
+        /// Function to calculate score against Doppler Type Questions from user response
+        /// </summary>
+        /// <param name="response"></param>
+        /// <param name="userTest"></param>
+        /// <returns></returns>
         public static UserTestQuestion DopplerScoreCalculation(UserTestQuestion item, UserTestQuestion question)
         {
             var incorrectAttempt = item.incorrectTagsDNDPlain != null && item.incorrectTagsDNDPlain.Count > 0 ? item.incorrectTagsDNDPlain.Count : 0;
@@ -182,11 +203,21 @@ namespace EQuiz.BAL.Utils
 
             if (string.IsNullOrWhiteSpace(question.firstWrongAttempt) && string.IsNullOrWhiteSpace(item.firstWrongAttempt))
             {
-                item.firstWrongAttempt = item.incorrectTagsDNDPlain.FirstOrDefault().randomizedSequenceId.ToString();
+                //logic to get targetItem name on the basis of randomizedSeqId from incorrectTagsDNDPlain Object for firstWrongAttempt
+                var randomizeSequenceId = item.incorrectTagsDNDPlain.FirstOrDefault().randomizedSequenceId;
+                var targetItem = item.targetItems.Where(x => x.sequenceId == randomizeSequenceId).FirstOrDefault();
+                var name = targetItem != null && !string.IsNullOrWhiteSpace(targetItem.name) ? targetItem.name : "";
+                item.firstWrongAttempt = name;
             }
             return item;
         }
 
+        /// <summary>
+        /// Function to calculate score against Buckets Type Questions from user response
+        /// </summary>
+        /// <param name="response"></param>
+        /// <param name="userTest"></param>
+        /// <returns></returns>
         public static UserTestQuestion BucketsScoreCalculation(UserTestQuestion item, UserTestQuestion question)
         {
             var totalAnswers = (item.firstHeaderItems != null && item.firstHeaderItems.Count > 0 ? item.firstHeaderItems.Count : 0) + (item.secondHeaderItems != null && item.secondHeaderItems.Count > 0 ? item.secondHeaderItems.Count : 0) + (item.thirdHeaderItems != null && item.thirdHeaderItems.Count > 0 ? item.thirdHeaderItems.Count : 0) + (item.fourthHeaderItems != null && item.fourthHeaderItems.Count > 0 ? item.fourthHeaderItems.Count : 0);
@@ -206,12 +237,7 @@ namespace EQuiz.BAL.Utils
             {
                 item.isCorrect = true;
             }
-            if (totalCorrect > 0)
-            {
-
-                //item.totalNoOfAttempts = (question.totalNoOfAttempts != null ? question.totalNoOfAttempts : 0) + 1;
-            }
-
+            
             if (item.incorrectTagsDNDBucket != null && item.incorrectTagsDNDBucket.Count > 0)
             {
                 var bucketAttemptsCount = item.incorrectTagsDNDBucket.GroupBy(d => d.bucketNumber).
@@ -233,46 +259,11 @@ namespace EQuiz.BAL.Utils
             return item;
         }
 
-        public static void MatchAndMap<TSource, TDestination>(this TSource source, TDestination destination)
-            where TSource : class, new()
-            where TDestination : class, new()
-        {
-            if (source != null && destination != null)
-            {
-                List<PropertyInfo> sourceProperties = source.GetType().GetProperties().ToList<PropertyInfo>();
-                List<PropertyInfo> destinationProperties = destination.GetType().GetProperties().ToList<PropertyInfo>();
-
-                foreach (PropertyInfo sourceProperty in sourceProperties)
-                {
-                    PropertyInfo destinationProperty = destinationProperties.Find(item => item.Name == sourceProperty.Name);
-
-                    if (destinationProperty != null)
-                    {
-                        try
-                        {
-                            destinationProperty.SetValue(destination, sourceProperty.GetValue(source, null), null);
-                        }
-                        catch (Exception ex)
-                        {
-                            var msg = ex.Message;
-                        }
-                    }
-                }
-            }
-        }
-
-        public static bool GetBool(string condition)
-        {
-            return condition.ToLower() == "yes";
-        }
-
-        public static IEnumerable<T> IfThenElse<T>(this IEnumerable<T> elements, Func<bool> condition, Func<IEnumerable<T>, IEnumerable<T>> thenPath, Func<IEnumerable<T>, IEnumerable<T>> elsePath)
-        {
-            return condition()
-                ? thenPath(elements)
-                : elsePath(elements);
-        }
-
+        /// <summary>
+        /// This function is to add dummy data against questions before force submission of the test.
+        /// </summary>
+        /// <param name="questions"></param>
+        /// <returns></returns>
         public static List<UserTestQuestion> QuestionsForceSubmission(List<UserTestQuestion> questions)
         {
             foreach (var itemQuestion in questions)
@@ -289,7 +280,7 @@ namespace EQuiz.BAL.Utils
                 {
                     foreach (var ans in itemQuestion.answers)
                     {
-                        ans.chosenAnswer = "UnAttempted";
+                        ans.chosenAnswer = pairAnswers.UnAttempted.ToString();
                     }
                 }
                 else if (itemQuestion.interfaceTag == InterfaceTags.Doppler)
@@ -341,24 +332,43 @@ namespace EQuiz.BAL.Utils
             return questions;
         }
 
-
-        public static List<object> FlattenList(List<object> nestedList)
+        /// <summary>
+        /// Function to map objects from one list to another lists Objects
+        /// </summary>
+        /// <param name="response"></param>
+        /// <param name="userTest"></param>
+        /// <returns></returns>
+        public static void MatchAndMap<TSource, TDestination>(this TSource source, TDestination destination)
+            where TSource : class, new()
+            where TDestination : class, new()
         {
-            List<object> flatList = new List<object>();
-
-            foreach (object item in nestedList)
+            if (source != null && destination != null)
             {
-                if (item is List<object>)
+                List<PropertyInfo> sourceProperties = source.GetType().GetProperties().ToList<PropertyInfo>();
+                List<PropertyInfo> destinationProperties = destination.GetType().GetProperties().ToList<PropertyInfo>();
+
+                foreach (PropertyInfo sourceProperty in sourceProperties)
                 {
-                    flatList.AddRange(FlattenList((List<object>)item));
-                }
-                else
-                {
-                    flatList.Add(item);
+                    PropertyInfo destinationProperty = destinationProperties.Find(item => item.Name == sourceProperty.Name);
+
+                    if (destinationProperty != null)
+                    {
+                        try
+                        {
+                            destinationProperty.SetValue(destination, sourceProperty.GetValue(source, null), null);
+                        }
+                        catch (Exception ex)
+                        {
+                            var msg = ex.Message;
+                        }
+                    }
                 }
             }
+        }
 
-            return flatList;
+        public static bool GetBool(string condition)
+        {
+            return condition.ToLower() == "yes";
         }
     }
 }

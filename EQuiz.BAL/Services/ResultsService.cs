@@ -16,6 +16,7 @@ public class ResultsService
 
         foreach (var test in lstTest)
         {
+            //If deadline has been passed and test status is not finished then forcefully submit test with dummy data
             if (test != null && test?.isFinished == false && test?.additionalDetails?.deadline?.dateTime != null && test?.additionalDetails?.deadline?.dateTime <= DateTime.Now)
             {
                 test.questions = CommonFunctions.QuestionsForceSubmission(test.questions);
@@ -69,35 +70,31 @@ public class ResultsService
             var qmaxScore = currentQuestions != null && currentQuestions.Count > 0 ? currentQuestions.MaxBy(i => i.gainScore).gainScore : 0;
             var qaverageScore = currentQuestions != null && currentQuestions.Count > 0 ? currentQuestions.Average(x => x.gainScore) : 0;
 
-            var selectorCorrect = currentQuestions.Where(x => x.interfaceTag == InterfaceTags.Selector).GroupBy(n => n.isCorrect)
-                     .Select(n => new
-                     {
-                         isCorrect = n.Key,
-                         Count = n.Count()
-                     }).ToList();
+
+            #region Selector Result
 
             dynamic selectorCorrectLabels = new List<dynamic>();
             selectorCorrectLabels.Add("Correct");
             selectorCorrectLabels.Add("Wrong");
 
             dynamic selectorCorrectData = new List<dynamic>();
+
+            var selectorCorrect = currentQuestions.Where(x => x.interfaceTag == InterfaceTags.Selector).GroupBy(n => n.isCorrect)
+                     .Select(n => new
+                     {
+                         isCorrect = n.Key,
+                         Count = n.Count()
+                     }).ToList();
             var correctCount = selectorCorrect.Where(x => x.isCorrect == true).Select(x => x.Count).FirstOrDefault();
             var wrongCount = selectorCorrect.Where(x => x.isCorrect == false).Select(x => x.Count).FirstOrDefault();
             selectorCorrectData.Add(correctCount);
             selectorCorrectData.Add(wrongCount);
 
-            var totalAttempst = currentQuestions.GroupBy(n => new { n.interfaceTag, totalNoOfAttempts = n.totalNoOfAttempts })
-                         .Select(n => new
-                         {
-                             interfaceTag = n.Key,
-                             totalNoOfAttempts = n.Key.totalNoOfAttempts,
-                             Count = n.Count()
-                         }).ToList();
-
+            #endregion Selector Result
 
             Dictionary<string, int> commonMistakes = new Dictionary<string, int>();
 
-
+            #region  Selector Common Mistakes 
             var selectorCommonMistakes = currentQuestions.Where(x => x.isCorrect == false && x.interfaceTag == InterfaceTags.Selector).GroupBy(n => new { n.interfaceTag, answer = n.answer })
                          .Select(n => new
                          {
@@ -110,55 +107,30 @@ public class ResultsService
             {
                 commonMistakes.Add(cques.label, cques.Count);
             }
+            #endregion Selector Common Mistakes 
 
-            /*
-            var rhymificationQuestions = currentQuestions.Where(x => x.interfaceTag == InterfaceTags.Rhymification).ToList();
-
-            foreach (var rhym in rhymificationQuestions)
-            {
-                if (rhym.pairs != null && rhym.pairs.Count > 0 && rhym.answers != null && rhym.answers.Count > 0)
-                {
-                    Dictionary<string, int> pairMistakes = new Dictionary<string, int>();
-                    foreach (var pair in rhym.pairs)
-                    {
-                        var givenanswer = rhym.answers.Where(x => x.randomizedSequenceId == pair.sequenceId).FirstOrDefault();
-                        if (givenanswer != null && pair.isRhymed != CommonFunctions.GetBool(givenanswer.chosenAnswer.ToLower()))
-                        {
-                            pairMistakes.Add(givenanswer.chosenAnswer.ToLower(), 1);
-                        }
-                    }
-                    var rhymificationCommonMistakes = pairMistakes.GroupBy(n => new { n.Key })
-                         .Select(n => new
-                         {
-                             label = n.Key,
-                             Count = n.Count()
-                         }).ToList();
-                    foreach (var rm in rhymificationCommonMistakes)
-                    {
-                        commonMistakes.Add(rm.label.ToString(), rm.Count);
-                    }
-                }
-            }
-            */
-
+            #region Gamification Common Mistakes 
             var gamificationQuestions = currentQuestions.Where(x => x.interfaceTag == InterfaceTags.Gamification).ToList();
             foreach (var gamification in gamificationQuestions)
             {
                 if (gamification.attemptedChoices != null && gamification.attemptedChoices.Count > 0)
                 {
-                    var dopplerCommonMistakes = gamification.attemptedChoices.GroupBy(n => new { n.item })
+                    var gamificationCommonMistakes = gamification.attemptedChoices.GroupBy(n => new { n.item })
                          .Select(n => new
                          {
                              label = n.Key,
                              Count = n.Count()
                          }).ToList();
-                    foreach (var gm in dopplerCommonMistakes)
+                    foreach (var gm in gamificationCommonMistakes)
                     {
                         commonMistakes.Add(gm.label.ToString(), gm.Count);
                     }
                 }
             }
 
+            #endregion Gamification Common Mistakes 
+
+            #region Doppler Common Mistakes 
             var dopplerQuestions = currentQuestions.Where(x => x.interfaceTag == InterfaceTags.Doppler).ToList();
             foreach (var doppler in dopplerQuestions)
             {
@@ -177,7 +149,7 @@ public class ResultsService
                 }
             }
 
-
+            #endregion Doppler Common Mistakes 
 
             var topFiveMistakes = commonMistakes != null && commonMistakes.Count > 0 ? commonMistakes.OrderByDescending(m => m.Value).Take(5).ToDictionary(m => m.Key, m => m.Value) : new Dictionary<string, int>();
 
@@ -228,6 +200,14 @@ public class ResultsService
                     chartQuesRanges.Add(scoreCount);
                 }
             }
+
+            var totalAttempst = currentQuestions.GroupBy(n => new { n.interfaceTag, totalNoOfAttempts = n.totalNoOfAttempts })
+                         .Select(n => new
+                         {
+                             interfaceTag = n.Key,
+                             totalNoOfAttempts = n.Key.totalNoOfAttempts,
+                             Count = n.Count()
+                         }).ToList();
 
             List<int> totalNoOfAttempts = new List<int>();
 
