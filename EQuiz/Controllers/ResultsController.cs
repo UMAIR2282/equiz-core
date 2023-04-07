@@ -8,6 +8,7 @@ using EQuiz.Utility;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MongoDB.Driver;
+using Newtonsoft.Json;
 using System.Data;
 using System.Security.Claims;
 
@@ -107,12 +108,18 @@ namespace EQuiz.Controllers
 
         [HttpGet]
         [Route("cms/test/result/{token}")]
-        [Authorize(Roles = "Administrator,Teacher")]
-        public async Task<IActionResult> GetTestResult(string token)
+        //[Authorize(Roles = "Administrator,Teacher")]
+        public async Task<IActionResult> GetTestResult(string token = "se335")
         {
             try
             {
                 var userTest = await _testsService.GetAsyncAllByToken(token);
+
+
+
+                //List<Object> myNewEnumerable = userTest.Cast<Object>().ToList();
+
+                //var flattenedList = CommonFunctions.FlattenList(myNewEnumerable);
 
                 foreach (var item in userTest)
                 {
@@ -216,155 +223,171 @@ namespace EQuiz.Controllers
                 var td = workbook.Worksheet(WorksheetTestDetails);
 
                 int rowNo = 1;
-                td.Cell(rowNo, 1).SetValue("Name");
-                td.Cell(rowNo, 2).SetValue("Token");
-                td.Cell(rowNo, 3).SetValue("Finished On");
-                td.Cell(rowNo, 4).SetValue("Last Modified On");
-                td.Cell(rowNo, 5).SetValue("Randomize Questions?");
-                td.Cell(rowNo, 6).SetValue("Randomize Choices?");
-                td.Cell(rowNo, 7).SetValue("Replay Sound Limit");
-                td.Cell(rowNo, 8).SetValue("Is Unlimited Replay?");
-                td.Cell(rowNo, 9).SetValue("Deadline");
-                td.Cell(rowNo, 10).SetValue("Deadline Enabled?");
-                td.Cell(rowNo, 11).SetValue("Timer Minutes");
-                td.Cell(rowNo, 12).SetValue("Time Seconds");
+                //td.Cell(rowNo, 1).SetValue("Name");
+                //td.Cell(rowNo, 2).SetValue("Token");
+                //td.Cell(rowNo, 3).SetValue("Finished On");
+                //td.Cell(rowNo, 4).SetValue("Last Modified On");
+                //td.Cell(rowNo, 5).SetValue("Randomize Questions?");
+                //td.Cell(rowNo, 6).SetValue("Randomize Choices?");
+                //td.Cell(rowNo, 7).SetValue("Replay Sound Limit");
+                //td.Cell(rowNo, 8).SetValue("Is Unlimited Replay?");
+                //td.Cell(rowNo, 9).SetValue("Deadline");
+                //td.Cell(rowNo, 10).SetValue("Deadline Enabled?");
+                //td.Cell(rowNo, 11).SetValue("Timer Minutes");
+                //td.Cell(rowNo, 12).SetValue("Time Seconds");
 
-                rowNo = rowNo + 1;
-                foreach (var item in lstTestResult)
+                if(lstTestResult!=null && lstTestResult.Count > 0)
                 {
-                    td.Cell(rowNo, 1).SetValue(test.name);
-                    td.Cell(rowNo, 2).SetValue(test.token);
-                    td.Cell(rowNo, 3).SetValue(test.finishedOn.ToString("o"));
-                    td.Cell(rowNo, 4).SetValue(test.lastModifiedDate.ToString("o"));
-                    td.Cell(rowNo, 5).SetValue(test.additionalDetails.isRandomizeQuestions);
-                    td.Cell(rowNo, 6).SetValue(test.additionalDetails.isRandomizeChoices);
-                    td.Cell(rowNo, 7).SetValue(test.additionalDetails.replaySoundLimit);
-                    td.Cell(rowNo, 8).SetValue(test.additionalDetails.isUnlimitedReplay);
-                    td.Cell(rowNo, 9).SetValue(test.additionalDetails.deadline.dateTime.ToString("o"));
-                    td.Cell(rowNo, 10).SetValue(test.additionalDetails.deadline.isEnabled);
-                    td.Cell(rowNo, 11).SetValue(test.additionalDetails.timer.minutes);
-                    td.Cell(rowNo, 12).SetValue(test.additionalDetails.timer.seconds);
+                    var testJson = JsonConvert.SerializeObject(lstTestResult.FirstOrDefault());
+
+                    var flattenTestJson = JsonHelper.DeserializeAndFlatten(testJson);
+
+                    if (flattenTestJson != null && flattenTestJson.Count > 0)
+                    {
+                        int colNo = 1;
+                        foreach (var flattenElem in flattenTestJson)
+                        {
+                            if (flattenElem.Key != null)
+                            {
+                                td.Cell(rowNo, colNo).SetValue(flattenElem.Key.ToString());
+                            }
+                            colNo++;
+                        }
+                    }
+
                     rowNo = rowNo + 1;
+                    foreach (var item in lstTestResult)
+                    {
+                        //td.Cell(rowNo, 1).SetValue(test.name);
+                        //td.Cell(rowNo, 2).SetValue(test.token);
+                        //td.Cell(rowNo, 3).SetValue(test.finishedOn.ToString("o"));
+                        //td.Cell(rowNo, 4).SetValue(test.lastModifiedDate.ToString("o"));
+                        //td.Cell(rowNo, 5).SetValue(test.additionalDetails.isRandomizeQuestions);
+                        //td.Cell(rowNo, 6).SetValue(test.additionalDetails.isRandomizeChoices);
+                        //td.Cell(rowNo, 7).SetValue(test.additionalDetails.replaySoundLimit);
+                        //td.Cell(rowNo, 8).SetValue(test.additionalDetails.isUnlimitedReplay);
+                        //td.Cell(rowNo, 9).SetValue(test.additionalDetails.deadline.dateTime.ToString("o"));
+                        //td.Cell(rowNo, 10).SetValue(test.additionalDetails.deadline.isEnabled);
+                        //td.Cell(rowNo, 11).SetValue(test.additionalDetails.timer.minutes);
+                        //td.Cell(rowNo, 12).SetValue(test.additionalDetails.timer.seconds);
+
+                        var json = JsonConvert.SerializeObject(item);
+
+                        var flattenJson = JsonHelper.DeserializeAndFlatten(json);
+
+                        if (flattenJson != null && flattenJson.Count > 0)
+                        {
+                            int colNo = 1;
+                            foreach (var flattenElem in flattenJson)
+                            {
+                                if (flattenElem.Value != null)
+                                {
+                                    td.Cell(rowNo, colNo).SetValue(flattenElem.Value.ToString());
+                                }
+                                colNo++;
+                            }
+                        }
+
+                        rowNo = rowNo + 1;
+                    }
+
+                    //rowNo = rowNo + 1;
+                    //td.Cell(rowNo, 1).SetValue("Question Title");
+                    //td.Cell(rowNo, 2).SetValue("Sequence No");
+
+                    //td.Row(rowNo).Style.Font.Bold = true;
+
+                    //rowNo = rowNo + 1;
+                    //foreach (var item in questionTitlesGroup)
+                    //{
+                    //    td.Cell(rowNo, 1).SetValue(item.QuestionTitle);
+                    //    td.Cell(rowNo, 2).SetValue(item.SequenceId);
+                    //    rowNo = rowNo + 1;
+                    //}
+
+                    td.Columns().AdjustToContents();
+                    td.Row(1).Style.Font.Bold = true;
+
+
+                    foreach (var item in questionsGroup)
+                    {
+                        string WorksheetTitle = "Results-" + item.SequenceId;
+
+
+                        workbook.AddWorksheet(WorksheetTitle);
+                        var ws = workbook.Worksheet(WorksheetTitle);
+
+                        Dictionary<List<int>, string> result = new Dictionary<List<int>, string>();
+                        int x = 1;
+                        if (item.interfaceTag == InterfaceTags.Selector)
+                        {
+                            ws.Cell(1, 1).SetValue("Student Id");
+                            ws.Cell(1, 2).SetValue("Gained Score");
+
+                            x = 2;
+                            foreach (var ques in participantQuestionScores.Where(x => x.SequenceId == item.SequenceId))
+                            {
+                                ws.Cell(x, 1).SetValue(ques.StudentId);
+                                ws.Cell(x, 2).SetValue(ques.gainScore);
+                                x = x + 1;
+                            }
+                        }
+                        else if (item.interfaceTag == InterfaceTags.Gamification || item.interfaceTag == InterfaceTags.Doppler)
+                        {
+                            ws.Cell(1, 1).SetValue("Student Id");
+                            ws.Cell(1, 2).SetValue("Gained Score");
+                            ws.Cell(1, 3).SetValue("Incorrect Attempts");
+
+                            x = 2;
+                            foreach (var ques in participantQuestionScores.Where(x => x.SequenceId == item.SequenceId))
+                            {
+                                ws.Cell(x, 1).SetValue(ques.StudentId);
+                                ws.Cell(x, 2).SetValue(ques.gainScore);
+                                ws.Cell(x, 3).SetValue(ques.incorrectAttempts);
+                                x = x + 1;
+                            }
+                        }
+                        else if (item.interfaceTag == InterfaceTags.Buckets)
+                        {
+                            ws.Cell(1, 1).SetValue("Student Id");
+                            ws.Cell(1, 2).SetValue("Gained Score");
+                            ws.Cell(1, 3).SetValue("Incorrect Attempts");
+                            ws.Cell(1, 4).SetValue("Bucket Number");
+
+                            x = 2;
+                            foreach (var ques in participantQuestionScores.Where(x => x.SequenceId == item.SequenceId))
+                            {
+                                ws.Cell(x, 1).SetValue(ques.StudentId);
+                                ws.Cell(x, 2).SetValue(ques.gainScore);
+                                ws.Cell(x, 3).SetValue(ques.incorrectAttempts);
+                                ws.Cell(x, 4).SetValue(ques.bucketNumber);
+                                x = x + 1;
+                            }
+                        }
+                        else if (item.interfaceTag == InterfaceTags.Rhymification)
+                        {
+                            ws.Cell(1, 1).SetValue("Student Id");
+                            ws.Cell(1, 2).SetValue("Gained Score");
+                            ws.Cell(1, 3).SetValue("Total Achieveable Score");
+                            ws.Cell(1, 4).SetValue("Incorrect Attempts");
+
+                            x = 2;
+                            foreach (var ques in participantQuestionScores.Where(x => x.SequenceId == item.SequenceId))
+                            {
+                                ws.Cell(x, 1).SetValue(ques.StudentId);
+                                ws.Cell(x, 2).SetValue(ques.gainScore);
+                                ws.Cell(x, 3).SetValue(ques.score);
+                                ws.Cell(x, 4).SetValue(ques.incorrectAttempts);
+                                x = x + 1;
+                            }
+                        }
+                        ws.Columns().AdjustToContents();
+                        ws.Row(1).Style.Font.Bold = true;
+
+                    }
+                    workbook.SaveAs(filePath);
                 }
-
-                rowNo = rowNo + 1;
-                td.Cell(rowNo, 1).SetValue("Question Title");
-                td.Cell(rowNo, 2).SetValue("Sequence No");
-
-                td.Row(rowNo).Style.Font.Bold = true;
-
-                rowNo = rowNo + 1;
-                foreach (var item in questionTitlesGroup)
-                {
-                    td.Cell(rowNo, 1).SetValue(item.QuestionTitle);
-                    td.Cell(rowNo, 2).SetValue(item.SequenceId);
-                    rowNo = rowNo + 1;
-                }
-
-                td.Columns().AdjustToContents();
-                td.Row(1).Style.Font.Bold = true;
                 
-
-                foreach (var item in questionsGroup)
-                {
-                    string WorksheetTitle = "Results-" + item.SequenceId;
-
-
-                    workbook.AddWorksheet(WorksheetTitle);
-                    var ws = workbook.Worksheet(WorksheetTitle);
-
-                    Dictionary<List<int>, string> result = new Dictionary<List<int>, string>();
-                    int x = 1;
-                    if (item.interfaceTag == InterfaceTags.Selector)
-                    {
-                        ws.Cell(1, 1).SetValue("Student Id");
-                        ws.Cell(1, 2).SetValue("Gained Score");
-
-                        x = 2;
-                        foreach (var ques in participantQuestionScores.Where(x => x.SequenceId == item.SequenceId))
-                        {
-                            ws.Cell(x, 1).SetValue(ques.StudentId);
-                            ws.Cell(x, 2).SetValue(ques.gainScore);
-                            x = x + 1;
-                        }
-                    }
-                    else if (item.interfaceTag == InterfaceTags.Gamification || item.interfaceTag == InterfaceTags.Doppler)
-                    {
-                        ws.Cell(1, 1).SetValue("Student Id");
-                        ws.Cell(1, 2).SetValue("Gained Score");
-                        ws.Cell(1, 3).SetValue("Incorrect Attempts");
-
-                        x = 2;
-                        foreach (var ques in participantQuestionScores.Where(x => x.SequenceId == item.SequenceId))
-                        {
-                            ws.Cell(x, 1).SetValue(ques.StudentId);
-                            ws.Cell(x, 2).SetValue(ques.gainScore);
-                            ws.Cell(x, 3).SetValue(ques.incorrectAttempts);
-                            x = x + 1;
-                        }
-                    }
-                    else if (item.interfaceTag == InterfaceTags.Buckets)
-                    {
-                        ws.Cell(1, 1).SetValue("Student Id");
-                        ws.Cell(1, 2).SetValue("Gained Score");
-                        ws.Cell(1, 3).SetValue("Incorrect Attempts");
-                        ws.Cell(1, 4).SetValue("Bucket Number");
-
-                        x = 2;
-                        foreach (var ques in participantQuestionScores.Where(x => x.SequenceId == item.SequenceId))
-                        {
-                            ws.Cell(x, 1).SetValue(ques.StudentId);
-                            ws.Cell(x, 2).SetValue(ques.gainScore);
-                            ws.Cell(x, 3).SetValue(ques.incorrectAttempts);
-                            ws.Cell(x, 4).SetValue(ques.bucketNumber);
-                            x = x + 1;
-                        }
-                    }
-                    else if (item.interfaceTag == InterfaceTags.Rhymification)
-                    {
-                        ws.Cell(1, 1).SetValue("Student Id");
-                        ws.Cell(1, 2).SetValue("Gained Score");
-                        ws.Cell(1, 3).SetValue("Total Achieveable Score");
-                        ws.Cell(1, 4).SetValue("Incorrect Attempts");
-
-                        x = 2;
-                        foreach (var ques in participantQuestionScores.Where(x => x.SequenceId == item.SequenceId))
-                        {
-                            ws.Cell(x, 1).SetValue(ques.StudentId);
-                            ws.Cell(x, 2).SetValue(ques.gainScore);
-                            ws.Cell(x, 3).SetValue(ques.score);
-                            ws.Cell(x, 4).SetValue(ques.incorrectAttempts);
-                            x = x + 1;
-                        }
-                    }
-
-                    /*
-                    foreach (var ques in participantQuestionScores.Where(x => x.SequenceId == item.SequenceId))
-                    {
-                        ws.Cell(x, y).SetValue("Student Id");
-                        y = y + 1;
-                        ws.Cell(x, y).SetValue("Attempts");
-                        y = y + 1;
-                        ws.Cell(x, y).SetValue("Score");
-                        y = y + 1;
-                    }
-                    x = 2;
-                    y = 1;
-                    foreach (var ques in participantQuestionScores.Where(x => x.SequenceId == item.SequenceId))
-                    {
-                        ws.Cell(x, y).SetValue(ques.StudentId);
-                        y = y + 1;
-                        ws.Cell(x, y).SetValue(ques.Attempts);
-                        y = y + 1;
-                        ws.Cell(x, y).SetValue(ques.score);
-                        y = y + 1;
-                    }
-                    */
-                    ws.Columns().AdjustToContents();
-                    ws.Row(1).Style.Font.Bold = true;
-
-                }
-                workbook.SaveAs(filePath);
 
                 return Ok(new UserTestDetailDto
                 {

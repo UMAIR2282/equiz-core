@@ -340,5 +340,25 @@ namespace EQuiz.BAL.Utils
             }
             return questions;
         }
+
+
+        public static List<object> FlattenList(List<object> nestedList)
+        {
+            List<object> flatList = new List<object>();
+
+            foreach (object item in nestedList)
+            {
+                if (item is List<object>)
+                {
+                    flatList.AddRange(FlattenList((List<object>)item));
+                }
+                else
+                {
+                    flatList.Add(item);
+                }
+            }
+
+            return flatList;
+        }
     }
 }
