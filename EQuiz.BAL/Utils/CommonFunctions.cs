@@ -23,7 +23,7 @@ namespace EQuiz.BAL.Utils
                 foreach (var item in response.questions)
                 {
                     UserTestQuestion userTestQuestion = new UserTestQuestion();
-                    var question = userTest.questions.Where(x => x.randomizedSequenceId == item.sequenceId).FirstOrDefault();
+                    var question = userTest.questions.Where(x => x.sequenceId == item.randomizedSequenceId).FirstOrDefault();
                     if (question != null)
                     {
                         item.hasAnswered = true;

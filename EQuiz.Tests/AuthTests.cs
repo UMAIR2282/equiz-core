@@ -42,6 +42,7 @@ namespace EQuiz.Tests
             string id = "123456";
             string email = "test@example.com";
             string fullName = "Test User";
+            ConfigFile.AuthEncrptionKey = "testAuthKey";
 
             Dictionary<string, string> inMemorySettings = new Dictionary<string, string> {
                                             {"JWT:Secret", "JWTRefreshTokenHIGHsecuredPasswordVVVp1OH7Xzyr"},

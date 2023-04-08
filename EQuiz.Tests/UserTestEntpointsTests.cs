@@ -87,8 +87,8 @@ namespace EQuiz.Tests
 
             // Assert
             var okResult = Assert.IsType<OkObjectResult>(result);
-            var model = Assert.IsAssignableFrom<UserTestDetailDto>(okResult.Value);
-            Assert.Equal(userTest, model.test);
+            var model = Assert.IsAssignableFrom<FrontEndTestDetailDto>(okResult.Value);
+            Assert.Equal(userTest?.token, model?.test?.token);
             Assert.Equal(Resources.Resources.FrontendTestGetSuccessCode, model.status_code);
         }
 
@@ -109,7 +109,7 @@ namespace EQuiz.Tests
 
             // Assert
             var notFoundResult = Assert.IsType<NotFoundObjectResult>(result);
-            var model = Assert.IsAssignableFrom<UserTestDetailDto>(notFoundResult.Value);
+            var model = Assert.IsAssignableFrom<FrontEndTestDetailDto>(notFoundResult.Value);
             Assert.Equal(Resources.Resources.FrontendTestGetFailureCode, model.status_code);
         }
 
@@ -197,7 +197,7 @@ namespace EQuiz.Tests
             // Assert
             var okResult = Assert.IsType<OkObjectResult>(result);
             var testDetailDto = Assert.IsType<UserTestDetailDto>(okResult.Value);
-            Assert.NotNull(testDetailDto.test);
+            Assert.NotNull(testDetailDto?.response);
             Assert.Equal(Resources.Resources.FrontendResponseGetSuccessCode, testDetailDto.status_code);
         }
 

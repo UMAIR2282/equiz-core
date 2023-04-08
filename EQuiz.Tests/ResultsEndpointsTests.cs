@@ -99,7 +99,7 @@ namespace EQuiz.Tests
         }
 
         [Fact]
-        public async Task CMSVisualization_NullResults_ShouldNotReturnToken()
+        public async Task CMSVisualization_NullResults_ShouldNotReturnSubmission()
         {
             if (_controller == null)
             {
@@ -122,9 +122,9 @@ namespace EQuiz.Tests
             Assert.NotNull(result);
             var okObjectResult = Assert.IsType<OkObjectResult>(result);
             var dto = Assert.IsType<UserTestDataResponseDto>(okObjectResult.Value);
-            Assert.NotNull(dto?.data?.submission);
-            Assert.Null(dto?.data?.token);
-            Assert.Equal(Resources.Resources.CMSVisualizationGetSuccessCode, dto?.status_code);
+            Assert.NotNull(dto?.data?.token);
+            Assert.Null(dto?.data?.submission);
+            Assert.Equal(Resources.Resources.CMSVisualizationGetNoResponseSuccessCode, dto?.status_code);
             _mockUserTestRepository.Verify(s => s.GetAsyncAllByToken(It.IsAny<string>()), Times.Once);
         }
 

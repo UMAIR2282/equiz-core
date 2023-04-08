@@ -18,8 +18,9 @@ namespace EQuiz.Tests
                     new UserTestQuestion
                     {
                         sequenceId = 1,
+                        randomizedSequenceId = 1,
                         interfaceTag = InterfaceTags.Selector,
-                        answer = "correctAnswer",
+                        answer = "c",
                         wordItem = new WordItem
                         {
                             name = "correctAnswer"
