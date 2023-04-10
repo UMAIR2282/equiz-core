@@ -117,7 +117,7 @@ namespace EQuiz.Controllers
                     return NotFound(new TestDetailDto
                     {
                         status_code = Resources.Resources.CMSTestDetailsGetFailureCode,
-                        serverDateTime = DateTime.UtcNow
+                        serverDateTime = DateTime.UtcNow.ToString("o")
                     });
                 }
             }

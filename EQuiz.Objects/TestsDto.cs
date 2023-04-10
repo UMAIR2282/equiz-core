@@ -15,6 +15,6 @@
         public string? message { get; set; }
         public int? total { get; set; }
 
-        public DateTime? serverDateTime {get; set;}
+        public string? serverDateTime { get; set; }
     }
 }

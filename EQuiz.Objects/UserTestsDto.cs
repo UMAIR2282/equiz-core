@@ -19,7 +19,7 @@ namespace EQuiz.Objects
         public string? token { get; set; }
         public int? total { get; set; }
 
-        public DateTime? serverDateTime { get; set; }
+        public string? serverDateTime { get; set; }
     }
 
     public class FrontEndTestDetailDto
@@ -33,7 +33,7 @@ namespace EQuiz.Objects
         public string? token { get; set; }
         public int? total { get; set; }
 
-        public DateTime? serverDateTime { get; set; }
+        public string? serverDateTime { get; set; }
     }
 
     public class UserTestDataDto

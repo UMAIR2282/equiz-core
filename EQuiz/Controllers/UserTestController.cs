@@ -91,7 +91,7 @@ namespace EQuiz.Controllers
                     {
                         test = new TestDetail { additionalDetails = usertest.additionalDetails, name = usertest.name, token = usertest.token },
                         questions = lstTestQuestions,
-                        serverDateTime = DateTime.UtcNow,
+                        serverDateTime = DateTime.UtcNow.ToString("o"),
                         status_code = Resources.Resources.FrontendTestGetSuccessCode
                     });
                 }
@@ -100,7 +100,7 @@ namespace EQuiz.Controllers
                     return NotFound(new FrontEndTestDetailDto
                     {
                         status_code = Resources.Resources.FrontendTestGetFailureCode,
-                        serverDateTime = DateTime.UtcNow
+                        serverDateTime = DateTime.UtcNow.ToString("o")
                     });
                 }
             }
@@ -126,7 +126,7 @@ namespace EQuiz.Controllers
                 {
                     return Ok(new UserTestDetailDto
                     {
-                        serverDateTime = DateTime.UtcNow,
+                        serverDateTime = DateTime.UtcNow.ToString("o"),
                         response = new
                         {
                             creationDate = usertest.createdDate,
@@ -141,7 +141,7 @@ namespace EQuiz.Controllers
                     return NotFound(new UserTestDetailDto
                     {
                         status_code = Resources.Resources.FrontendResponseGetFailureCode,
-                        serverDateTime = DateTime.UtcNow
+                        serverDateTime = DateTime.UtcNow.ToString("o")
                     });
                 }
             }
@@ -303,7 +303,7 @@ namespace EQuiz.Controllers
 
                     return Ok(new UserTestDetailDto
                     {
-                        serverDateTime = DateTime.UtcNow,
+                        serverDateTime = DateTime.UtcNow.ToString("o"),
                         response = usertest,
                         status_code = Resources.Resources.FrontendResponsePostSuccessCode
                     });
@@ -312,7 +312,7 @@ namespace EQuiz.Controllers
                 {
                     return Ok(new UserTestDetailDto
                     {
-                        serverDateTime = DateTime.UtcNow,
+                        serverDateTime = DateTime.UtcNow.ToString("o"),
                         message = Resources.Resources.FrontendResponsePostFailureMessage,
                         status_code = Resources.Resources.FrontendResponsePostFailureCode
                     });
@@ -352,7 +352,7 @@ namespace EQuiz.Controllers
 
                     return Ok(new UserTestDetailDto
                     {
-                        serverDateTime = DateTime.UtcNow,
+                        serverDateTime = DateTime.UtcNow.ToString("o"),
                         response = usertest,
                         status_code = Resources.Resources.FrontendResponsePutSuccessCode
                     });
@@ -361,7 +361,7 @@ namespace EQuiz.Controllers
                 {
                     return Ok(new UserTestDetailDto
                     {
-                        serverDateTime = DateTime.UtcNow,
+                        serverDateTime = DateTime.UtcNow.ToString("o"),
                         message = Resources.Resources.FrontendResponsePutFailureMessage,
                         status_code = Resources.Resources.FrontendResponsePutFailureCode
                     });
@@ -418,7 +418,7 @@ namespace EQuiz.Controllers
                     {
                         return Ok(new UserTestDetailDto
                         {
-                            serverDateTime = DateTime.UtcNow,
+                            serverDateTime = DateTime.UtcNow.ToString("o"),
                             message = Resources.Resources.FrontendResponsePutFailureMessage,
                             status_code = Resources.Resources.FrontendResponsePatchFailureCode
                         });
