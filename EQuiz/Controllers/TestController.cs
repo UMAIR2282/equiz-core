@@ -476,25 +476,29 @@ namespace EQuiz.Controllers
                 }
                 if (test != null)
                 {
-                    if (test.questions != null && test.questions.Count > 0)
+                    using (var scope = new TransactionScope())
                     {
-                        foreach (var item in test.questions)
+                        if (test.questions != null && test.questions.Count > 0)
                         {
-                            item.Id = Guid.NewGuid().ToString();
+                            foreach (var item in test.questions)
+                            {
+                                item.Id = Guid.NewGuid().ToString();
+                            }
                         }
+                        test.Id = null;
+                        test.token = testToken;
+                        test.name = testName;
+                        var testID = await _testsService.UpsertTestAsync(test);
+
+                        test = await _testsService.GetAsyncByToken(testToken, userId);
+
+                        string folderPath = Path.Combine(projectRootFolder.ToString(), ConfigFile.AudioRootFolder, testID);
+
+                        _audioFileProcessor.DeleteDirectory(folderPath);
+
+                        _audioFileProcessor.ProccessQuestions(test.questions, testID);
+                        scope.Complete();
                     }
-                    test.Id = null;
-                    test.token = testToken;
-                    test.name = testName;
-                    var testID = await _testsService.UpsertTestAsync(test);
-
-                    test = await _testsService.GetAsyncByToken(testToken, userId);
-
-                    string folderPath = Path.Combine(projectRootFolder.ToString(), ConfigFile.AudioRootFolder, testID);
-
-                    _audioFileProcessor.DeleteDirectory(folderPath);
-
-                    _audioFileProcessor.ProccessQuestions(test.questions, testID);
 
                     return Ok(new TestDetailDto
                     {
@@ -647,7 +651,7 @@ namespace EQuiz.Controllers
 
         #endregion
 
-        
+
 
     }
 }
