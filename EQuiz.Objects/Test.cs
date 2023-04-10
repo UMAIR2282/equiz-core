@@ -555,10 +555,11 @@ namespace EQuiz.Objects
         public string? StudentId { get; set; }
         public int? Attempts { get; set; }
         public int? incorrectAttempts { get; set; }
-        public int? bucketNumber { get; set; }
         public int? SequenceId { get; set; }
         public string? QuestionTitle { get; set; }
         public InterfaceTags? interfaceTag { get; set; }
+
+        public List<incorrectTagsDNDBucket>? incorrectTagsDNDBuckets { get; set; }
     }
 
 }

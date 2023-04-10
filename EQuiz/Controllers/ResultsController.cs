@@ -115,12 +115,6 @@ namespace EQuiz.Controllers
             {
                 var userTest = await _testsService.GetAsyncAllByToken(token);
 
-
-
-                //List<Object> myNewEnumerable = userTest.Cast<Object>().ToList();
-
-                //var flattenedList = CommonFunctions.FlattenList(myNewEnumerable);
-
                 foreach (var item in userTest)
                 {
                     if (item != null && item?.isFinished == false && item?.additionalDetails?.deadline?.dateTime != null && item?.additionalDetails?.deadline?.dateTime <= DateTime.Now)
@@ -131,14 +125,6 @@ namespace EQuiz.Controllers
                         await _testsService.UpsertUserTestAsync(testItem);
                     }
                 }
-
-                //var response = userTest.FirstOrDefault();
-                //if (response != null && response?.isFinished == false && response?.additionalDetails?.deadline?.dateTime != null && response?.additionalDetails?.deadline?.dateTime <= DateTime.Now)
-                //{
-                //    response = EQuiz.StringHelper.CommonFunctions.CalculateFinalScore(response, response);
-                //    response.isFinished = true;
-                //    var testID = await _testsService.UpsertUserTestAsync(response);
-                //}
 
                 var lstTestResult = await _testsService.GetAsyncTestResult(token);
 
@@ -178,8 +164,7 @@ namespace EQuiz.Controllers
                         }
                         else if (ques.interfaceTag == InterfaceTags.Buckets)
                         {
-                            participantQuestionScore.incorrectAttempts = ques.incorrectTagsDNDBucket != null ? ques.incorrectTagsDNDBucket.Count : 0;
-                            participantQuestionScore.bucketNumber = ques.incorrectTagsDNDBucket != null ? ques.incorrectTagsDNDBucket.FirstOrDefault().bucketNumber : 0;
+                            participantQuestionScore.incorrectTagsDNDBuckets = ques.incorrectTagsDNDBucket;
                         }
                         else if (ques.interfaceTag == InterfaceTags.Rhymification)
                         {
@@ -223,20 +208,8 @@ namespace EQuiz.Controllers
                 var td = workbook.Worksheet(WorksheetTestDetails);
 
                 int rowNo = 1;
-                //td.Cell(rowNo, 1).SetValue("Name");
-                //td.Cell(rowNo, 2).SetValue("Token");
-                //td.Cell(rowNo, 3).SetValue("Finished On");
-                //td.Cell(rowNo, 4).SetValue("Last Modified On");
-                //td.Cell(rowNo, 5).SetValue("Randomize Questions?");
-                //td.Cell(rowNo, 6).SetValue("Randomize Choices?");
-                //td.Cell(rowNo, 7).SetValue("Replay Sound Limit");
-                //td.Cell(rowNo, 8).SetValue("Is Unlimited Replay?");
-                //td.Cell(rowNo, 9).SetValue("Deadline");
-                //td.Cell(rowNo, 10).SetValue("Deadline Enabled?");
-                //td.Cell(rowNo, 11).SetValue("Timer Minutes");
-                //td.Cell(rowNo, 12).SetValue("Time Seconds");
 
-                if(lstTestResult!=null && lstTestResult.Count > 0)
+                if (lstTestResult != null && lstTestResult.Count > 0)
                 {
                     var testJson = JsonConvert.SerializeObject(lstTestResult.FirstOrDefault());
 
@@ -258,18 +231,6 @@ namespace EQuiz.Controllers
                     rowNo = rowNo + 1;
                     foreach (var item in lstTestResult)
                     {
-                        //td.Cell(rowNo, 1).SetValue(test.name);
-                        //td.Cell(rowNo, 2).SetValue(test.token);
-                        //td.Cell(rowNo, 3).SetValue(test.finishedOn.ToString("o"));
-                        //td.Cell(rowNo, 4).SetValue(test.lastModifiedDate.ToString("o"));
-                        //td.Cell(rowNo, 5).SetValue(test.additionalDetails.isRandomizeQuestions);
-                        //td.Cell(rowNo, 6).SetValue(test.additionalDetails.isRandomizeChoices);
-                        //td.Cell(rowNo, 7).SetValue(test.additionalDetails.replaySoundLimit);
-                        //td.Cell(rowNo, 8).SetValue(test.additionalDetails.isUnlimitedReplay);
-                        //td.Cell(rowNo, 9).SetValue(test.additionalDetails.deadline.dateTime.ToString("o"));
-                        //td.Cell(rowNo, 10).SetValue(test.additionalDetails.deadline.isEnabled);
-                        //td.Cell(rowNo, 11).SetValue(test.additionalDetails.timer.minutes);
-                        //td.Cell(rowNo, 12).SetValue(test.additionalDetails.timer.seconds);
 
                         var json = JsonConvert.SerializeObject(item);
 
@@ -290,20 +251,6 @@ namespace EQuiz.Controllers
 
                         rowNo = rowNo + 1;
                     }
-
-                    //rowNo = rowNo + 1;
-                    //td.Cell(rowNo, 1).SetValue("Question Title");
-                    //td.Cell(rowNo, 2).SetValue("Sequence No");
-
-                    //td.Row(rowNo).Style.Font.Bold = true;
-
-                    //rowNo = rowNo + 1;
-                    //foreach (var item in questionTitlesGroup)
-                    //{
-                    //    td.Cell(rowNo, 1).SetValue(item.QuestionTitle);
-                    //    td.Cell(rowNo, 2).SetValue(item.SequenceId);
-                    //    rowNo = rowNo + 1;
-                    //}
 
                     td.Columns().AdjustToContents();
                     td.Row(1).Style.Font.Bold = true;
@@ -351,16 +298,29 @@ namespace EQuiz.Controllers
                         {
                             ws.Cell(1, 1).SetValue("Student Id");
                             ws.Cell(1, 2).SetValue("Gained Score");
-                            ws.Cell(1, 3).SetValue("Incorrect Attempts");
-                            ws.Cell(1, 4).SetValue("Bucket Number");
+
 
                             x = 2;
                             foreach (var ques in participantQuestionScores.Where(x => x.SequenceId == item.SequenceId))
                             {
                                 ws.Cell(x, 1).SetValue(ques.StudentId);
                                 ws.Cell(x, 2).SetValue(ques.gainScore);
-                                ws.Cell(x, 3).SetValue(ques.incorrectAttempts);
-                                ws.Cell(x, 4).SetValue(ques.bucketNumber);
+
+                                var bucketsIncorrectTags = ques.incorrectTagsDNDBuckets.GroupBy(n => new { n.bucketNumber })
+                                    .Select(n => new
+                                    {
+                                        bucketNumber = n.Key,
+                                        Count = n.Count()
+                                    }).ToList();
+                                int colNo = 3;
+                                foreach (var attempt in bucketsIncorrectTags)
+                                {
+                                    ws.Cell(1, colNo).SetValue("Bucket Number");
+                                    ws.Cell(1, colNo + 1).SetValue("Incorrect Attempts");
+                                    ws.Cell(x, colNo).SetValue(attempt.bucketNumber.ToString());
+                                    ws.Cell(x, colNo + 1).SetValue(attempt.Count);
+                                    colNo = colNo + 2;
+                                }
                                 x = x + 1;
                             }
                         }
@@ -387,7 +347,7 @@ namespace EQuiz.Controllers
                     }
                     workbook.SaveAs(filePath);
                 }
-                
+
 
                 return Ok(new UserTestDetailDto
                 {
