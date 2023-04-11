@@ -156,11 +156,19 @@ namespace EQuiz.Controllers
 
                         if (ques.interfaceTag == InterfaceTags.Gamification)
                         {
-                            participantQuestionScore.incorrectAttempts = ques.attemptedChoices != null ? ques.attemptedChoices.Count : 0;
+                            foreach (var choice in ques.attemptedChoices)
+                            {
+                                participantQuestionScore.incorrectAttempts.Add(choice.item);
+                            }
                         }
                         else if (ques.interfaceTag == InterfaceTags.Doppler)
                         {
-                            participantQuestionScore.incorrectAttempts = ques.incorrectTagsDNDPlain != null ? ques.incorrectTagsDNDPlain.Count : 0;
+                            foreach (var incorrectTagsDNDPlain in ques.incorrectTagsDNDPlain)
+                            {
+                                var targetItem = ques.targetItems.Where(x => x.sequenceId == incorrectTagsDNDPlain.randomizedSequenceId).FirstOrDefault();
+                                var name = targetItem != null && !string.IsNullOrWhiteSpace(targetItem.name) ? targetItem.name : "";
+                                participantQuestionScore.incorrectAttempts.Add(name);
+                            }
                         }
                         else if (ques.interfaceTag == InterfaceTags.Buckets)
                         {
@@ -168,12 +176,10 @@ namespace EQuiz.Controllers
                         }
                         else if (ques.interfaceTag == InterfaceTags.Rhymification)
                         {
-                            int? incorrectAttemps = 0;
                             foreach (var pairItem in ques.pairs.Where(x => x.isCorrect == false))
                             {
-                                incorrectAttemps = pairItem.sequenceId;
+                                participantQuestionScore.incorrectAttempts.Add((!pairItem.isRhymed).ToString());
                             }
-                            participantQuestionScore.incorrectAttempts = incorrectAttemps;
                         }
 
                         participantQuestionScore.score = ques.gainScore;
@@ -283,14 +289,22 @@ namespace EQuiz.Controllers
                         {
                             ws.Cell(1, 1).SetValue("Student Id");
                             ws.Cell(1, 2).SetValue("Gained Score");
-                            ws.Cell(1, 3).SetValue("Incorrect Attempts");
 
                             x = 2;
                             foreach (var ques in participantQuestionScores.Where(x => x.SequenceId == item.SequenceId))
                             {
                                 ws.Cell(x, 1).SetValue(ques.StudentId);
                                 ws.Cell(x, 2).SetValue(ques.gainScore);
-                                ws.Cell(x, 3).SetValue(ques.incorrectAttempts);
+
+                                var colNo = 3;
+                                int attemptNo = 1;
+                                foreach (var incorrect in ques.incorrectAttempts)
+                                {
+                                    ws.Cell(1, colNo).SetValue("Incorrect Attempt " + attemptNo);
+                                    ws.Cell(x, colNo).SetValue(incorrect);
+                                    colNo = colNo + 1;
+                                    attemptNo = attemptNo + 1;
+                                }
                                 x = x + 1;
                             }
                         }
@@ -329,7 +343,6 @@ namespace EQuiz.Controllers
                             ws.Cell(1, 1).SetValue("Student Id");
                             ws.Cell(1, 2).SetValue("Gained Score");
                             ws.Cell(1, 3).SetValue("Total Achieveable Score");
-                            ws.Cell(1, 4).SetValue("Incorrect Attempts");
 
                             x = 2;
                             foreach (var ques in participantQuestionScores.Where(x => x.SequenceId == item.SequenceId))
@@ -337,7 +350,15 @@ namespace EQuiz.Controllers
                                 ws.Cell(x, 1).SetValue(ques.StudentId);
                                 ws.Cell(x, 2).SetValue(ques.gainScore);
                                 ws.Cell(x, 3).SetValue(ques.score);
-                                ws.Cell(x, 4).SetValue(ques.incorrectAttempts);
+                                var colNo = 4;
+                                int attemptNo = 1;
+                                foreach (var incorrect in ques.incorrectAttempts)
+                                {
+                                    ws.Cell(1, colNo).SetValue("Incorrect Attempt " + attemptNo);
+                                    ws.Cell(x, colNo).SetValue(incorrect);
+                                    colNo = colNo + 1;
+                                    attemptNo = attemptNo + 1;
+                                }
                                 x = x + 1;
                             }
                         }

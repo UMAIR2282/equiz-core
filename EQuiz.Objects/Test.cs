@@ -554,7 +554,7 @@ namespace EQuiz.Objects
         public decimal? gainScore { get; set; }
         public string? StudentId { get; set; }
         public int? Attempts { get; set; }
-        public int? incorrectAttempts { get; set; }
+        public List<string>? incorrectAttempts { get; set; }
         public int? SequenceId { get; set; }
         public string? QuestionTitle { get; set; }
         public InterfaceTags? interfaceTag { get; set; }
