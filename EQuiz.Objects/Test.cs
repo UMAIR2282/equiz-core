@@ -167,6 +167,7 @@ namespace EQuiz.Objects
         public string? secondFileName { get; set; }
         public string? secondUrl { get; set; }
         public bool isRhymed { get; set; }
+        public string? givenAnswered { get; set; }
         public bool? hasAnswered { get; set; } = false;
         public bool isCorrect { get; set; }
     }
@@ -560,6 +561,16 @@ namespace EQuiz.Objects
         public InterfaceTags? interfaceTag { get; set; }
 
         public List<incorrectTagsDNDBucket>? incorrectTagsDNDBuckets { get; set; }
+        public List<FirstHeaderItem>? firstHeaderItems { get; set; }
+        public List<SecondHeaderItem>? secondHeaderItems { get; set; }
+        public List<ThirdHeaderItem>? thirdHeaderItems { get; set; }
+        public List<FourthHeaderItem>? fourthHeaderItems { get; set; }
+    }
+
+    public class incorrectAttempt
+    {
+        public string? label { get; set; }
+        public string? value { get; set; }
     }
 
 }

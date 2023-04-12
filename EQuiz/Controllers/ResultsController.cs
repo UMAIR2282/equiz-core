@@ -173,12 +173,16 @@ namespace EQuiz.Controllers
                         else if (ques.interfaceTag == InterfaceTags.Buckets)
                         {
                             participantQuestionScore.incorrectTagsDNDBuckets = ques.incorrectTagsDNDBucket;
+                            participantQuestionScore.firstHeaderItems = ques.firstHeaderItems;
+                            participantQuestionScore.secondHeaderItems = ques.secondHeaderItems;
+                            participantQuestionScore.thirdHeaderItems = ques.thirdHeaderItems;
+                            participantQuestionScore.fourthHeaderItems = ques.fourthHeaderItems;
                         }
                         else if (ques.interfaceTag == InterfaceTags.Rhymification)
                         {
                             foreach (var pairItem in ques.pairs.Where(x => x.isCorrect == false))
                             {
-                                participantQuestionScore.incorrectAttempts.Add((!pairItem.isRhymed).ToString());
+                                participantQuestionScore.incorrectAttempts.Add(pairItem.firstName + "/" + pairItem.secondName + ":" + pairItem.givenAnswered.ToString());
                             }
                         }
 
@@ -312,6 +316,7 @@ namespace EQuiz.Controllers
                         {
                             ws.Cell(1, 1).SetValue("Student Id");
                             ws.Cell(1, 2).SetValue("Gained Score");
+                            ws.Cell(1, 3).SetValue("Incorrect Attempts");
 
 
                             x = 2;
@@ -320,21 +325,49 @@ namespace EQuiz.Controllers
                                 ws.Cell(x, 1).SetValue(ques.StudentId);
                                 ws.Cell(x, 2).SetValue(ques.gainScore);
 
-                                var bucketsIncorrectTags = ques.incorrectTagsDNDBuckets.GroupBy(n => new { n.bucketNumber })
-                                    .Select(n => new
-                                    {
-                                        bucketNumber = n.Key,
-                                        Count = n.Count()
-                                    }).ToList();
-                                int colNo = 3;
-                                foreach (var attempt in bucketsIncorrectTags)
+                                List<string> lstIncorrectTags = new List<string>();
+                                foreach (var tag in ques.incorrectTagsDNDBuckets)
                                 {
-                                    ws.Cell(1, colNo).SetValue("Bucket Number");
-                                    ws.Cell(1, colNo + 1).SetValue("Incorrect Attempts");
-                                    ws.Cell(x, colNo).SetValue(attempt.bucketNumber.ToString());
-                                    ws.Cell(x, colNo + 1).SetValue(attempt.Count);
-                                    colNo = colNo + 2;
+                                    var bucketNo = tag.bucketNumber;
+                                    var randomizedSequenceId = tag.randomizedSequenceId;
+
+                                    if (bucketNo == 1)
+                                    {
+                                        var headerItem = ques.firstHeaderItems.Where(x => x.sequenceId == randomizedSequenceId).FirstOrDefault();
+                                        if (headerItem != null)
+                                        {
+                                            lstIncorrectTags.Add(headerItem.name + "(first)");
+                                        }
+                                    }
+                                    else if (bucketNo == 2)
+                                    {
+                                        var headerItem = ques.secondHeaderItems.Where(x => x.sequenceId == randomizedSequenceId).FirstOrDefault();
+                                        if (headerItem != null)
+                                        {
+                                            lstIncorrectTags.Add(headerItem.name + "(second)");
+                                        }
+                                    }
+                                    else if (bucketNo == 3)
+                                    {
+                                        var headerItem = ques.thirdHeaderItems.Where(x => x.sequenceId == randomizedSequenceId).FirstOrDefault();
+                                        if (headerItem != null)
+                                        {
+                                            lstIncorrectTags.Add(headerItem.name + "(third)");
+                                        }
+                                    }
+                                    else if (bucketNo == 4)
+                                    {
+                                        var headerItem = ques.fourthHeaderItems.Where(x => x.sequenceId == randomizedSequenceId).FirstOrDefault();
+                                        if (headerItem != null)
+                                        {
+                                            lstIncorrectTags.Add(headerItem.name + "(fourth)");
+                                        }
+                                    }
                                 }
+
+                                string incorrectTags = string.Join(",", lstIncorrectTags);
+                                ws.Cell(x, 3).SetValue(incorrectTags);
+
                                 x = x + 1;
                             }
                         }

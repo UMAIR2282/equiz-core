@@ -8,7 +8,7 @@ namespace EQuiz.BAL.Utils
 {
     public static class CommonFunctions
     {
-        
+
         /// <summary>
         /// Function to calculate scores against user response
         /// </summary>
@@ -82,7 +82,7 @@ namespace EQuiz.BAL.Utils
         {
             if (!string.IsNullOrWhiteSpace(item.answer))
             {
-                item.totalNoOfAttempts = (question.totalNoOfAttempts != null ? question.totalNoOfAttempts : 0) + 1;
+                item.totalNoOfAttempts = 1;
             }
             if (!string.IsNullOrWhiteSpace(question.wordItem.name) && item.answer == question.wordItem.name.ToCharArray()[0].ToString())
             {
@@ -153,8 +153,9 @@ namespace EQuiz.BAL.Utils
                 if (givenanswer != null && !string.IsNullOrWhiteSpace(givenanswer.chosenAnswer))
                 {
                     pair.hasAnswered = true;
-                    item.totalNoOfAttempts = (question.totalNoOfAttempts != null ? question.totalNoOfAttempts : 0) + 1;
+                    item.totalNoOfAttempts = 1;
                     item.answer = GetBool(givenanswer.chosenAnswer.ToLower()).ToString();
+                    quesPair.givenAnswered = givenanswer.chosenAnswer;
                 }
                 if (givenanswer != null && quesPair.isRhymed == GetBool(givenanswer.chosenAnswer.ToLower()))
                 {
@@ -237,7 +238,7 @@ namespace EQuiz.BAL.Utils
             {
                 item.isCorrect = true;
             }
-            
+
             if (item.incorrectTagsDNDBucket != null && item.incorrectTagsDNDBucket.Count > 0)
             {
                 var bucketAttemptsCount = item.incorrectTagsDNDBucket.GroupBy(d => d.bucketNumber).
@@ -252,10 +253,7 @@ namespace EQuiz.BAL.Utils
                     bucket.totalNoOfAttempts = attemps;
                 }
             }
-            if (string.IsNullOrWhiteSpace(question.firstWrongAttempt) && string.IsNullOrWhiteSpace(item.firstWrongAttempt))
-            {
-                item.firstWrongAttempt = item.incorrectTagsDNDBucket.FirstOrDefault().randomizedSequenceId.ToString();
-            }
+
             return item;
         }
 
@@ -368,7 +366,15 @@ namespace EQuiz.BAL.Utils
 
         public static bool GetBool(string condition)
         {
-            return condition.ToLower() == "yes";
+            if (string.IsNullOrWhiteSpace(condition) || condition.ToLower() == "false" || condition.ToLower() == "undefined" || condition.ToLower() == "no")
+            {
+                return false;
+            }
+            else
+            {
+                return true;
+            }
+
         }
     }
 }
