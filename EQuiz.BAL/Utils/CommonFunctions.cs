@@ -190,23 +190,23 @@ namespace EQuiz.BAL.Utils
         public static UserTestQuestion DopplerScoreCalculation(UserTestQuestion item, UserTestQuestion question)
         {
             var incorrectAttempt = item.incorrectTagsDNDPlain != null && item.incorrectTagsDNDPlain.Count > 0 ? item.incorrectTagsDNDPlain.Count : 0;
-            decimal sdpia = (decimal)Math.Max(1 / (item.targetItems != null && item.targetItems.Count > 0 ? item.targetItems.Count : 0), 0.20);
+            decimal sdpia = (decimal)Math.Max(1 / (question.targetItems != null && question.targetItems.Count > 0 ? question.targetItems.Count : 0), 0.20);
             var score = Math.Max(question.score * (1 - (incorrectAttempt * sdpia)), 0);
             question.gainScore = score;
             if (score > 0)
             {
                 item.isCorrect = true;
             }
-            if ((item.incorrectTagsDNDPlain != null && item.incorrectTagsDNDPlain.Count > 0) || (item.targetItems != null && item.targetItems.Count > 0))
+            if ((item.incorrectTagsDNDPlain != null && item.incorrectTagsDNDPlain.Count > 0) || (question.targetItems != null && question.targetItems.Count > 0))
             {
-                item.totalNoOfAttempts = question.incorrectTagsDNDPlain.Count + item.targetItems.Count;
+                item.totalNoOfAttempts = question.incorrectTagsDNDPlain.Count + question.targetItems.Count;
             }
 
             if (string.IsNullOrWhiteSpace(question.firstWrongAttempt) && string.IsNullOrWhiteSpace(item.firstWrongAttempt))
             {
                 //logic to get targetItem name on the basis of randomizedSeqId from incorrectTagsDNDPlain Object for firstWrongAttempt
                 var randomizeSequenceId = item.incorrectTagsDNDPlain.FirstOrDefault().randomizedSequenceId;
-                var targetItem = item.targetItems.Where(x => x.sequenceId == randomizeSequenceId).FirstOrDefault();
+                var targetItem = question.targetItems.Where(x => x.sequenceId == randomizeSequenceId).FirstOrDefault();
                 var name = targetItem != null && !string.IsNullOrWhiteSpace(targetItem.name) ? targetItem.name : "";
                 item.firstWrongAttempt = name;
             }
