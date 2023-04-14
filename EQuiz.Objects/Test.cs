@@ -343,7 +343,7 @@ namespace EQuiz.Objects
 
     public class TotalScore
     {
-        public List<int>? labels { get; set; }
+        public List<object>? labels { get; set; }
         public List<int>? data { get; set; }
     }
 

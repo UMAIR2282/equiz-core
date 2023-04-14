@@ -65,32 +65,11 @@ public class ResultsService
 
         foreach (var item in questionGroups)
         {
-            var currentQuestions = userTestQuestions.Where(x => x.sequenceId == item.Key.sequenceId && x.interfaceTag == item.Key.interfaceTag).ToList();
+            var currentQuestions = userTestQuestions.Where(x => x.interfaceTag == item.Key.interfaceTag).ToList();
 
             var qmaxScore = currentQuestions != null && currentQuestions.Count > 0 ? currentQuestions.MaxBy(i => i.gainScore).gainScore : 0;
             var qaverageScore = currentQuestions != null && currentQuestions.Count > 0 ? currentQuestions.Average(x => x.gainScore) : 0;
 
-
-            #region Selector Result
-
-            dynamic selectorCorrectLabels = new List<dynamic>();
-            selectorCorrectLabels.Add("Correct");
-            selectorCorrectLabels.Add("Wrong");
-
-            dynamic selectorCorrectData = new List<dynamic>();
-
-            var selectorCorrect = currentQuestions.Where(x => x.interfaceTag == InterfaceTags.Selector).GroupBy(n => n.isCorrect)
-                     .Select(n => new
-                     {
-                         isCorrect = n.Key,
-                         Count = n.Count()
-                     }).ToList();
-            var correctCount = selectorCorrect.Where(x => x.isCorrect == true).Select(x => x.Count).FirstOrDefault();
-            var wrongCount = selectorCorrect.Where(x => x.isCorrect == false).Select(x => x.Count).FirstOrDefault();
-            selectorCorrectData.Add(correctCount);
-            selectorCorrectData.Add(wrongCount);
-
-            #endregion Selector Result
 
             Dictionary<string, int> commonMistakes = CommonMistakesCalculations(currentQuestions, item.Key.interfaceTag);
 
@@ -100,69 +79,50 @@ public class ResultsService
             int[] commonMistakeData = topFiveMistakes != null && topFiveMistakes.Count > 0 ? topFiveMistakes.Values.ToArray() : null;
 
 
-            var fristWrongAttempst = currentQuestions.Where(x => x.isCorrect == false && !string.IsNullOrWhiteSpace(x.firstWrongAttempt)).GroupBy(n => new { n.interfaceTag, firstWrongAttempt = n.firstWrongAttempt, answer = n.answer })
-                         .Select(n => new
-                         {
-                             interfaceTag = n.Key,
-                             answer = n.Key.answer,
-                             firstWrongAttempt = n.Key.firstWrongAttempt,
-                             Count = n.Count()
-                         }).ToList();
-
-            var wrongAttemptsTitles = fristWrongAttempst.Select(x => x.firstWrongAttempt).ToArray();
-            var wrongAttemptsScores = fristWrongAttempst.Select(x => x.Count).ToArray();
-
-            var lstMaxScoreGained = currentQuestions.GroupBy(t => new { Title = t.promptEn, interfaceTag = t.interfaceTag }, (key, g) => g.OrderByDescending(y => y.gainScore).First()).OrderBy(x => x.sequenceId).ToList();
-
-            List<int> lstqno = new List<int>();
-            List<int> chartQuesRanges = new List<int>();
-            foreach (var questi in lstMaxScoreGained)
+            List<object> chartLabelRanges = new List<object>();
+            List<object> chartQuesRanges = new List<object>();
+            if (item.Key.interfaceTag != InterfaceTags.Selector)
             {
-                var questions1 = currentQuestions.Where(x => x.sequenceId == questi.sequenceId && x.Id == questi.Id).ToList();
-
-                var groups = questions.GroupBy(n => new { n.answer, interfaceTag = n.interfaceTag })
-                         .Select(n => new
-                         {
-                             MetricName = n.Key,
-                             MetricCount = n.Count()
-                         })
-                         .OrderBy(n => n.MetricName);
-                lstqno = new List<int>();
-
-                for (int i = 0; i < 50; i = i + 5)
+                decimal? lowestScore = currentQuestions.Min(p => p.gainScore);
+                decimal? highestScore = currentQuestions.Max(p => p.gainScore);
+                bool isDecimal = CommonFunctions.HasFractionalPart(lowestScore);
+                if (!isDecimal)
                 {
-                    lstqno.Add(i);
+                    chartLabelRanges = CommonFunctions.GenerateValuesBetween(Convert.ToInt16(lowestScore), Convert.ToInt16(highestScore));
                 }
-
-                chartQuesRanges = new List<int>();
-
-                for (int i = 0; i < lstqno.Count; i++)
+                else
                 {
-                    var data = lstqno[i];
-                    var scoreCount = questions1.Where(x => x.gainScore >= data && x.gainScore <= (data + 4)).ToList().Count;
-                    chartQuesRanges.Add(scoreCount);
+                    chartLabelRanges = CommonFunctions.GenerateValuesBetween(Convert.ToDecimal(lowestScore), Convert.ToDecimal(highestScore));
                 }
-            }
-
-            var totalAttempst = currentQuestions.GroupBy(n => new { n.interfaceTag, totalNoOfAttempts = n.totalNoOfAttempts })
-                         .Select(n => new
-                         {
-                             interfaceTag = n.Key,
-                             totalNoOfAttempts = n.Key.totalNoOfAttempts,
-                             Count = n.Count()
-                         }).ToList();
-
-            List<int> totalNoOfAttempts = new List<int>();
-
-            for (int i = 0; i < lstqno.Count; i++)
-            {
-                var data = lstqno[i];
-                var scoreCount = totalAttempst.Where(x => x.totalNoOfAttempts >= data && x.totalNoOfAttempts <= (data + 4)).ToList().Count;
-                totalNoOfAttempts.Add(scoreCount);
+                if (chartLabelRanges.Count > 0)
+                {
+                    for (int i = 0; i < chartLabelRanges.Count; i++)
+                    {
+                        var data = Convert.ToDecimal(chartLabelRanges[i]);
+                        var scoreCount = currentQuestions.Where(x => x.gainScore == data).ToList().Count;
+                        chartQuesRanges.Add(scoreCount);
+                    }
+                }
             }
 
             if (item.Key.interfaceTag == InterfaceTags.Selector)
             {
+                dynamic selectorCorrectLabels = new List<dynamic>();
+                dynamic selectorCorrectData = new List<dynamic>();
+
+                selectorCorrectLabels.Add("Correct");
+                selectorCorrectLabels.Add("Wrong");
+                var selectorCorrect = currentQuestions.Where(x => x.interfaceTag == InterfaceTags.Selector).GroupBy(n => n.isCorrect)
+                         .Select(n => new
+                         {
+                             isCorrect = n.Key,
+                             Count = n.Count()
+                         }).ToList();
+                var correctCount = selectorCorrect.Where(x => x.isCorrect == true).Select(x => x.Count).FirstOrDefault();
+                var wrongCount = selectorCorrect.Where(x => x.isCorrect == false).Select(x => x.Count).FirstOrDefault();
+                selectorCorrectData.Add(correctCount);
+                selectorCorrectData.Add(wrongCount);
+
                 dynamic questionFields = new
                 {
                     score = qmaxScore,
@@ -180,11 +140,55 @@ public class ResultsService
                 };
                 questions.Add(questionFields);
             }
-            else if (item.Key.interfaceTag == InterfaceTags.Gamification)
+
+            else if (item.Key.interfaceTag == InterfaceTags.Gamification || item.Key.interfaceTag == InterfaceTags.Doppler)
             {
-                var gamificationQuestions = DoppGamiQuestionsResponse(qmaxScore, qaverageScore, lstqno, chartQuesRanges, commonMistakeLabels, commonMistakeData, totalNoOfAttempts, wrongAttemptsTitles, wrongAttemptsScores);
+                var totalAttempts = currentQuestions.GroupBy(n => new { n.interfaceTag, totalNoOfAttempts = n.totalNoOfAttempts })
+                         .Select(n => new
+                         {
+                             interfaceTag = n.Key,
+                             totalNoOfAttempts = n.Key.totalNoOfAttempts,
+                             Count = n.Count()
+                         }).ToList();
+
+                decimal? lowestCount = totalAttempts.Min(p => p.Count);
+                decimal? highestCount = totalAttempts.Max(p => p.Count);
+                bool isDecimal = CommonFunctions.HasFractionalPart(lowestCount);
+                List<object> attemptsRange = new List<object>();
+                if (!isDecimal)
+                {
+                    attemptsRange = CommonFunctions.GenerateValuesBetween(Convert.ToInt16(lowestCount), Convert.ToInt16(highestCount));
+                }
+                else
+                {
+                    attemptsRange = CommonFunctions.GenerateValuesBetween(Convert.ToDecimal(lowestCount), Convert.ToDecimal(highestCount));
+                }
+
+                List<int> totalNoOfAttempts = new List<int>();
+
+                for (int i = 0; i < attemptsRange.Count; i++)
+                {
+                    var data = Convert.ToInt16(attemptsRange[i]);
+                    var scoreCount = totalAttempts.Where(x => x.totalNoOfAttempts == data).ToList().Count;
+                    totalNoOfAttempts.Add(scoreCount);
+                }
+
+                var fristWrongAttempst = currentQuestions.Where(x => x.isCorrect == false && !string.IsNullOrWhiteSpace(x.firstWrongAttempt)).GroupBy(n => new { n.interfaceTag, firstWrongAttempt = n.firstWrongAttempt, answer = n.answer })
+                         .Select(n => new
+                         {
+                             interfaceTag = n.Key,
+                             answer = n.Key.answer,
+                             firstWrongAttempt = n.Key.firstWrongAttempt,
+                             Count = n.Count()
+                         }).ToList();
+
+                var wrongAttemptsTitles = fristWrongAttempst.Select(x => x.firstWrongAttempt).ToArray();
+                var wrongAttemptsScores = fristWrongAttempst.Select(x => x.Count).ToArray();
+
+                var gamificationQuestions = DoppGamiQuestionsResponse(qmaxScore, qaverageScore, chartLabelRanges, chartQuesRanges, commonMistakeLabels, commonMistakeData, attemptsRange, totalNoOfAttempts, wrongAttemptsTitles, wrongAttemptsScores);
                 questions.AddRange(gamificationQuestions);
             }
+
             else if (item.Key.interfaceTag == InterfaceTags.Rhymification)
             {
                 dynamic questionFields = new
@@ -193,20 +197,16 @@ public class ResultsService
                     averageScore = qaverageScore,
                     scoreChart = new
                     {
-                        labels = new[] { lstqno },
+                        labels = new[] { chartLabelRanges },
                         data = new[] { chartQuesRanges }
                     }
                 };
                 questions.Add(questionFields);
             }
-            else if (item.Key.interfaceTag == InterfaceTags.Doppler)
-            {
-                var dopplerQuestions = DoppGamiQuestionsResponse(qmaxScore, qaverageScore, lstqno, chartQuesRanges, commonMistakeLabels, commonMistakeData, totalNoOfAttempts, wrongAttemptsTitles, wrongAttemptsScores);
-                questions.AddRange(dopplerQuestions);
-            }
+
             else if (item.Key.interfaceTag == InterfaceTags.Buckets)
             {
-                var bucketQuestions = BucketQuestionsResponse(currentQuestions, qmaxScore, qaverageScore, lstqno, chartQuesRanges);
+                var bucketQuestions = BucketQuestionsResponse(currentQuestions, qmaxScore, qaverageScore, chartLabelRanges, chartQuesRanges);
                 questions.AddRange(bucketQuestions);
             }
         }
@@ -214,20 +214,27 @@ public class ResultsService
         var averageScore = lstUserTestViewModel != null && lstUserTestViewModel.Count > 0 ? lstUserTestViewModel.Average(x => x.TotalScoregained) : 0;
         var averageTime = lstUserTestViewModel != null && lstUserTestViewModel.Count > 0 ? lstUserTestViewModel.Average(x => x.AvergaeTimeSpent) : 0;
 
-        List<int> lstno = new List<int>();
-        for (int i = 0; i < maxScore; i = i + 10)
+        List<int> chartScores = new List<int>();
+        List<object> chartRanges = new List<object>();
+
+        var lowestTotalScoregained = lstUserTestViewModel.Min(x => x.TotalScoregained);
+        var highestTotalScoregained = lstUserTestViewModel.Max(x => x.TotalScoregained);
+
+        bool hasFractiona = CommonFunctions.HasFractionalPart(highestTotalScoregained);
+        if (!hasFractiona)
         {
-            lstno.Add(i);
+            chartRanges = CommonFunctions.GenerateValuesBetween(Convert.ToInt16(lowestTotalScoregained), Convert.ToInt16(highestTotalScoregained));
         }
-        lstno.Add(Convert.ToInt32(maxScore));
-
-        List<int> chartRanges = new List<int>();
-
-        for (int i = 0; i < lstno.Count; i++)
+        else
         {
-            var data = lstno[i];
-            var scoreCount = lstUserTestViewModel.Where(x => x.TotalScoregained >= data && x.TotalScoregained <= (data + 9)).ToList().Count;
-            chartRanges.Add(scoreCount);
+            chartRanges = CommonFunctions.GenerateValuesBetween(Convert.ToDecimal(lowestTotalScoregained), Convert.ToDecimal(highestTotalScoregained));
+        }
+
+        for (int i = 0; i < chartRanges.Count; i++)
+        {
+            var data = Convert.ToDecimal(chartRanges[i]);
+            var scoreCount = lstUserTestViewModel.Where(x => x.TotalScoregained == data).ToList().Count;
+            chartScores.Add(scoreCount);
         }
 
         OverallPerformance overallPerformance = new OverallPerformance
@@ -243,8 +250,8 @@ public class ResultsService
             },
             totalScore = new List<TotalScore> {
                 new TotalScore {
-                    labels = lstno,
-                    data = chartRanges
+                    labels = chartRanges,
+                    data = chartScores
                 }
             }
         };
@@ -338,7 +345,7 @@ public class ResultsService
         return commonMistakes;
     }
 
-    public static List<dynamic> DoppGamiQuestionsResponse(decimal? qmaxScore, decimal? qaverageScore, List<int> lstqno, List<int> chartQuesRanges, string[] commonMistakeLabels, int[] commonMistakeData, List<int> totalNoOfAttempts, string[] wrongAttemptsTitles, int[] wrongAttemptsScores)
+    public static List<dynamic> DoppGamiQuestionsResponse(decimal? qmaxScore, decimal? qaverageScore, List<object> chartLabelRanges, List<object> chartQuesRanges, string[] commonMistakeLabels, int[] commonMistakeData, List<object> attemptsLabels, List<int> totalNoOfAttempts, string[] wrongAttemptsTitles, int[] wrongAttemptsScores)
     {
         var questions = new List<dynamic>();
 
@@ -348,7 +355,7 @@ public class ResultsService
             averageScore = qaverageScore,
             scoreChart = new
             {
-                labels = new[] { lstqno },
+                labels = new[] { chartLabelRanges },
                 data = new[] { chartQuesRanges }
             },
             commonMistakes = new
@@ -358,7 +365,7 @@ public class ResultsService
             },
             totalNumOfAttempts = new
             {
-                label = new[] { lstqno },
+                label = new[] { attemptsLabels },
                 data = new[] { totalNoOfAttempts },
             },
             firstWrongAttempt = new
@@ -373,7 +380,7 @@ public class ResultsService
 
     }
 
-    public static List<dynamic> BucketQuestionsResponse(List<UserTestQuestion> currentQuestions, decimal? qmaxScore, decimal? qaverageScore, List<int> lstqno, List<int> chartQuesRanges)
+    public static List<dynamic> BucketQuestionsResponse(List<UserTestQuestion> currentQuestions, decimal? qmaxScore, decimal? qaverageScore, List<object> lstqno, List<object> chartQuesRanges)
     {
         var questions = new List<dynamic>();
 
