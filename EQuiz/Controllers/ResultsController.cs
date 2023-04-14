@@ -41,8 +41,8 @@ namespace EQuiz.Controllers
 
         [HttpGet]
         [Route("cms/visualization/{token}")]
-        //[Authorize(Roles = "Participant,Tester")]
-        public async Task<IActionResult> CMSVisualization(string token="se335")
+        [Authorize(Roles = "Participant,Tester")]
+        public async Task<IActionResult> CMSVisualization(string token)
         {
             var response = await ResultsService.GetVisualizationResults(_testsService, token);
 
