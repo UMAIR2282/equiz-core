@@ -6,27 +6,41 @@ namespace EQuiz.Objects
         private ICollection<decimal>? _scoreList;
         private ICollection<int>? _participantNum;
         private IEnumerable<IGrouping<decimal, decimal>>? _participantScoreByOccurence;
+        private List<object> _scoresRange = new List<object>();
+
+        private List<decimal> _labels = new List<decimal>();
 
         public ScoreChart(IEnumerable<IGrouping<decimal, decimal>> participantScoreByOccurence)
         {
+
+            var minScore = participantScoreByOccurence.ToList().Min(x => x.Key);
+            var maxScore = participantScoreByOccurence.ToList().Max(x => x.Key);
+
+            bool isDecimal =ChartData.HasFractionalPart(minScore);
+
+            if (!isDecimal)
+            {
+                _scoresRange = ChartData.GenerateValuesBetween(Convert.ToInt16(minScore), Convert.ToInt16(maxScore));
+            }
+            else
+            {
+                _scoresRange = ChartData.GenerateValuesBetween(Convert.ToDecimal(minScore), Convert.ToDecimal(maxScore));
+            }
+
             _participantScoreByOccurence = participantScoreByOccurence ?? throw new ArgumentNullException(nameof(participantScoreByOccurence));
         }
 
-        public ICollection<int>? Data
+        public ICollection<object>? Data
         {
             get
             {
-                if (_participantScoreByOccurence != null && _participantNum == null)
-                {
-                    _participantNum = _participantScoreByOccurence.Select(x => x.Count()).ToList();
-                }
-                return _participantNum;
+                return _scoresRange;
             }
             set
             {
-                if (value != null && _participantNum == null)
+                if (value != null && _scoresRange == null)
                 {
-                    _participantNum = value;
+                    _scoresRange = value.ToList();
                 }
             }
         }
@@ -35,20 +49,27 @@ namespace EQuiz.Objects
         {
             get
             {
-                if (_scoreList == null && _participantScoreByOccurence != null)
+                if (_scoresRange.Count > 0)
                 {
-                    _scoreList = _participantScoreByOccurence.Select(x => x.Key).ToList();
+                    for (int i = 0; i < _scoresRange.Count; i++)
+                    {
+                        var data = Convert.ToDecimal(_scoresRange[i]);
+                        var count = _participantScoreByOccurence.Where(x => x.Key == data).ToList().Count;
+                        _labels.Add(count);
+                    }
                 }
-                return _scoreList;
+                return _labels;
             }
             set
             {
-                if (value != null && _scoreList == null)
+                if (value != null && _scoresRange == null)
                 {
-                    _scoreList = value;
+                    _labels = value.ToList();
                 }
             }
         }
+
+        
     }
 
     public class CommonMistakes
@@ -165,47 +186,65 @@ namespace EQuiz.Objects
         private ICollection<int>? _numAttemptList;
         private ICollection<int>? _participantNum;
 
+        private List<object> _attemptsRange = new List<object>();
+
+        private List<decimal> _labels = new List<decimal>();
+
         private IEnumerable<IGrouping<int, int>>? _participantNumOfAttemptsByOccurence;
 
         public TotalNumOfAttempts(IEnumerable<IGrouping<int, int>> participantNumOfAttemptsByOccurence)
         {
+            var minScore = participantNumOfAttemptsByOccurence.ToList().Min(x => x.Key);
+            var maxScore = participantNumOfAttemptsByOccurence.ToList().Max(x => x.Key);
+
+            bool isDecimal = ChartData.HasFractionalPart(minScore);
+
+            if (!isDecimal)
+            {
+                _attemptsRange = ChartData.GenerateValuesBetween(Convert.ToInt16(minScore), Convert.ToInt16(maxScore));
+            }
+            else
+            {
+                _attemptsRange = ChartData.GenerateValuesBetween(Convert.ToDecimal(minScore), Convert.ToDecimal(maxScore));
+            }
             _participantNumOfAttemptsByOccurence = participantNumOfAttemptsByOccurence ?? throw new ArgumentNullException(nameof(participantNumOfAttemptsByOccurence));
         }
 
-        public ICollection<int>? Data
+        public ICollection<object>? Data
         {
             get
             {
-                if (_participantNumOfAttemptsByOccurence != null && _participantNum == null)
-                {
-                    _participantNum = _participantNumOfAttemptsByOccurence.Select(x => x.Count()).ToList();
-                }
-                return _participantNum;
+                return _attemptsRange;
             }
             set
             {
-                if (value != null && _participantNum == null)
+                if (value != null && _attemptsRange == null)
                 {
-                    _participantNum = value;
+                    _attemptsRange = value.ToList();
                 }
             }
         }
 
-        public ICollection<int>? Labels
+        public ICollection<decimal>? Labels
         {
             get
             {
-                if (_numAttemptList == null && _participantNumOfAttemptsByOccurence != null)
+                if (_attemptsRange.Count > 0)
                 {
-                    _numAttemptList = _participantNumOfAttemptsByOccurence.Select(x => x.Key).ToList();
+                    for (int i = 0; i < _attemptsRange.Count; i++)
+                    {
+                        var data = Convert.ToDecimal(_attemptsRange[i]);
+                        var count = _participantNumOfAttemptsByOccurence.Where(x => x.Key == data).ToList().Count;
+                        _labels.Add(count);
+                    }
                 }
-                return _numAttemptList;
+                return _labels;
             }
             set
             {
-                if (value != null && _numAttemptList == null)
+                if (value != null && _attemptsRange == null)
                 {
-                    _numAttemptList = value;
+                    _labels = value.ToList();
                 }
             }
         }
@@ -234,6 +273,79 @@ namespace EQuiz.Objects
         public ICollection<string>? Labels
         {
             get => new[] { correctLabel, wrongLabel };
+        }
+    }
+
+    public class ChartData
+    {
+        public static List<object> GenerateValuesBetween(int start, int end)
+        {
+            List<object> values = new List<object>();
+            values.Add(start);
+            // Iterate through the range of values between start and end
+            for (int i = start + 1; i < end; i++)
+            {
+                values.Add(i);
+            }
+
+            if (start != end)
+            {
+                values.Add(end);
+            }
+
+            return values;
+        }
+
+        public static List<object> GenerateValuesBetween(decimal start, decimal end)
+        {
+            List<object> values = new List<object>();
+            values.Add(start);
+            var count = GetDecimalNumbersCount(start);
+            // Calculate the step value to generate values between start and end
+            decimal step = 0.1m;
+            if (count > 1)
+            {
+                step = 0.01m;
+            }
+
+
+            // Iterate through the range of values between start and end
+            decimal currentValue = start + step;
+            while (currentValue < end)
+            {
+                values.Add(currentValue);
+                currentValue += step;
+            }
+            if (start != end)
+            {
+                values.Add(end);
+            }
+            return values;
+        }
+
+        public static int GetDecimalNumbersCount(decimal number)
+        {
+            // Convert the decimal number to string
+            string numberString = number.ToString();
+
+            // Find the position of the decimal point
+            int decimalPointIndex = numberString.IndexOf('.');
+
+            // If decimal point exists, return the count of numbers after it
+            if (decimalPointIndex >= 0)
+            {
+                return numberString.Length - decimalPointIndex - 1;
+            }
+            else
+            {
+                // If no decimal point, return 0
+                return 0;
+            }
+        }
+
+        public static bool HasFractionalPart(decimal number)
+        {
+            return (number % 1) != 0;
         }
     }
 
