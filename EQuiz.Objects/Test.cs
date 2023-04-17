@@ -103,7 +103,7 @@ namespace EQuiz.Objects
         public string? promptJa { get; set; }
         public bool isRequired { get; set; }
         public decimal score { get; set; }
-        public InterfaceTags? interfaceTag { get; set; }
+        public InterfaceTags interfaceTag { get; set; }
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public WordItem? wordItem { get; set; }
@@ -157,7 +157,7 @@ namespace EQuiz.Objects
 
     public class Pair
     {
-        public int? sequenceId { get; set; }
+        public int sequenceId { get; set; }
         public string? firstAudioClip { get; set; }
         public string? firstName { get; set; }
         public string? firstFileName { get; set; }
@@ -167,14 +167,13 @@ namespace EQuiz.Objects
         public string? secondFileName { get; set; }
         public string? secondUrl { get; set; }
         public bool isRhymed { get; set; }
-        public string? givenAnswered { get; set; }
         public bool? hasAnswered { get; set; } = false;
         public bool isCorrect { get; set; }
     }
 
     public class WordItem
     {
-        public int? sequenceId { get; set; }
+        public int sequenceId { get; set; }
         public string? audioClip { get; set; }
         public string? name { get; set; }
         public string? fileName { get; set; }
@@ -183,7 +182,7 @@ namespace EQuiz.Objects
 
     public class WordItems
     {
-        public int? sequenceId { get; set; }
+        public int sequenceId { get; set; }
         //[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? audioClip { get; set; }
         //[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -195,7 +194,7 @@ namespace EQuiz.Objects
 
     public class SourceItem
     {
-        public int? sequenceId { get; set; }
+        public int sequenceId { get; set; }
         public string? audioClip { get; set; }
         public string? fileName { get; set; }
         public string? name { get; set; }
@@ -204,7 +203,7 @@ namespace EQuiz.Objects
 
     public class TargetItem
     {
-        public int? sequenceId { get; set; }
+        public int sequenceId { get; set; }
         public string? audioClip { get; set; }
         public string? fileName { get; set; }
         public string? name { get; set; }
@@ -213,7 +212,7 @@ namespace EQuiz.Objects
 
     public class FirstHeader
     {
-        public int? sequenceId { get; set; }
+        public int sequenceId { get; set; }
         public string? audioClip { get; set; }
         public string? name { get; set; }
         public string? fileName { get; set; }
@@ -222,7 +221,7 @@ namespace EQuiz.Objects
 
     public class FirstHeaderItem : BucketQuestionsViewModel
     {
-        public int? sequenceId { get; set; }
+        public int sequenceId { get; set; }
         public string? audioClip { get; set; }
         public string? name { get; set; }
         public string? fileName { get; set; }
@@ -240,7 +239,7 @@ namespace EQuiz.Objects
 
     public class FourthHeader
     {
-        public int? sequenceId { get; set; }
+        public int sequenceId { get; set; }
         public string? audioClip { get; set; }
         public string? name { get; set; }
         public string? fileName { get; set; }
@@ -249,7 +248,7 @@ namespace EQuiz.Objects
 
     public class FourthHeaderItem : BucketQuestionsViewModel
     {
-        public int? sequenceId { get; set; }
+        public int sequenceId { get; set; }
         public string? audioClip { get; set; }
         public string? name { get; set; }
         public string? fileName { get; set; }
@@ -258,7 +257,7 @@ namespace EQuiz.Objects
 
     public class IncorrectHeaderItem
     {
-        public int? sequenceId { get; set; }
+        public int sequenceId { get; set; }
         public string? audioClip { get; set; }
         public string? name { get; set; }
         public string? fileName { get; set; }
@@ -267,7 +266,7 @@ namespace EQuiz.Objects
 
     public class SecondHeader
     {
-        public int? sequenceId { get; set; }
+        public int sequenceId { get; set; }
         public string? audioClip { get; set; }
         public string? name { get; set; }
         public string? fileName { get; set; }
@@ -276,7 +275,7 @@ namespace EQuiz.Objects
 
     public class SecondHeaderItem : BucketQuestionsViewModel
     {
-        public int? sequenceId { get; set; }
+        public int sequenceId { get; set; }
         public string? audioClip { get; set; }
         public string? name { get; set; }
         public string? fileName { get; set; }
@@ -285,7 +284,7 @@ namespace EQuiz.Objects
 
     public class ThirdHeader
     {
-        public int? sequenceId { get; set; }
+        public int sequenceId { get; set; }
         public string? audioClip { get; set; }
         public string? name { get; set; }
         public string? fileName { get; set; }
@@ -294,7 +293,7 @@ namespace EQuiz.Objects
 
     public class ThirdHeaderItem : BucketQuestionsViewModel
     {
-        public int? sequenceId { get; set; }
+        public int sequenceId { get; set; }
         public string? audioClip { get; set; }
         public string? name { get; set; }
         public string? fileName { get; set; }
@@ -330,21 +329,72 @@ namespace EQuiz.Objects
     {
         public decimal? maxScore { get; set; }
         public decimal? averageScore { get; set; }
-        public decimal? averageTime { get; set; }
-        public List<AverageScoreByQuestion>? averageScoreByQuestion { get; set; }
-        public List<TotalScore>? totalScore { get; set; }
+        public int? averageTime { get; set; }
+        public AverageScoreByQuestion? averageScoreByQuestion { get; set; }
+        public TotalScore? totalScore { get; set; }
     }
 
     public class AverageScoreByQuestion
     {
-        public string?[]? labels { get; set; }
-        public decimal?[]? data { get; set; }
+        public const string LabelQuestionNumberFormat = "Q-{0}";
+        public ICollection<decimal>? Data
+        {
+            get => TotalScoreByRandomizedSequenceId?.OrderBy(data => data.Key)?.Select(x => x.Value / TotalNumOfFinishedResponses).ToList() ?? null;
+        }
+
+        public ICollection<string>? Labels
+        {
+            get => TotalScoreByRandomizedSequenceId?.OrderBy(label => label.Key)?.Select(x => string.Format(LabelQuestionNumberFormat, (x.Key + 1).ToString())).ToList() ?? null;
+        }
+
+        public int TotalNumOfFinishedResponses { get; set; }
+        public Dictionary<int, decimal>? TotalScoreByRandomizedSequenceId { get; set; }
     }
 
     public class TotalScore
     {
-        public List<object>? labels { get; set; }
-        public List<int>? data { get; set; }
+        private ICollection<decimal>? _scoreList;
+        private ICollection<int>? _participantNum;
+
+        public ICollection<int>? Data
+        {
+            get
+            {
+                if (ParticipantScoreByOccurence != null && _participantNum == null)
+                {
+                    _participantNum = ParticipantScoreByOccurence.Select(x => x.Count()).ToList();
+                }
+                return _participantNum;
+            }
+            set
+            {
+                if (value != null && _participantNum == null)
+                {
+                    _participantNum = value;
+                }
+            }
+        }
+
+        public ICollection<decimal>? Labels
+        {
+            get
+            {
+                if (_scoreList == null && ParticipantScoreByOccurence != null)
+                {
+                    _scoreList = ParticipantScoreByOccurence.Select(x => x.Key).ToList();
+                }
+                return _scoreList;
+            }
+            set
+            {
+                if (value != null && _scoreList == null)
+                {
+                    _scoreList = value;
+                }
+            }
+        }
+
+        public IEnumerable<IGrouping<decimal, decimal>>? ParticipantScoreByOccurence { get; set; }
     }
 
     public class TestClassProps
@@ -399,7 +449,7 @@ namespace EQuiz.Objects
     public class UserTestQuestion : Question
     {
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-        public int? randomizedSequenceId { get; set; } = 0;
+        public int randomizedSequenceId { get; set; } = 0;
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public bool? hasAnswered { get; set; } = false;
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -451,59 +501,59 @@ namespace EQuiz.Objects
 
     public class unAttemptedTagsDNDBucket
     {
-        public int? randomizedSequenceId { get; set; }
+        public int randomizedSequenceId { get; set; }
     }
 
     public class firstHeaderTags
     {
-        public int? randomizedSequenceId { get; set; }
+        public int randomizedSequenceId { get; set; }
     }
     public class secondHeaderTags
     {
-        public int? randomizedSequenceId { get; set; }
+        public int randomizedSequenceId { get; set; }
     }
 
     public class thirdHeaderTags
     {
-        public int? randomizedSequenceId { get; set; }
+        public int randomizedSequenceId { get; set; }
     }
 
     public class fourthHeaderTags
     {
-        public int? randomizedSequenceId { get; set; }
+        public int randomizedSequenceId { get; set; }
     }
 
     public class incorrectTagsDNDBucket : BucketQuestionsViewModel
     {
-        public int? randomizedSequenceId { get; set; }
-        public int? bucketNumber { get; set; }
+        public int randomizedSequenceId { get; set; }
+        public int bucketNumber { get; set; }
         public int? totalNoOfAttempts { get; set; }
     }
 
     public class UserUnAttemptedTagsDNDPlain
     {
-        public int? randomizedSequenceId { get; set; }
+        public int randomizedSequenceId { get; set; }
     }
 
     public class UserSourceTag
     {
-        public int? randomizedSequenceId { get; set; }
+        public int randomizedSequenceId { get; set; }
     }
 
     public class UserTargetTag
     {
-        public int? randomizedSequenceId { get; set; }
+        public int randomizedSequenceId { get; set; }
     }
 
     public class UserIncorrectTagsDNDPlain
     {
-        public int? randomizedSequenceId { get; set; }
+        public int randomizedSequenceId { get; set; }
     }
 
     public class UserAnswer
     {
         public string? chosenAnswer { get; set; }
-        public int? randomizedSequenceId { get; set; }
+        public int randomizedSequenceId { get; set; }
     }
 
     public class UserAttemptedChoices
@@ -561,16 +611,6 @@ namespace EQuiz.Objects
         public InterfaceTags? interfaceTag { get; set; }
 
         public List<incorrectTagsDNDBucket>? incorrectTagsDNDBuckets { get; set; }
-        public List<FirstHeaderItem>? firstHeaderItems { get; set; }
-        public List<SecondHeaderItem>? secondHeaderItems { get; set; }
-        public List<ThirdHeaderItem>? thirdHeaderItems { get; set; }
-        public List<FourthHeaderItem>? fourthHeaderItems { get; set; }
-    }
-
-    public class incorrectAttempt
-    {
-        public string? label { get; set; }
-        public string? value { get; set; }
     }
 
 }

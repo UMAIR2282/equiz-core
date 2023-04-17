@@ -82,7 +82,7 @@ namespace EQuiz.BAL.Utils
         {
             if (!string.IsNullOrWhiteSpace(item.answer))
             {
-                item.totalNoOfAttempts = 1;
+                item.totalNoOfAttempts = (question.totalNoOfAttempts != null ? question.totalNoOfAttempts : 0) + 1;
             }
             if (!string.IsNullOrWhiteSpace(question.wordItem.name) && item.answer == question.wordItem.name.ToCharArray()[0].ToString())
             {
@@ -153,9 +153,8 @@ namespace EQuiz.BAL.Utils
                 if (givenanswer != null && !string.IsNullOrWhiteSpace(givenanswer.chosenAnswer))
                 {
                     pair.hasAnswered = true;
-                    item.totalNoOfAttempts = 1;
+                    item.totalNoOfAttempts = (question.totalNoOfAttempts != null ? question.totalNoOfAttempts : 0) + 1;
                     item.answer = GetBool(givenanswer.chosenAnswer.ToLower()).ToString();
-                    quesPair.givenAnswered = givenanswer.chosenAnswer;
                 }
                 if (givenanswer != null && quesPair.isRhymed == GetBool(givenanswer.chosenAnswer.ToLower()))
                 {
@@ -253,7 +252,10 @@ namespace EQuiz.BAL.Utils
                     bucket.totalNoOfAttempts = attemps;
                 }
             }
-
+            if (string.IsNullOrWhiteSpace(question.firstWrongAttempt) && string.IsNullOrWhiteSpace(item.firstWrongAttempt))
+            {
+                item.firstWrongAttempt = item.incorrectTagsDNDBucket.FirstOrDefault().randomizedSequenceId.ToString();
+            }
             return item;
         }
 
@@ -366,86 +368,7 @@ namespace EQuiz.BAL.Utils
 
         public static bool GetBool(string condition)
         {
-            if (string.IsNullOrWhiteSpace(condition) || condition.ToLower() == "false" || condition.ToLower() == "undefined" || condition.ToLower() == "no")
-            {
-                return false;
-            }
-            else
-            {
-                return true;
-            }
-
+            return condition.ToLower() == "yes";
         }
-
-        public static List<object> GenerateValuesBetween(int start, int end)
-        {
-            List<object> values = new List<object>();
-            values.Add(start);
-            // Iterate through the range of values between start and end
-            for (int i = start + 1; i < end; i++)
-            {
-                values.Add(i);
-            }
-
-            if (start != end)
-            {
-                values.Add(end);
-            }
-
-            return values;
-        }
-
-        public static List<object> GenerateValuesBetween(decimal start, decimal end)
-        {
-            List<object> values = new List<object>();
-            values.Add(start);
-            var count = GetDecimalNumbersCount(start);
-            // Calculate the step value to generate values between start and end
-            decimal step = 0.1m;
-            if (count > 1)
-            {
-                step = 0.01m;
-            }
-
-
-            // Iterate through the range of values between start and end
-            decimal currentValue = start + step;
-            while (currentValue < end)
-            {
-                values.Add(currentValue);
-                currentValue += step;
-            }
-            if (start != end)
-            {
-                values.Add(end);
-            }
-            return values;
-        }
-
-        public static int GetDecimalNumbersCount(decimal number)
-        {
-            // Convert the decimal number to string
-            string numberString = number.ToString();
-
-            // Find the position of the decimal point
-            int decimalPointIndex = numberString.IndexOf('.');
-
-            // If decimal point exists, return the count of numbers after it
-            if (decimalPointIndex >= 0)
-            {
-                return numberString.Length - decimalPointIndex - 1;
-            }
-            else
-            {
-                // If no decimal point, return 0
-                return 0;
-            }
-        }
-
-        public static bool HasFractionalPart(decimal? number)
-        {
-            return (number % 1) != 0;
-        }
-
     }
 }
