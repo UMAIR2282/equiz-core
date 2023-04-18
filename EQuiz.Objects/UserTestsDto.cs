@@ -46,7 +46,7 @@ namespace EQuiz.Objects
         public dynamic? overallPerformance { get; set; }
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-        public List<dynamic>? questions { get; set; }
+        public List<BaseVisualizationQuestionDto>? questions { get; set; }
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public int? totalNumOfQuestions { get; set; }

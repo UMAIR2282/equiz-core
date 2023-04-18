@@ -62,7 +62,8 @@ namespace EQuiz.Controllers
                 });
             }
 
-            if ((response?.Submission?.completed ?? 0) > 0 && (response?.Submission?.inProgress ?? 0) > 0)
+
+            if ((response?.Submission?.completed ?? 0) > 0)
             {
                 return Ok(new UserTestDataResponseDto
                 {

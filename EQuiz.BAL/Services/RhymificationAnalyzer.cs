@@ -37,7 +37,7 @@ namespace EQuiz.BAL.Services
                         if (givenanswer != null && !string.IsNullOrWhiteSpace(givenanswer.chosenAnswer))
                         {
                             pair.hasAnswered = true;
-                            response.answer = GetBool(givenanswer.chosenAnswer.ToLower()).ToString();
+                            //response.answer = GetBool(givenanswer.chosenAnswer.ToLower()).ToString();
                         }
                         if (givenanswer != null && quesPair.isRhymed == GetBool(givenanswer.chosenAnswer.ToLower()))
                         {
@@ -47,7 +47,7 @@ namespace EQuiz.BAL.Services
                         else
                         {
                             pair.isCorrect = false;
-                            AddCommonMistake(pair.firstName + "/" + pair.secondName + ":" + givenanswer.chosenAnswer.ToLower());
+                            AddCommonMistake(quesPair.firstName + "/" + quesPair.secondName + ":" + givenanswer.chosenAnswer.ToLower());
                         }
                     }
                     _totalScore += response.score;
