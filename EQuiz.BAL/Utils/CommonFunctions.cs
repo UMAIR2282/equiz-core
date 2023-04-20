@@ -171,7 +171,7 @@ namespace EQuiz.BAL.Utils
                     }
                 }
             }
-            if (correctAnsCount == question.pairs.Count)
+            if (correctAnsCount >0)
             {
                 item.isCorrect = true;
             }

@@ -34,11 +34,11 @@ namespace EQuiz.BAL.Services
                         var quesPair = question.pairs.Where(x => x.sequenceId == pair.sequenceId).FirstOrDefault();
 
                         var givenanswer = response.answers != null && response.answers.Count > 0 ? response.answers.Where(x => x.randomizedSequenceId == pair.sequenceId).FirstOrDefault() : null;
-                        if (givenanswer != null && !string.IsNullOrWhiteSpace(givenanswer.chosenAnswer))
-                        {
-                            pair.hasAnswered = true;
-                            //response.answer = GetBool(givenanswer.chosenAnswer.ToLower()).ToString();
-                        }
+                        //if (givenanswer != null && !string.IsNullOrWhiteSpace(givenanswer.chosenAnswer))
+                        //{
+                        //    pair.hasAnswered = true;
+                        //    //response.answer = GetBool(givenanswer.chosenAnswer.ToLower()).ToString();
+                        //}
                         if (givenanswer != null && quesPair.isRhymed == GetBool(givenanswer.chosenAnswer.ToLower()))
                         {
                             pair.isCorrect = true;
