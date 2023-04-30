@@ -162,7 +162,7 @@ namespace EQuiz.BAL.Services
                     response.incorrectTagsDNDBucket?.ToList().ForEach(choice =>
                     {
                         InsertItemIntoRespectiveBucket(_commonMistakes, choice);
-                        bucketToNumAttemps[(DNDBucketSerial)choice.bucketNumber] += 1;
+                        bucketToNumAttemps[(DNDBucketSerial)BucketNumber(choice.bucketNumber)] += 1;
                     });
 
                     var firstAttempt = response.incorrectTagsDNDBucket?.FirstOrDefault();
@@ -185,12 +185,12 @@ namespace EQuiz.BAL.Services
             //if (!_dictMap.ContainsKey(firstAttempt.BucketNumber))
             //{
             //    _dictMap[firstAttempt.BucketNumber] = new Dictionary<int, int>();
-            if (!_dictMap[(DNDBucketSerial)firstAttempt.bucketNumber].ContainsKey(firstAttempt.randomizedSequenceId))
+            if (!_dictMap[(DNDBucketSerial)BucketNumber(firstAttempt.bucketNumber)].ContainsKey(firstAttempt.randomizedSequenceId))
             {
-                _dictMap[(DNDBucketSerial)firstAttempt.bucketNumber][firstAttempt.randomizedSequenceId] = 0;
+                _dictMap[(DNDBucketSerial)BucketNumber(firstAttempt.bucketNumber)][firstAttempt.randomizedSequenceId] = 0;
             }
             //}
-            _dictMap[(DNDBucketSerial)firstAttempt.bucketNumber][firstAttempt.randomizedSequenceId] += 1;
+            _dictMap[(DNDBucketSerial)BucketNumber(firstAttempt.bucketNumber)][firstAttempt.randomizedSequenceId] += 1;
         }
 
         private Dictionary<string, int>? GetCommonMistakesLabelMap(DNDBucketSerial sr)
@@ -247,6 +247,32 @@ namespace EQuiz.BAL.Services
                 ThirdBucketTotalNumOfAttempts = this.ThirdBucketTotalNumOfAttempts,
                 FourthBucketTotalNumOfAttempts = this.FourthBucketTotalNumOfAttempts
             };
+        }
+
+        public static int BucketNumber(string bucket)
+        {
+            switch (bucket.ToLower())
+            {
+                case "1":
+                    return 1;
+                case "2":
+                    return 2;
+                case "3":
+                    return 3;
+                case "4":
+                    return 4;
+
+                case "first":
+                    return 1;
+                case "second":
+                    return 2;
+                case "third":
+                    return 3;
+                case "fourth":
+                    return 4;
+                default:
+                    return 0;
+            }
         }
     }
 }

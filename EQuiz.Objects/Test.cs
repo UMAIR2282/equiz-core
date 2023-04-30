@@ -117,11 +117,11 @@ namespace EQuiz.Objects
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public SourceItem? sourceItem { get; set; }
 
-        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        //[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public int sartingPos { get; set; }
-        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        //[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public int endingPos { get; set; }
-        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        //[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public bool isHideTheRest { get; set; }
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -506,27 +506,27 @@ namespace EQuiz.Objects
 
     public class firstHeaderTags
     {
-        public int randomizedSequenceId { get; set; }
+        public int? randomizedSequenceId { get; set; }
     }
     public class secondHeaderTags
     {
-        public int randomizedSequenceId { get; set; }
+        public int? randomizedSequenceId { get; set; }
     }
 
     public class thirdHeaderTags
     {
-        public int randomizedSequenceId { get; set; }
+        public int? randomizedSequenceId { get; set; }
     }
 
     public class fourthHeaderTags
     {
-        public int randomizedSequenceId { get; set; }
+        public int? randomizedSequenceId { get; set; }
     }
 
     public class incorrectTagsDNDBucket : BucketQuestionsViewModel
     {
         public int randomizedSequenceId { get; set; }
-        public int bucketNumber { get; set; }
+        public string? bucketNumber { get; set; }
         public int? totalNoOfAttempts { get; set; }
     }
 
@@ -571,12 +571,8 @@ namespace EQuiz.Objects
     public class Answer
     {
         public string? chosenAnswer { get; set; }
-        public int randomizedSequenceId { get; set; }
+        public int? randomizedSequenceId { get; set; }
     }
-
-
-
-
 
     public class ParticipantTestViewModal
     {
@@ -611,6 +607,82 @@ namespace EQuiz.Objects
         public InterfaceTags? interfaceTag { get; set; }
 
         public List<incorrectTagsDNDBucket>? incorrectTagsDNDBuckets { get; set; }
+    }
+
+    public class AttemptedChoice
+    {
+        public string? item { get; set; }
+    }
+
+    public class HeaderTags
+    {
+        public int? randomizedSequenceId { get; set; }
+    }
+    public class FirstHeaderTag
+    {
+        public int? randomizedSequenceId { get; set; }
+    }
+
+    public class IncorrectTagsDNDBucket
+    {
+        public int? randomizedSequenceId { get; set; }
+        public string? BucketNumber { get; set; }
+    }
+
+    public class IncorrectTagsDNDPlain
+    {
+        public int? randomizedSequenceId { get; set; }
+    }
+
+    public class QuestionResponse
+    {
+        public int? randomizedSequenceId { get; set; }
+        public string? interfaceTag { get; set; }
+        public List<unAttemptedTagsDNDBucket>? unAttemptedTagsDNDBucket { get; set; }
+        public List<firstHeaderTags>? firstHeaderTags { get; set; }
+        public List<secondHeaderTags>? secondHeaderTags { get; set; }
+        public List<thirdHeaderTags>? thirdHeaderTags { get; set; }
+        public List<fourthHeaderTags>? fourthHeaderTags { get; set; }
+        public List<incorrectTagsDNDBucket>? incorrectTagsDNDBucket { get; set; }
+        public List<UserUnAttemptedTagsDNDPlain>? unAttemptedTagsDNDPlain { get; set; }
+        public List<UserIncorrectTagsDNDPlain>? incorrectTagsDNDPlain { get; set; }
+        public UserSourceTag? sourceTags { get; set; }
+        public UserTargetTag? targetTags { get; set; }
+        public string? answer { get; set; }
+        public List<UserAttemptedChoices>? attemptedChoices { get; set; }
+        public string[]? randomizedLetters { get; set; }
+        public List<UserAnswer>? answers { get; set; }
+    }
+
+    public class Root
+    {
+        public bool isFinished { get; set; }
+        public List<QuestionResponse> questionResponses { get; set; }
+    }
+
+    public class SecondHeaderTag
+    {
+        public int? randomizedSequenceId { get; set; }
+    }
+
+    public class SourceTags
+    {
+        public int? randomizedSequenceId { get; set; }
+    }
+
+    public class TargetTag
+    {
+        public int? randomizedSequenceId { get; set; }
+    }
+
+    public class UnAttemptedTagsDNDBucket
+    {
+        public int? randomizedSequenceId { get; set; }
+    }
+
+    public class UnAttemptedTagsDNDPlain
+    {
+        public int? randomizedSequenceId { get; set; }
     }
 
 }

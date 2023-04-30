@@ -117,7 +117,6 @@ namespace EQuiz.DAL.Repositories
 
                 var filters = Builders<UserTest>.Filter.Where(s => s.token == test.token && s.UserId == test.UserId);
 
-
                 var update = Builders<UserTest>.Update
                     .Set(p => p.name, test.name)
                     .Set(p => p.TestId, test.TestId)
@@ -132,18 +131,15 @@ namespace EQuiz.DAL.Repositories
 
                 UpdateResult result = await _TestsCollection.UpdateOneAsync(filters, update, new UpdateOptions { IsUpsert = true });
 
-                string testID = string.Empty;
-
                 if (result.UpsertedId != null)
                 {
-                    testID = result.UpsertedId.ToString();
+                    return result.UpsertedId.ToString();
                 }
                 else
                 {
                     var latestTestData = _TestsCollection.Find(filters).SingleOrDefault();
-                    testID = latestTestData.Id;
+                    return latestTestData.Id;
                 }
-                return testID;
             }
             catch (Exception ex)
             {
