@@ -273,13 +273,13 @@ namespace EQuiz.Controllers
 
         [HttpPost]
         [Route("frontend/response/{token}")]
-        //[Authorize(Roles = "Participant,Tester")]
+        [Authorize(Roles = "Participant,Tester")]
         public async Task<IActionResult> CreateResponse(string token, Root root)
         {
             try
             {
 
-                string userId = "644b5b1ce51ede8695addb65";// User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
+                string userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
 
                 UserTest usertest = await _testsService.GetUserTestAsyncByToken(token, userId);
 
@@ -311,7 +311,7 @@ namespace EQuiz.Controllers
                     {
                         question.unAttemptedTagsDNDPlain = item.unAttemptedTagsDNDPlain;
                         question.incorrectTagsDNDPlain = item.incorrectTagsDNDPlain;
-                        
+
                         if (item.sourceTags != null)
                         {
                             List<UserSourceTag> userSourceTags = new List<UserSourceTag>();
@@ -325,7 +325,7 @@ namespace EQuiz.Controllers
                             userTargetTags.Add(item.targetTags);
                             question.targetTag = userTargetTags;
                         }
-                        
+
                     }
                     else if (item.interfaceTag == InterfaceTags.Buckets.ToString())
                     {
@@ -353,10 +353,22 @@ namespace EQuiz.Controllers
                     var testID = await _testsService.UpsertUserTestAsync(response);
                     usertest = await _testsService.GetUserTestAsyncByToken(token, userId);
 
+                    List<QuestionResponse> questionResponses = new List<QuestionResponse>();
+
+                    if (usertest != null && usertest.questions != null && usertest.questions.Count > 0)
+                    {
+                        foreach (var item in usertest.questions)
+                        {
+                            QuestionResponse questionResponse = new QuestionResponse();
+                            CommonFunctions.MatchAndMap(item, questionResponse);
+                            questionResponses.Add(questionResponse);
+                        }
+                    }
+
                     return Ok(new UserTestDetailDto
                     {
                         serverDateTime = DateTime.UtcNow.ToString("o"),
-                        response = usertest,
+                        response = questionResponses,
                         status_code = Resources.Resources.FrontendResponsePostSuccessCode
                     });
                 }
@@ -551,10 +563,21 @@ namespace EQuiz.Controllers
                     var testID = await _testsService.UpsertUserTestAsync(response);
                     usertest = await _testsService.GetUserTestAsyncByToken(token, userId);
 
+                    List<QuestionResponse> questionResponses = new List<QuestionResponse>();
+                    if (usertest != null && usertest.questions != null && usertest.questions.Count > 0)
+                    {
+                        foreach (var item in usertest.questions)
+                        {
+                            QuestionResponse questionResponse = new QuestionResponse();
+                            CommonFunctions.MatchAndMap(item, questionResponse);
+                            questionResponses.Add(questionResponse);
+                        }
+                    }
+
                     return Ok(new UserTestDetailDto
                     {
                         serverDateTime = DateTime.UtcNow.ToString("o"),
-                        response = usertest,
+                        response = questionResponses,
                         status_code = Resources.Resources.FrontendResponsePutSuccessCode
                     });
                 }
@@ -703,10 +726,23 @@ namespace EQuiz.Controllers
                     {
                         await _testsService.UpdateUserTestQuestion(response, token);
 
+                        usertest = await _testsService.GetUserTestAsyncByToken(token, userId);
+
+                        List<QuestionResponse> questionResponses = new List<QuestionResponse>();
+                        if (usertest != null && usertest.questions != null && usertest.questions.Count > 0)
+                        {
+                            foreach (var item in usertest.questions)
+                            {
+                                QuestionResponse questionResponse = new QuestionResponse();
+                                CommonFunctions.MatchAndMap(item, questionResponse);
+                                questionResponses.Add(questionResponse);
+                            }
+                        }
 
                         return Ok(new UserTestDetailDto
                         {
-                            token = token,
+                            serverDateTime = DateTime.UtcNow.ToString("o"),
+                            response = questionResponses,
                             status_code = Resources.Resources.FrontendResponsePatchSuccessCode
                         });
                     }

@@ -25,7 +25,7 @@ namespace EQuiz.BAL.Services
 
             if (questionResponseList != null && questionResponseList.Count() > 0)
             {
-                RandomizedSequenceId = questionResponseList.First().randomizedSequenceId;
+                RandomizedSequenceId = (int)questionResponseList.First().randomizedSequenceId;
                 _question = test?.questions?.FirstOrDefault(x => x.sequenceId == RandomizedSequenceId);
             }
         }

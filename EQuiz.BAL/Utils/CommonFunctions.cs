@@ -359,7 +359,11 @@ namespace EQuiz.BAL.Utils
                         }
                         catch (Exception ex)
                         {
-                            var msg = ex.Message;
+                            if (sourceProperty.Name == "interfaceTag")
+                            {
+                                destinationProperty.SetValue(destination, sourceProperty.GetValue(source, null).ToString(), null);
+                            }
+                            //var msg = ex.Message;
                         }
                     }
                 }

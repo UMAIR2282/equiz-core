@@ -58,13 +58,13 @@ namespace EQuiz.BAL.Services
             {
                 if (_questionsByInterfaceTagsAndRandomizedSequenceId.ContainsKey(questionResponse.interfaceTag))
                 {
-                    if (_questionsByInterfaceTagsAndRandomizedSequenceId[questionResponse.interfaceTag].ContainsKey(questionResponse.randomizedSequenceId))
+                    if (_questionsByInterfaceTagsAndRandomizedSequenceId[questionResponse.interfaceTag].ContainsKey((int)questionResponse.randomizedSequenceId))
                     {
                         _questionsByInterfaceTagsAndRandomizedSequenceId
                                     [questionResponse.interfaceTag]
-                                    [questionResponse.randomizedSequenceId] = _questionsByInterfaceTagsAndRandomizedSequenceId
+                                    [(int)questionResponse.randomizedSequenceId] = _questionsByInterfaceTagsAndRandomizedSequenceId
                                     [questionResponse.interfaceTag]
-                                    [questionResponse.randomizedSequenceId].Concat(new[] { questionResponse });
+                                    [(int)questionResponse.randomizedSequenceId].Concat(new[] { questionResponse });
                     }
                     else
                     {
@@ -77,12 +77,12 @@ namespace EQuiz.BAL.Services
                     InitializeListByInterfaceTagAndInsertResponse(questionResponse);
                 }
 
-                if (!_totalScoreByRandomizedSequenceId.ContainsKey(questionResponse.randomizedSequenceId))
+                if (!_totalScoreByRandomizedSequenceId.ContainsKey((int)questionResponse.randomizedSequenceId))
                 {
-                    _totalScoreByRandomizedSequenceId[questionResponse.randomizedSequenceId] = 0.0M;
+                    _totalScoreByRandomizedSequenceId[(int)questionResponse.randomizedSequenceId] = 0.0M;
                 }
                 participantResponseScore += questionResponse.score;
-                _totalScoreByRandomizedSequenceId[questionResponse.randomizedSequenceId] += questionResponse.score;
+                _totalScoreByRandomizedSequenceId[(int)questionResponse.randomizedSequenceId] += questionResponse.score;
             });
             _participantsScore.Add(participantResponseScore);
         }
@@ -92,7 +92,7 @@ namespace EQuiz.BAL.Services
         {
             _questionsByInterfaceTagsAndRandomizedSequenceId
                         [questionResponse.interfaceTag]
-                        [questionResponse.randomizedSequenceId] = new List<UserTestQuestion>() { questionResponse };
+                        [(int)questionResponse.randomizedSequenceId] = new List<UserTestQuestion>() { questionResponse };
         }
 
         public async Task<TestDataVisualization?> AggregateQuestions(Test test)
