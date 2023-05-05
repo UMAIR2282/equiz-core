@@ -102,7 +102,7 @@ namespace EQuiz.Controllers
         {
             try
             {
-                string userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
+                string userId =  User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
 
                 var test = await _testsService.GetAsyncByToken(token, userId);
                 TestDTO testDTO= new TestDTO();

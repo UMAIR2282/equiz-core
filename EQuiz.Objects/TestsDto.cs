@@ -24,11 +24,13 @@ namespace EQuiz.Objects
 
     public class TestDTO
     {
-        public string? Id { get; set; }
         public string? name { get; set; }
         public string? token { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public DateTime? lastModifiedDate { get; set; }
 
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public DateTime? createdDate { get; set; }
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
