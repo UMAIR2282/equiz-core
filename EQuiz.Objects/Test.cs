@@ -303,8 +303,12 @@ namespace EQuiz.Objects
     public class TestViewModel
     {
         public string? name { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? oldname { get; set; }
         public string? token { get; set; }
+        
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? oldtoken { get; set; }
         public DateTime? lastModifiedDate { get; set; }
     }

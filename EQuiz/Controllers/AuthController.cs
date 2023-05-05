@@ -375,6 +375,8 @@ namespace EQuiz.Controllers
                         refreshTokenInfo.ReplacedByToken = refreshTokenInfo.Token;
                     }
 
+
+
                     refreshTokenInfo.Token = refToken;
                     refreshTokenInfo.Expires = DateTime.UtcNow.AddDays(refreshTokenValidityInDays);
                     refreshTokenInfo.IsExpired = false;
@@ -589,5 +591,34 @@ namespace EQuiz.Controllers
             }
         }
         #endregion
+
+
+
+        //public string GetClientIpAddress(this HttpRequestMessage request)
+        //{
+        //    string HttpContext = "MS_HttpContext";
+        //    string RemoteEndpointMessage = "System.ServiceModel.Channels.RemoteEndpointMessageProperty";
+
+        //    if (request.Properties.ContainsKey(HttpContext))
+        //    {
+        //        dynamic ctx = request.Properties[HttpContext];
+        //        if (ctx != null)
+        //        {
+        //            return ctx.Request.UserHostAddress;
+        //        }
+        //    }
+
+        //    if (request.Properties.ContainsKey(RemoteEndpointMessage))
+        //    {
+        //        dynamic remoteEndpoint = request.Properties[RemoteEndpointMessage];
+        //        if (remoteEndpoint != null)
+        //        {
+        //            return remoteEndpoint.Address;
+        //        }
+        //    }
+
+        //    return null;
+        //}
+
     }
 }

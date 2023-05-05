@@ -233,20 +233,23 @@ namespace EQuiz.Controllers
                 {
                     foreach (var item in pids.Split(","))
                     {
-                        var participant = await _participantService.GetAsyncByIdentifier(item);
-                        if (participant != null)
+                        if (!string.IsNullOrWhiteSpace(item))
                         {
-                            existingParticipants.Add(item);
-                        }
-                        else
-                        {
-                            Participant newParticipant = new Participant();
-                            newParticipant.Identifier = item;
-                            newParticipant.CreatedDateTime = DateTime.UtcNow;
-                            newParticipant.UpdatedDateTime = null;
+                            var participant = await _participantService.GetAsyncByIdentifier(item);
+                            if (participant != null)
+                            {
+                                existingParticipants.Add(item);
+                            }
+                            else
+                            {
+                                Participant newParticipant = new Participant();
+                                newParticipant.Identifier = item;
+                                newParticipant.CreatedDateTime = DateTime.UtcNow;
+                                newParticipant.UpdatedDateTime = null;
 
-                            await _participantService.CreateAsync(newParticipant);
-                            participants.Add(item);
+                                await _participantService.CreateAsync(newParticipant);
+                                participants.Add(item);
+                            }
                         }
                     }
                     return Ok(new

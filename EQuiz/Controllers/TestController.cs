@@ -1,4 +1,5 @@
 ﻿using EQuiz.BAL.Services;
+using EQuiz.BAL.Utils;
 using EQuiz.Objects;
 using EQuiz.StringHelper;
 using EQuiz.Utility;
@@ -59,7 +60,7 @@ namespace EQuiz.Controllers
         {
             try
             {
-                string userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
+                string userId =  User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
 
                 var tests = await _testsService.GetAsyncTestsInfoByUser(userId);
                 if (tests != null && tests.Count > 0)
@@ -104,11 +105,13 @@ namespace EQuiz.Controllers
                 string userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
 
                 var test = await _testsService.GetAsyncByToken(token, userId);
+                TestDTO testDTO= new TestDTO();
+                CommonFunctions.MatchAndMap(test, testDTO);
                 if (test != null)
                 {
                     return Ok(new TestDetailDto
                     {
-                        test = test,
+                        test = testDTO,
                         status_code = Resources.Resources.CMSTestDetailsGetSuccessCode
                     });
                 }
@@ -280,7 +283,7 @@ namespace EQuiz.Controllers
                         }
                     }
                     test.UserId = userId;
-                    using (var scope = new TransactionScope())
+                    using (var scope = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
                     {
                         var testID = await _testsService.UpsertTestAsync(test);
 
@@ -351,7 +354,7 @@ namespace EQuiz.Controllers
                     _logger.LogInformation("HttpPut cms/test Test Body:: " + test);
                     test.UserId = userId;
                     test.token = token ?? test.token;
-                    using (var scope = new TransactionScope())
+                    using (var scope = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
                     {
                         var testID = await _testsService.UpsertTestAsync(test);
 
@@ -385,6 +388,8 @@ namespace EQuiz.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, ex.StackTrace);
             }
         }
+
+
 
         [HttpPatch]
         [Route("cms/test/{token}")]
@@ -420,7 +425,7 @@ namespace EQuiz.Controllers
                             status_code = Resources.Resources.CMSTestPutFailureCode
                         });
                     }
-                    using (var scope = new TransactionScope())
+                    using (var scope = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
                     {
                         if (newTest != null && newTest.questions != null && newTest.questions.Count > 0)
                         {
@@ -476,7 +481,7 @@ namespace EQuiz.Controllers
                 }
                 if (test != null)
                 {
-                    using (var scope = new TransactionScope())
+                    using (var scope = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
                     {
                         if (test.questions != null && test.questions.Count > 0)
                         {
