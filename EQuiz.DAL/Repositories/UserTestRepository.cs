@@ -132,18 +132,15 @@ namespace EQuiz.DAL.Repositories
 
                 UpdateResult result = await _TestsCollection.UpdateOneAsync(filters, update, new UpdateOptions { IsUpsert = true });
 
-                string testID = string.Empty;
-
                 if (result.UpsertedId != null)
                 {
-                    testID = result.UpsertedId.ToString();
+                    return result.UpsertedId.ToString();
                 }
                 else
                 {
                     var latestTestData = _TestsCollection.Find(filters).SingleOrDefault();
-                    testID = latestTestData.Id;
+                    return latestTestData.Id;
                 }
-                return testID;
             }
             catch (Exception ex)
             {

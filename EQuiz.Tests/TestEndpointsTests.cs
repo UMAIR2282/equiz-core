@@ -56,7 +56,7 @@ namespace EQuiz.Tests
             _testsService = new TestsService(_mockTestRepository.Object, _mockUserTestRepository.Object, _mockParticipantTestRepository.Object);
             _logger = mockLogger.Object;
             _httpContextAccessor = new HttpContextAccessor();
-            
+
             _audioFileProcessor = new AudioFilesProcessor(_mockHostingEnvironment.Object, mockAudioLogger.Object);
             _testController = new TestController(_testsService, _logger, _mockHostingEnvironment.Object, _audioFileProcessor);
             _testController.ControllerContext.HttpContext = new DefaultHttpContext() { User = principal };
@@ -426,7 +426,7 @@ namespace EQuiz.Tests
             var result = await _testController.UpdateTest(test, test.token);
 
             // Assert
-            var okObjectResult =  Assert.IsType<OkObjectResult>(result);
+            var okObjectResult = Assert.IsType<OkObjectResult>(result);
             var value = okObjectResult?.Value as TestDetailDto;
             Assert.Equal(Resources.Resources.CMSTestPutSuccessCode, value?.status_code);
             Assert.Equal("valid_token", value?.token);
@@ -635,13 +635,19 @@ namespace EQuiz.Tests
             };
             _mockTestRepository.Setup(x => x.GetAsyncByToken(token, _userId)).ReturnsAsync(test);
             _mockTestRepository.Setup(x => x.GetAsyncByToken(testToken, _userId)).ReturnsAsync(null as Test);
-            _mockTestRepository.Setup(x => x.UpsertTestAsync(It.IsAny<Test>())).ReturnsAsync(() => { 
-                _mockTestRepository.Setup(x => x.GetAsyncByToken(testToken, _userId)).ReturnsAsync(test); 
+            _mockTestRepository.Setup(x => x.UpsertTestAsync(It.IsAny<Test>())).ReturnsAsync(() =>
+            {
+                _mockTestRepository.Setup(x => x.GetAsyncByToken(testToken, _userId)).ReturnsAsync(test);
                 return "newTestId";
             });
 
+            TestCloneDto testCloneDto = new TestCloneDto
+            {
+                testName = testName,
+                testToken = testToken
+            };
             // Act
-            var result = await _testController.CloneTest(token, testName, testToken);
+            var result = await _testController.CloneTest(token, testCloneDto);
 
             // Assert
             var okResult = Assert.IsType<OkObjectResult>(result);
@@ -677,7 +683,12 @@ namespace EQuiz.Tests
                 .ReturnsAsync(new Test { Id = "existingId" });
 
             // Act
-            var result = await _testController.CloneTest(token, testName, testToken);
+            TestCloneDto testCloneDto = new TestCloneDto
+            {
+                testName = testName,
+                testToken = testToken
+            };
+            var result = await _testController.CloneTest(token, testCloneDto);
 
             // Assert
             var conflictResult = Assert.IsType<ConflictObjectResult>(result);
@@ -702,7 +713,12 @@ namespace EQuiz.Tests
                 .ReturnsAsync(null as Test);
 
             // Act
-            var result = await _testController.CloneTest(token, testName, testToken);
+            TestCloneDto testCloneDto = new TestCloneDto
+            {
+                testName = testName,
+                testToken = testToken
+            };
+            var result = await _testController.CloneTest(token, testCloneDto);
 
             // Assert
             var badRequestResult = Assert.IsType<BadRequestObjectResult>(result);
@@ -727,7 +743,12 @@ namespace EQuiz.Tests
                 .ReturnsAsync(null as Test);
 
             // Act
-            var result = await _testController.CloneTest(token, testName, testToken);
+            TestCloneDto testCloneDto = new TestCloneDto
+            {
+                testName = testName,
+                testToken = testToken
+            };
+            var result = await _testController.CloneTest(token, testCloneDto);
 
             // Assert
             var badRequestResult = Assert.IsType<BadRequestObjectResult>(result);
@@ -752,7 +773,12 @@ namespace EQuiz.Tests
                 .ReturnsAsync(null as Test);
 
             // Act
-            var result = await _testController.CloneTest(token, testName, testToken);
+            TestCloneDto testCloneDto = new TestCloneDto
+            {
+                testName = testName,
+                testToken = testToken
+            };
+            var result = await _testController.CloneTest(token, testCloneDto);
 
             // Assert
             var badRequestResult = Assert.IsType<BadRequestObjectResult>(result);
@@ -767,7 +793,7 @@ namespace EQuiz.Tests
             {
                 InitializeController();
             }
-            
+
             // Arrange
             string token = "non-existing-test-token";
             string testName = "New Test Name";
@@ -777,7 +803,12 @@ namespace EQuiz.Tests
                 .ReturnsAsync(null as Test);
 
             // Act
-            var result = await _testController.CloneTest(token, testName, testToken);
+            TestCloneDto testCloneDto = new TestCloneDto
+            {
+                testName = testName,
+                testToken = testToken
+            };
+            var result = await _testController.CloneTest(token, testCloneDto);
 
             // Assert
             var badRequestResult = Assert.IsType<BadRequestObjectResult>(result);
@@ -802,7 +833,8 @@ namespace EQuiz.Tests
             var copiedTestTokenPrefixPoint = 4;
 
             // Act
-            var result = await _testController.BatchCloneTest(token, titleCaption, yearCaption, classCaption, blockCaption, testTokenPrefix, copiedTestTokenPrefixPoint);
+            TestBatchCloneDto testBatchCloneDto = new TestBatchCloneDto { titleCaption = titleCaption, yearCaption = yearCaption, classCaption = classCaption, blockCaption = blockCaption, testTokenPrefix = testTokenPrefix, copiedTestTokenPrefixPoint = copiedTestTokenPrefixPoint };
+            var result = await _testController.BatchCloneTest(token, testBatchCloneDto);
 
             // Assert
             var statusCodeResult = Assert.IsType<ObjectResult>(result);
@@ -829,7 +861,8 @@ namespace EQuiz.Tests
             _mockTestRepository.Setup(s => s.GetAsyncBatchCloneTests(It.IsAny<string>(), It.IsAny<string>())).ReturnsAsync(lstTest);
 
             // Act
-            var result = await _testController.BatchCloneTest(token, titleCaption, yearCaption, classCaption, blockCaption, testTokenPrefix, copiedTestTokenPrefixPoint);
+            TestBatchCloneDto testBatchCloneDto = new TestBatchCloneDto { titleCaption = titleCaption, yearCaption = yearCaption, classCaption = classCaption, blockCaption = blockCaption, testTokenPrefix = testTokenPrefix, copiedTestTokenPrefixPoint = copiedTestTokenPrefixPoint };
+            var result = await _testController.BatchCloneTest(token, testBatchCloneDto);
 
             // Assert
             var okResult = Assert.IsType<OkObjectResult>(result);
@@ -883,7 +916,8 @@ namespace EQuiz.Tests
             _mockTestRepository.Setup(x => x.UpsertTestAsync(It.IsAny<Test>())).ReturnsAsync("TestId");
 
             // Act
-            var result = await _testController.BatchCloneTest(token, titleCaption, yearCaption, classCaption, blockCaption, testTokenPrefix, copiedTestTokenPrefixPoint);
+            TestBatchCloneDto testBatchCloneDto = new TestBatchCloneDto { titleCaption = titleCaption, yearCaption = yearCaption, classCaption = classCaption, blockCaption = blockCaption, testTokenPrefix = testTokenPrefix, copiedTestTokenPrefixPoint = copiedTestTokenPrefixPoint };
+            var result = await _testController.BatchCloneTest(token, testBatchCloneDto);
 
             // Assert
             var okResult = Assert.IsType<OkObjectResult>(result);
@@ -911,7 +945,8 @@ namespace EQuiz.Tests
             _mockTestRepository.Setup(s => s.GetAsyncBatchCloneTests(It.IsAny<string>(), It.IsAny<string>())).ReturnsAsync((List<Test>)null);
 
             // Act
-            var result = await _testController.BatchCloneTest(token, titleCaption, yearCaption, classCaption, blockCaption, testTokenPrefix, copiedTestTokenPrefixPoint);
+            TestBatchCloneDto testBatchCloneDto = new TestBatchCloneDto { titleCaption = titleCaption, yearCaption = yearCaption, classCaption = classCaption, blockCaption = blockCaption, testTokenPrefix = testTokenPrefix, copiedTestTokenPrefixPoint = copiedTestTokenPrefixPoint };
+            var result = await _testController.BatchCloneTest(token, testBatchCloneDto);
 
             // Assert
             var okObjectResult = Assert.IsType<OkObjectResult>(result);

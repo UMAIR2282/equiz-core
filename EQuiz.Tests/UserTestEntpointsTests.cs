@@ -478,11 +478,13 @@ namespace EQuiz.Tests
                 },
                 isFinished = false
             };
+            var root = new Root();
             _mockUserTestRepository.Setup(s => s.GetAsyncByToken(token, _userId)).ReturnsAsync(existingUserTest);
             _mockUserTestRepository.Setup(s => s.UpsertTestAsync(It.IsAny<UserTest>())).ReturnsAsync(token);
 
             // Act
-            var result = await _controller.UpdateTest(token, userTest);
+            var result = await _controller.UpdateTest(token, root);
+            //var result = await _controller.UpdateTest(token, userTest);
 
             // Assert
             Assert.IsType<OkObjectResult>(result);
@@ -514,10 +516,11 @@ namespace EQuiz.Tests
                     }
                 }
             };
+            var root = new Root();
             _mockUserTestRepository.Setup(s => s.GetAsyncByToken(token, _userId)).ReturnsAsync((UserTest)null);
 
             // Act
-            var result = await _controller.UpdateTest(token, userTest);
+            var result = await _controller.UpdateTest(token, root);
 
             // Assert
             Assert.IsType<OkObjectResult>(result);
@@ -537,7 +540,7 @@ namespace EQuiz.Tests
             }
             // Arrange
             string token = "";
-            UserTest response = new UserTest();
+            Root response = new Root();
 
             // Act
             var result = await _controller.UpdateTest(token, response);
@@ -559,7 +562,7 @@ namespace EQuiz.Tests
             }
             // Arrange
             string token = "someToken";
-            UserTest response = null;
+            Root response = null;
 
             // Act
             var result = await _controller.UpdateTest(token, response);
@@ -606,11 +609,12 @@ namespace EQuiz.Tests
                                     }
                                 }
                             });
+            var root = new Root();
             _mockUserTestRepository.Setup(s => s.UpdateTestQuestion(It.IsAny<UserTest>()))
                             .Returns(Task.CompletedTask);
 
             // Act
-            var result = await _controller.UpdateTestFields(test, token) as ObjectResult;
+            var result = await _controller.UpdateTestFields(root, token) as ObjectResult;
 
             // Assert
             Assert.NotNull(result);
@@ -630,7 +634,7 @@ namespace EQuiz.Tests
                 InitializeController();
             }
             // Arrange
-            UserTest test = null;
+            Root test = null;
             var token = "someToken";
 
             _mockUserTestRepository.Setup(s => s.GetAsyncByToken(token, _userId))
@@ -659,10 +663,10 @@ namespace EQuiz.Tests
                 InitializeController();
             }
             // Arrange
-            var test = new UserTest { /* ... */ };
+            var test = new Root { /* ... */ };
             string token = null;
 
-            
+
 
             // Assert
             _mockUserTestRepository.Setup(x => x.GetAsyncByToken(token, _userId)).ThrowsAsync(new Exception());

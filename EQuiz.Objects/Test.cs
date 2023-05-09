@@ -99,11 +99,17 @@ namespace EQuiz.Objects
     {
         public string? Id { get; set; }
         public int? sequenceId { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? promptEn { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? promptJa { get; set; }
         public bool isRequired { get; set; }
         public decimal score { get; set; }
-        public InterfaceTags? interfaceTag { get; set; }
+
+        [JsonConverter(typeof(JsonStringEnumConverter))]
+        public InterfaceTags interfaceTag { get; set; }
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public WordItem? wordItem { get; set; }
@@ -117,11 +123,11 @@ namespace EQuiz.Objects
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public SourceItem? sourceItem { get; set; }
 
-        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public int sartingPos { get; set; }
-        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public int endingPos { get; set; }
-        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public bool isHideTheRest { get; set; }
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -157,75 +163,109 @@ namespace EQuiz.Objects
 
     public class Pair
     {
-        public int? sequenceId { get; set; }
+        public int sequenceId { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? firstAudioClip { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? firstName { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? firstFileName { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? firstUrl { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? secondAudioClip { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? secondName { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? secondFileName { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? secondUrl { get; set; }
-        public bool isRhymed { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public bool? isRhymed { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? givenAnswered { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public bool? hasAnswered { get; set; } = false;
-        public bool isCorrect { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public bool? isCorrect { get; set; }
     }
 
     public class WordItem
     {
-        public int? sequenceId { get; set; }
+        public int sequenceId { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? audioClip { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? name { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? fileName { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? url { get; set; }
     }
 
     public class WordItems
     {
-        public int? sequenceId { get; set; }
-        //[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public int sequenceId { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? audioClip { get; set; }
-        //[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? name { get; set; }
-        //[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? fileName { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? url { get; set; }
     }
 
     public class SourceItem
     {
-        public int? sequenceId { get; set; }
+        public int sequenceId { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? audioClip { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? fileName { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? name { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? url { get; set; }
     }
 
     public class TargetItem
     {
-        public int? sequenceId { get; set; }
+        public int sequenceId { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? audioClip { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? fileName { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? name { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? url { get; set; }
     }
 
     public class FirstHeader
     {
-        public int? sequenceId { get; set; }
+        public int sequenceId { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? audioClip { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? name { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? fileName { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? url { get; set; }
     }
 
     public class FirstHeaderItem : BucketQuestionsViewModel
     {
-        public int? sequenceId { get; set; }
+        public int sequenceId { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? audioClip { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? name { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? fileName { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? url { get; set; }
     }
 
@@ -240,73 +280,99 @@ namespace EQuiz.Objects
 
     public class FourthHeader
     {
-        public int? sequenceId { get; set; }
+        public int sequenceId { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? audioClip { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? name { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? fileName { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? url { get; set; }
     }
 
     public class FourthHeaderItem : BucketQuestionsViewModel
     {
-        public int? sequenceId { get; set; }
+        public int sequenceId { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? audioClip { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? name { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? fileName { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? url { get; set; }
     }
 
     public class IncorrectHeaderItem
     {
-        public int? sequenceId { get; set; }
+        public int sequenceId { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? audioClip { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? name { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? fileName { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? url { get; set; }
     }
 
     public class SecondHeader
     {
-        public int? sequenceId { get; set; }
+        public int sequenceId { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? audioClip { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? name { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? fileName { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? url { get; set; }
     }
 
     public class SecondHeaderItem : BucketQuestionsViewModel
     {
-        public int? sequenceId { get; set; }
+        public int sequenceId { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? audioClip { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? name { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? fileName { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? url { get; set; }
     }
 
     public class ThirdHeader
     {
-        public int? sequenceId { get; set; }
+        public int sequenceId { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? audioClip { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? name { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? fileName { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? url { get; set; }
     }
 
     public class ThirdHeaderItem : BucketQuestionsViewModel
     {
-        public int? sequenceId { get; set; }
+        public int sequenceId { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? audioClip { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? name { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? fileName { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? url { get; set; }
     }
 
     public class TestViewModel
     {
         public string? name { get; set; }
-        public string? oldname { get; set; }
         public string? token { get; set; }
-        public string? oldtoken { get; set; }
         public DateTime? lastModifiedDate { get; set; }
     }
 
@@ -330,21 +396,72 @@ namespace EQuiz.Objects
     {
         public decimal? maxScore { get; set; }
         public decimal? averageScore { get; set; }
-        public decimal? averageTime { get; set; }
-        public List<AverageScoreByQuestion>? averageScoreByQuestion { get; set; }
-        public List<TotalScore>? totalScore { get; set; }
+        public int? averageTime { get; set; }
+        public AverageScoreByQuestion? averageScoreByQuestion { get; set; }
+        public TotalScore? totalScore { get; set; }
     }
 
     public class AverageScoreByQuestion
     {
-        public string?[]? labels { get; set; }
-        public decimal?[]? data { get; set; }
+        public const string LabelQuestionNumberFormat = "Q-{0}";
+        public ICollection<decimal>? Data
+        {
+            get => TotalScoreByRandomizedSequenceId?.OrderBy(data => data.Key)?.Select(x => x.Value / TotalNumOfFinishedResponses).ToList() ?? null;
+        }
+
+        public ICollection<string>? Labels
+        {
+            get => TotalScoreByRandomizedSequenceId?.OrderBy(label => label.Key)?.Select(x => string.Format(LabelQuestionNumberFormat, (x.Key + 1).ToString())).ToList() ?? null;
+        }
+
+        public int TotalNumOfFinishedResponses { get; set; }
+        public Dictionary<int, decimal>? TotalScoreByRandomizedSequenceId { get; set; }
     }
 
     public class TotalScore
     {
-        public List<object>? labels { get; set; }
-        public List<int>? data { get; set; }
+        private ICollection<decimal>? _scoreList;
+        private ICollection<int>? _participantNum;
+
+        public ICollection<int>? Data
+        {
+            get
+            {
+                if (ParticipantScoreByOccurence != null && _participantNum == null)
+                {
+                    _participantNum = ParticipantScoreByOccurence.Select(x => x.Count()).ToList();
+                }
+                return _participantNum;
+            }
+            set
+            {
+                if (value != null && _participantNum == null)
+                {
+                    _participantNum = value;
+                }
+            }
+        }
+
+        public ICollection<decimal>? Labels
+        {
+            get
+            {
+                if (_scoreList == null && ParticipantScoreByOccurence != null)
+                {
+                    _scoreList = ParticipantScoreByOccurence.Select(x => x.Key).ToList();
+                }
+                return _scoreList;
+            }
+            set
+            {
+                if (value != null && _scoreList == null)
+                {
+                    _scoreList = value;
+                }
+            }
+        }
+
+        public IEnumerable<IGrouping<decimal, decimal>>? ParticipantScoreByOccurence { get; set; }
     }
 
     public class TestClassProps
@@ -398,15 +515,15 @@ namespace EQuiz.Objects
 
     public class UserTestQuestion : Question
     {
-        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-        public int? randomizedSequenceId { get; set; } = 0;
-        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public int randomizedSequenceId { get; set; } = 0;
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public bool? hasAnswered { get; set; } = false;
-        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public bool hasUpdated { get; set; } = false;
-        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public bool? isCorrect { get; set; } = false;
-        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public decimal? gainScore { get; set; }
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public List<UserAttemptedChoices>? attemptedChoices { get; set; }
@@ -421,7 +538,7 @@ namespace EQuiz.Objects
         public string? answer { get; set; }
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? firstWrongAttempt { get; set; }
-        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public int? totalNoOfAttempts { get; set; } = 0;
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public List<UserAnswer>? answers { get; set; }
@@ -451,59 +568,67 @@ namespace EQuiz.Objects
 
     public class unAttemptedTagsDNDBucket
     {
-        public int? randomizedSequenceId { get; set; }
+        public int randomizedSequenceId { get; set; }
     }
 
     public class firstHeaderTags
     {
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public int? randomizedSequenceId { get; set; }
     }
     public class secondHeaderTags
     {
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public int? randomizedSequenceId { get; set; }
     }
 
     public class thirdHeaderTags
     {
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public int? randomizedSequenceId { get; set; }
     }
 
     public class fourthHeaderTags
     {
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public int? randomizedSequenceId { get; set; }
     }
 
     public class incorrectTagsDNDBucket : BucketQuestionsViewModel
     {
-        public int? randomizedSequenceId { get; set; }
+        public int randomizedSequenceId { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public int? bucketNumber { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public int? totalNoOfAttempts { get; set; }
     }
 
     public class UserUnAttemptedTagsDNDPlain
     {
-        public int? randomizedSequenceId { get; set; }
+        public int randomizedSequenceId { get; set; }
     }
 
     public class UserSourceTag
     {
-        public int? randomizedSequenceId { get; set; }
+        public int randomizedSequenceId { get; set; }
     }
 
     public class UserTargetTag
     {
-        public int? randomizedSequenceId { get; set; }
+        public int randomizedSequenceId { get; set; }
     }
 
     public class UserIncorrectTagsDNDPlain
     {
-        public int? randomizedSequenceId { get; set; }
+        public int randomizedSequenceId { get; set; }
     }
 
     public class UserAnswer
     {
         public string? chosenAnswer { get; set; }
-        public int? randomizedSequenceId { get; set; }
+        public int randomizedSequenceId { get; set; }
     }
 
     public class UserAttemptedChoices
@@ -521,12 +646,8 @@ namespace EQuiz.Objects
     public class Answer
     {
         public string? chosenAnswer { get; set; }
-        public int randomizedSequenceId { get; set; }
+        public int? randomizedSequenceId { get; set; }
     }
-
-
-
-
 
     public class ParticipantTestViewModal
     {
@@ -559,12 +680,121 @@ namespace EQuiz.Objects
         public int? SequenceId { get; set; }
         public string? QuestionTitle { get; set; }
         public InterfaceTags? interfaceTag { get; set; }
-
         public List<incorrectTagsDNDBucket>? incorrectTagsDNDBuckets { get; set; }
         public List<FirstHeaderItem>? firstHeaderItems { get; set; }
         public List<SecondHeaderItem>? secondHeaderItems { get; set; }
         public List<ThirdHeaderItem>? thirdHeaderItems { get; set; }
         public List<FourthHeaderItem>? fourthHeaderItems { get; set; }
+    }
+
+    public class AttemptedChoice
+    {
+        public string? item { get; set; }
+    }
+
+    public class HeaderTags
+    {
+        public int? randomizedSequenceId { get; set; }
+    }
+    public class FirstHeaderTag
+    {
+        public int? randomizedSequenceId { get; set; }
+    }
+
+    public class IncorrectTagsDNDBucket
+    {
+        public int? randomizedSequenceId { get; set; }
+        public string? BucketNumber { get; set; }
+    }
+
+    public class IncorrectTagsDNDPlain
+    {
+        public int? randomizedSequenceId { get; set; }
+    }
+
+    public class QuestionResponse
+    {
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public int? randomizedSequenceId { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public decimal? score { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? interfaceTag { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public List<unAttemptedTagsDNDBucket>? unAttemptedTagsDNDBucket { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public List<firstHeaderTags>? firstHeaderTags { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public List<secondHeaderTags>? secondHeaderTags { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public List<thirdHeaderTags>? thirdHeaderTags { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public List<fourthHeaderTags>? fourthHeaderTags { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public List<incorrectTagsDNDBucket>? incorrectTagsDNDBucket { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public List<UserUnAttemptedTagsDNDPlain>? unAttemptedTagsDNDPlain { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public List<UserIncorrectTagsDNDPlain>? incorrectTagsDNDPlain { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public UserSourceTag? sourceTags { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public UserTargetTag? targetTags { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? answer { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public List<UserAttemptedChoices>? attemptedChoices { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string[]? randomizedLetters { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public List<UserAnswer>? answers { get; set; }
+    }
+
+    public class Root
+    {
+        public bool isFinished { get; set; }
+        public List<QuestionResponse> questionResponses { get; set; }
+    }
+
+    public class SecondHeaderTag
+    {
+        public int? randomizedSequenceId { get; set; }
+    }
+
+    public class SourceTags
+    {
+        public int? randomizedSequenceId { get; set; }
+    }
+
+    public class TargetTag
+    {
+        public int? randomizedSequenceId { get; set; }
+    }
+
+    public class UnAttemptedTagsDNDBucket
+    {
+        public int? randomizedSequenceId { get; set; }
+    }
+
+    public class UnAttemptedTagsDNDPlain
+    {
+        public int? randomizedSequenceId { get; set; }
     }
 
     public class incorrectAttempt

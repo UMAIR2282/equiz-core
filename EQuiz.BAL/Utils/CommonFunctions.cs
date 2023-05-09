@@ -172,7 +172,7 @@ namespace EQuiz.BAL.Utils
                     }
                 }
             }
-            if (correctAnsCount == question.pairs.Count)
+            if (correctAnsCount > 0)
             {
                 item.isCorrect = true;
             }
@@ -357,7 +357,11 @@ namespace EQuiz.BAL.Utils
                         }
                         catch (Exception ex)
                         {
-                            var msg = ex.Message;
+                            if (sourceProperty.Name == "interfaceTag")
+                            {
+                                destinationProperty.SetValue(destination, sourceProperty.GetValue(source, null).ToString(), null);
+                            }
+                            //var msg = ex.Message;
                         }
                     }
                 }
@@ -376,76 +380,5 @@ namespace EQuiz.BAL.Utils
             }
 
         }
-
-        public static List<object> GenerateValuesBetween(int start, int end)
-        {
-            List<object> values = new List<object>();
-            values.Add(start);
-            // Iterate through the range of values between start and end
-            for (int i = start + 1; i < end; i++)
-            {
-                values.Add(i);
-            }
-
-            if (start != end)
-            {
-                values.Add(end);
-            }
-
-            return values;
-        }
-
-        public static List<object> GenerateValuesBetween(decimal start, decimal end)
-        {
-            List<object> values = new List<object>();
-            values.Add(start);
-            var count = GetDecimalNumbersCount(start);
-            // Calculate the step value to generate values between start and end
-            decimal step = 0.1m;
-            if (count > 1)
-            {
-                step = 0.01m;
-            }
-
-
-            // Iterate through the range of values between start and end
-            decimal currentValue = start + step;
-            while (currentValue < end)
-            {
-                values.Add(currentValue);
-                currentValue += step;
-            }
-            if (start != end)
-            {
-                values.Add(end);
-            }
-            return values;
-        }
-
-        public static int GetDecimalNumbersCount(decimal number)
-        {
-            // Convert the decimal number to string
-            string numberString = number.ToString();
-
-            // Find the position of the decimal point
-            int decimalPointIndex = numberString.IndexOf('.');
-
-            // If decimal point exists, return the count of numbers after it
-            if (decimalPointIndex >= 0)
-            {
-                return numberString.Length - decimalPointIndex - 1;
-            }
-            else
-            {
-                // If no decimal point, return 0
-                return 0;
-            }
-        }
-
-        public static bool HasFractionalPart(decimal? number)
-        {
-            return (number % 1) != 0;
-        }
-
     }
 }

@@ -127,11 +127,11 @@ namespace EQuiz.Tests
             }
             string refreshToken = "DkSb1pn5LRh/md9jJOE2awmOZKCt/LRziaAft4DW0YImOkSl+1HlueG98P9ZNZZwC8ZW6GhEmJ5JXfK4O6VRGA==";
             string accessToken = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJFbWFpbCI6InRlc3RAZXhhbXBsZS5jb20iLCJGdWxsTmFtZSI6IlRlc3QgVXNlciIsIklkZW50aWZpZXIiOiIxMjM0NTYiLCJJZCI6IjEyMzQ1NiIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL25hbWVpZGVudGlmaWVyIjoiMTIzNDU2IiwiaHR0cDovL3NjaGVtYXMueG1sc29hcC5vcmcvd3MvMjAwNS8wNS9pZGVudGl0eS9jbGFpbXMvbmFtZSI6InRlc3RAZXhhbXBsZS5jb20iLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJBZG1pbmlzdHJhdG9yIiwiZXhwIjoxNjc3Njc4NzM2LCJpc3MiOiJKV1RUZXN0SXNzdWVyIiwiYXVkIjoiSldUVGVzdEF1ZGllbmNlIn0.TAn-NmBq-YGPChWVBOWlgjradzT4NPGRMhgT7xwU90k";
-            
+
 
             _httpContextAccessor.HttpContext.Request.Headers.Add("Authorization", "Bearer " + accessToken);
 
-            var result = await _authController?.MakeRefreshTokenVoid(new AuthDto { refreshToken = refreshToken }) as ObjectResult;
+            var result = await _authController?.MakeRefreshTokenVoid(new AuthRefreshTokenDto { refreshToken = refreshToken }) as ObjectResult;
             Assert.NotNull(result);
             var value = result?.Value as AuthDto;
 
@@ -149,14 +149,14 @@ namespace EQuiz.Tests
             }
             // Arrange
             string refreshToken = "DkSb1pn5LRh/md9jJOE2awmOZKCt/LRziaAft4DW0YImOkSl+1HlueG98P9ZNZZwC8ZW6GhEmJ5JXfK4O6VRGA==";
-            
+
             var roleName = "UserRole";
             var claims = new List<Claim>
                 {
                     new Claim(ClaimTypes.NameIdentifier, _user.Id.ToString()),
                     new Claim(ClaimTypes.Role, roleName)
                 };
-            
+
             var refreshTokenValidityInDays = 7;
             var expires = DateTime.UtcNow.AddDays(refreshTokenValidityInDays);
             var refreshTokenModel = new RefreshToken
@@ -171,7 +171,7 @@ namespace EQuiz.Tests
             _mockUserRepository.Setup(x => x.GetAsync(It.IsAny<string>())).ReturnsAsync(_user);
 
             // Act
-            var result = await _authController?.RegenrateTokenUsingRefreshToken(new AuthDto { refreshToken = refreshToken });
+            var result = await _authController?.RegenrateTokenUsingRefreshToken(new AuthRefreshTokenDto { refreshToken = refreshToken });
 
             // Assert
             var okResult = Assert.IsType<ObjectResult>(result);
@@ -190,7 +190,7 @@ namespace EQuiz.Tests
             }
             // Arrange
             string refreshToken = "DkSb1pn5LRh/md9jJOE2awmOZKCt/LRziaAft4DW0YImOkSl+1HlueG98P9ZNZZwC8ZW6GhEmJ5JXfK4O6VRGA==";
-            
+
 
             var roleName = "UserRole";
             var claims = new List<Claim>
@@ -198,7 +198,7 @@ namespace EQuiz.Tests
                     new Claim(ClaimTypes.NameIdentifier, _user.Id.ToString()),
                     new Claim(ClaimTypes.Role, roleName)
                 };
-            
+
             var refreshTokenValidityInDays = 7;
             var expires = DateTime.UtcNow.AddDays(refreshTokenValidityInDays);
             var refreshTokenModel = new RefreshToken
@@ -319,7 +319,7 @@ namespace EQuiz.Tests
             Assert.Equal(401, result.StatusCode);
             Assert.Equal(Resources.Resources.FrontendAuthFailureMessage, value?.message);
             Assert.Equal(Resources.Resources.FrontendAuthFailureStatusCode, value?.status_code);
-            
+
 
             _mockParticipanRepository.Verify(x => x.GetAsyncByIdentifier(It.IsAny<string>()), Times.Once);
         }
@@ -334,7 +334,7 @@ namespace EQuiz.Tests
             // Arrange
             string accessToken = "valid_access_token";
             string refreshToken = "valid_refresh_token";
-            
+
 
             _httpContextAccessor.HttpContext.Request.Headers.Add("Authorization", "Bearer " + accessToken);
             _mockRefreshTokenRepository.Setup(x => x.GetAsyncByToken(refreshToken)).ReturnsAsync(new RefreshToken
@@ -347,7 +347,7 @@ namespace EQuiz.Tests
             _mockRefreshTokenRepository.Setup(x => x.UpdateAsync(It.IsAny<string>(), It.IsAny<RefreshToken>())).Returns(Task.CompletedTask);
 
             // Act
-            var result = await _authController.MakeFrontendRefreshTokenVoid(new AuthDto { refreshToken = refreshToken });
+            var result = await _authController.MakeFrontendRefreshTokenVoid(new AuthRefreshTokenDto { refreshToken = refreshToken });
 
             // Assert
             var okResult = Assert.IsType<OkObjectResult>(result);
@@ -377,7 +377,7 @@ namespace EQuiz.Tests
 
 
             // Act
-            var result = await _authController.RegenrateFrontendTokenUsingRefreshToken(new AuthDto { refreshToken = refreshToken });
+            var result = await _authController.RegenrateFrontendTokenUsingRefreshToken(new AuthRefreshTokenDto { refreshToken = refreshToken });
 
             // Assert
             var okResult = Assert.IsType<ObjectResult>(result);
