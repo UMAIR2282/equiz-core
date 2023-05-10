@@ -787,7 +787,7 @@ namespace EQuiz.Controllers
                         {
                             foreach (var item in root.questionResponses)
                             {
-                                decimal score = 0;
+                                decimal? score = 0;
                                 var ques = usertest.questions.Where(x => x.sequenceId == item.randomizedSequenceId && x.interfaceTag.ToString() == item.interfaceTag).FirstOrDefault();
                                 if (ques != null)
                                 {
