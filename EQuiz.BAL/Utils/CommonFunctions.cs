@@ -171,7 +171,7 @@ namespace EQuiz.BAL.Utils
                     }
                 }
             }
-            if (correctAnsCount >0)
+            if (correctAnsCount > 0)
             {
                 item.isCorrect = true;
             }
@@ -373,6 +373,108 @@ namespace EQuiz.BAL.Utils
         public static bool GetBool(string condition)
         {
             return condition.ToLower() == "yes";
+        }
+
+        public static Question RemoveAduoClipFromQuestion(Question question)
+        {
+            if (question != null && question.interfaceTag == InterfaceTags.Selector)
+            {
+                if (question.wordItem != null)
+                {
+                    question.wordItem.audioClip = null;
+                }
+
+            }
+            else if (question != null && question.interfaceTag == InterfaceTags.Gamification)
+            {
+                if (question.wordItems != null)
+                {
+                    question.wordItems.audioClip = null;
+                }
+            }
+            else if (question != null && question.interfaceTag == InterfaceTags.Rhymification)
+            {
+                if (question.pairs != null && question.pairs.Count > 0)
+                {
+                    question.pairs.ForEach(s => s.firstAudioClip = null);
+                    question.pairs.ForEach(s => s.secondAudioClip = null);
+                }
+            }
+            else if (question != null && question.interfaceTag == InterfaceTags.Doppler)
+            {
+                if (question.targetItems != null && question.targetItems.Count > 0)
+                {
+                    question.targetItems.ForEach(s => s.audioClip = null);
+                }
+
+                if (question.sourceItem != null)
+                {
+                    question.sourceItem.audioClip = null;
+                }
+            }
+            else if (question != null && question.interfaceTag == InterfaceTags.Buckets)
+            {
+                if (question.firstHeader != null)
+                {
+                    question.firstHeader.audioClip = null;
+                }
+
+                if (question.secondHeader != null)
+                {
+                    question.secondHeader.audioClip = null;
+                }
+
+                if (question.thirdHeader != null)
+                {
+                    question.thirdHeader.audioClip = null;
+                }
+
+                if (question.fourthHeader != null)
+                {
+                    question.fourthHeader.audioClip = null;
+                }
+
+                if (question.firstHeaderItems != null)
+                {
+                    question.firstHeaderItems.ForEach(s => s.audioClip = null);
+                }
+
+                if (question.secondHeaderItems != null)
+                {
+                    question.secondHeaderItems.ForEach(s => s.audioClip = null);
+                }
+
+                if (question.thirdHeaderItems != null)
+                {
+                    question.thirdHeaderItems.ForEach(s => s.audioClip = null);
+                }
+
+                if (question.fourthHeaderItems != null)
+                {
+                    question.fourthHeaderItems.ForEach(s => s.audioClip = null);
+                }
+
+                if (question.incorrectHeaderItems != null)
+                {
+                    question.incorrectHeaderItems.ForEach(s => s.audioClip = null);
+                }
+
+                if (question.secondHeaderItems != null)
+                {
+                    question.secondHeaderItems.ForEach(s => s.audioClip = null);
+                }
+
+                if (question.thirdHeaderItems != null)
+                {
+                    question.thirdHeaderItems.ForEach(s => s.audioClip = null);
+                }
+
+                if (question.fourthHeaderItems != null)
+                {
+                    question.fourthHeaderItems.ForEach(s => s.audioClip = null);
+                }
+            }
+            return question;
         }
     }
 }
