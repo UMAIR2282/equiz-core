@@ -133,6 +133,7 @@ namespace EQuiz.Controllers
                         {
                             FrontEndResponseQuestion frontEndResponseQuestion = new FrontEndResponseQuestion();
                             CommonFunctions.MatchAndMap(item, frontEndResponseQuestion);
+                            frontEndResponseQuestion.score = item.gainScore;
                             lstFrontEndResponseQuestions.Add(frontEndResponseQuestion);
                         }
                     }
