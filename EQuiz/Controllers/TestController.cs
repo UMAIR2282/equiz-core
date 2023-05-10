@@ -328,7 +328,7 @@ namespace EQuiz.Controllers
         {
             try
             {
-                if (test != null && test.token != null)
+                if (!string.IsNullOrWhiteSpace(token) && test != null && test.token != null)
                 {
                     if (test.questions != null && test.questions.Count > 0)
                     {
@@ -397,7 +397,7 @@ namespace EQuiz.Controllers
         {
             try
             {
-                if (test != null)
+                if (!string.IsNullOrWhiteSpace(token) && test != null)
                 {
                     var userTestsCount = await _testsService.GetUserTestsCount(token);
                     if (userTestsCount > 0)
