@@ -11,37 +11,54 @@ namespace EQuiz.Objects
 
     public class UserTestDetailDto
     {
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public UserTest? test { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public dynamic? response { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? status_code { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? resultFile { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? message { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? token { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public int? total { get; set; }
-
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? serverDateTime { get; set; }
     }
 
     public class FrontEndTestDetailDto
     {
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public TestDetail? test { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public List<FrontEndQuestionDTO>? questions { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public dynamic? response { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? status_code { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? resultFile { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? message { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? token { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public int? total { get; set; }
-
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? serverDateTime { get; set; }
     }
 
     public class UserTestDataDto
     {
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? token { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? name { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public dynamic? submission { get; set; }
-        
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public dynamic? overallPerformance { get; set; }
 
@@ -63,10 +80,11 @@ namespace EQuiz.Objects
         public DateTime? serverDateTime { get; set; }
     }
 
-    public class FrontEndResponseQuestion 
+    public class FrontEndResponseQuestion
     {
-        public decimal score { get; set; }
-        public InterfaceTags interfaceTag { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public decimal? score { get; set; }
+        public string? interfaceTag { get; set; }
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public WordItem? wordItem { get; set; }
@@ -109,8 +127,8 @@ namespace EQuiz.Objects
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public List<IncorrectHeaderItem>? incorrectHeaderItems { get; set; }
-        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-        public decimal? gainScore { get; set; }
+        //[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        //public decimal? gainScore { get; set; }
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public List<UserAttemptedChoices>? attemptedChoices { get; set; }
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -125,7 +143,7 @@ namespace EQuiz.Objects
         public string? answer { get; set; }
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? firstWrongAttempt { get; set; }
-        
+
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public List<UserAnswer>? answers { get; set; }
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
