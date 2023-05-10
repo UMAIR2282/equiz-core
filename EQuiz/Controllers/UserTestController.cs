@@ -185,8 +185,9 @@ namespace EQuiz.Controllers
                     List<UserTestQuestion> userTestQuestions = new List<UserTestQuestion>();
                     foreach (var item in test.questions)
                     {
+                        var question = CommonFunctions.RemoveAduoClipFromQuestion(item);
                         UserTestQuestion userTestQuestion = new UserTestQuestion();
-                        CommonFunctions.MatchAndMap(item, userTestQuestion);
+                        CommonFunctions.MatchAndMap(question, userTestQuestion);
                         userTestQuestions.Add(userTestQuestion);
                     }
                     usertest.questions = userTestQuestions.OrderBy(x => x.sequenceId).ToList();
