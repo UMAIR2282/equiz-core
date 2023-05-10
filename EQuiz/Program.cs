@@ -8,6 +8,7 @@ using EQuiz.Utility;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using System.Net;
@@ -150,6 +151,23 @@ if (app.Environment.IsDevelopment())
 
 
 }
+
+//app.UseStaticFiles();
+
+//app.UseStaticFiles(new StaticFileOptions
+//{
+//    FileProvider = new PhysicalFileProvider(
+//        Path.Combine(builder.Environment.ContentRootPath, "AudioResources")
+//    // Or some other absolute path. 
+//    )
+//});
+
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(
+           Path.Combine(builder.Environment.ContentRootPath, "AudioResources")),
+    RequestPath = "/AudioResources"
+});
 
 app.UseHttpsRedirection();
 

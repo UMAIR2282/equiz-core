@@ -73,10 +73,11 @@ namespace EQuiz.Controllers
             }
         }
 
-        /*
+        
         [HttpPost]
-        [Route("cms/QuestionMode")]
-        public async Task<IActionResult> CreateQuestionMode(QuestionMode questionMode)
+        [Route("cms/questionmode")]
+        [Authorize(Roles = "Administrator")]
+        public async Task<IActionResult> CreateQuestionMode([FromBody] QuestionMode questionMode)
         {
             try
             {
@@ -88,6 +89,6 @@ namespace EQuiz.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, ex.StackTrace);
             }
         }
-*/
+
     }
 }
