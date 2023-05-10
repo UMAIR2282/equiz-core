@@ -84,7 +84,7 @@ namespace EQuiz.BAL.Utils
             {
                 item.totalNoOfAttempts = 1;
             }
-            if (!string.IsNullOrWhiteSpace(question.wordItem.name) && item.answer == question.wordItem.name.ToCharArray()[0].ToString())
+            if (!string.IsNullOrWhiteSpace(question.wordItem.name) && item.answer.ToLower() == question.wordItem.name.ToCharArray()[0].ToString().ToLower())
             {
                 item.gainScore = question.score;
                 item.isCorrect = true;

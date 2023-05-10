@@ -38,6 +38,7 @@ using static System.Net.Mime.MediaTypeNames;
 using DocumentFormat.OpenXml.Drawing;
 using DocumentFormat.OpenXml.Math;
 using DocumentFormat.OpenXml.Office2016.Drawing.ChartDrawing;
+using DocumentFormat.OpenXml.Presentation;
 
 namespace EQuiz.Controllers
 {
@@ -79,10 +80,10 @@ namespace EQuiz.Controllers
 
                 if (usertest != null)
                 {
-                    List<Question> lstTestQuestions = new List<Question>();
+                    List<FrontEndQuestionDTO> lstTestQuestions = new List<FrontEndQuestionDTO>();
                     foreach (var item in usertest.questions)
                     {
-                        Question testQuestion = new Question();
+                        FrontEndQuestionDTO testQuestion = new FrontEndQuestionDTO();
                         CommonFunctions.MatchAndMap(item, testQuestion);
                         lstTestQuestions.Add(testQuestion);
                     }
@@ -118,12 +119,24 @@ namespace EQuiz.Controllers
             try
             {
                 string userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
-                //userId = "63b41fc16e17a0e72105d164";
+
 
                 UserTest usertest = await GetTestDetails(token, userId);
 
                 if (usertest != null)
                 {
+                    List<FrontEndResponseQuestion> lstFrontEndResponseQuestions = new List<FrontEndResponseQuestion>();
+
+                    if (usertest.questions != null && usertest.questions.Count > 0)
+                    {
+                        foreach (var item in usertest.questions.Where(x => x.hasUpdated == true))
+                        {
+                            FrontEndResponseQuestion frontEndResponseQuestion = new FrontEndResponseQuestion();
+                            CommonFunctions.MatchAndMap(item, frontEndResponseQuestion);
+                            lstFrontEndResponseQuestions.Add(frontEndResponseQuestion);
+                        }
+                    }
+
                     return Ok(new UserTestDetailDto
                     {
                         serverDateTime = DateTime.UtcNow.ToString("o"),
@@ -131,7 +144,7 @@ namespace EQuiz.Controllers
                         {
                             creationDate = usertest.createdDate,
                             isFinished = usertest.isFinished,
-                            questionResponses = usertest.questions
+                            questionResponses = lstFrontEndResponseQuestions
                         },
                         status_code = Resources.Resources.FrontendResponseGetSuccessCode
                     });
@@ -176,7 +189,7 @@ namespace EQuiz.Controllers
                         CommonFunctions.MatchAndMap(item, userTestQuestion);
                         userTestQuestions.Add(userTestQuestion);
                     }
-                    usertest.questions = userTestQuestions;
+                    usertest.questions = userTestQuestions.OrderBy(x => x.sequenceId).ToList();
 
                     usertest.UserId = userId;
                     usertest.TestId = test.Id;
@@ -212,14 +225,14 @@ namespace EQuiz.Controllers
 
                             if (test.additionalDetails.isRandomizeChoices)
                             {
-                                remainingSeqIds=remainingSeqIds.Select(m => new { Model = m, RandomId = Guid.NewGuid() })
+                                remainingSeqIds = remainingSeqIds.Select(m => new { Model = m, RandomId = Guid.NewGuid() })
                                 .OrderByDescending(m => m.RandomId)
                                 .Select(m => m.Model).ToList();
                             }
 
                             var finSeqIds = respSeqIds.Concat(remainingSeqIds).ToList();
                             item.pairs = item.pairs.OrderBy(a => finSeqIds.IndexOf(a.sequenceId)).ToList();
-                            
+
                         }
 
                         foreach (var item in unAnsweredQuestions.Where(x => x.interfaceTag == InterfaceTags.Doppler))
@@ -277,6 +290,147 @@ namespace EQuiz.Controllers
         [HttpPost]
         [Route("frontend/response/{token}")]
         [Authorize(Roles = "Participant,Tester")]
+        public async Task<IActionResult> CreateResponse(string token, Root root)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(token))
+                {
+                    return Ok(new UserTestDetailDto
+                    {
+                        serverDateTime = DateTime.UtcNow.ToString("o"),
+                        message = Resources.Resources.FrontendResponsePostFailureMessage,
+                        status_code = Resources.Resources.FrontendResponsePostFailureCode
+                    });
+                }
+                string userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
+
+                UserTest usertest = await _testsService.GetUserTestAsyncByToken(token, userId);
+
+                UserTest response = usertest;
+
+                List<UserTestQuestion> userTestQuestions = response.questions;
+
+                foreach (var item in root.questionResponses)
+                {
+                    var question = userTestQuestions.Where(x => x.interfaceTag.ToString() == item.interfaceTag && x.sequenceId == item.randomizedSequenceId).FirstOrDefault();
+                    if (question != null)
+                    {
+                        question.randomizedSequenceId = item.randomizedSequenceId;
+                        question.hasUpdated = true;
+
+                        if (item.interfaceTag == InterfaceTags.Selector.ToString())
+                        {
+                            question.answer = item.answer;
+                        }
+                        else if (item.interfaceTag == InterfaceTags.Rhymification.ToString())
+                        {
+                            question.answers = item.answers;
+                        }
+                        else if (item.interfaceTag == InterfaceTags.Gamification.ToString())
+                        {
+                            question.randomizedLetters = item.randomizedLetters;
+                            question.attemptedChoices = item.attemptedChoices;
+                            question.answer = item.answer;
+                        }
+                        else if (item.interfaceTag == InterfaceTags.Doppler.ToString())
+                        {
+                            question.unAttemptedTagsDNDPlain = item.unAttemptedTagsDNDPlain;
+                            question.incorrectTagsDNDPlain = item.incorrectTagsDNDPlain;
+
+                            if (item.sourceTags != null)
+                            {
+                                List<UserSourceTag> userSourceTags = new List<UserSourceTag>();
+                                userSourceTags.Add(item.sourceTags);
+                                question.sourceTag = userSourceTags;
+                            }
+
+                            if (item.targetTags != null)
+                            {
+                                List<UserTargetTag> userTargetTags = new List<UserTargetTag>();
+                                userTargetTags.Add(item.targetTags);
+                                question.targetTag = userTargetTags;
+                            }
+
+                        }
+                        else if (item.interfaceTag == InterfaceTags.Buckets.ToString())
+                        {
+                            question.unAttemptedTagsDNDBucket = item.unAttemptedTagsDNDBucket;
+                            question.firstHeaderTags = item.firstHeaderTags;
+                            question.secondHeaderTags = item.secondHeaderTags;
+                            question.thirdHeaderTags = item.thirdHeaderTags;
+                            question.fourthHeaderTags = item.fourthHeaderTags;
+                            question.incorrectTagsDNDBucket = item.incorrectTagsDNDBucket;
+
+                        }
+                    }
+                }
+                _logger.LogInformation("HttpPost frontend/response Token:: " + token + " ::Response:: " + response);
+
+
+                if (usertest != null && usertest.questions.Count > 0 && response != null && response.token != null && response.questions != null && response.questions.Count > 0)
+                {
+                    if (root.isFinished)
+                    {
+                        response = CommonFunctions.CalculateFinalScore(response, usertest);
+                        response.finishedOn = DateTime.UtcNow;
+                    }
+
+                    var testID = await _testsService.UpsertUserTestAsync(response);
+                    usertest = await _testsService.GetUserTestAsyncByToken(token, userId);
+
+                    List<QuestionResponse> questionResponses = new List<QuestionResponse>();
+
+                    foreach (var item in usertest.questions)
+                    {
+                        var aa = item.interfaceTag;
+                    }
+
+                    if (root != null && root.questionResponses != null && root.questionResponses.Count > 0)
+                    {
+                        foreach (var item in root.questionResponses)
+                        {
+                            decimal? score = 0;
+                            var ques = usertest.questions.Where(x => x.sequenceId == item.randomizedSequenceId && x.interfaceTag.ToString() == item.interfaceTag).FirstOrDefault();
+                            if (ques != null)
+                            {
+                                score = ques.gainScore;
+                            }
+                            item.score = score;
+                            //QuestionResponse questionResponse = new QuestionResponse();
+                            //CommonFunctions.MatchAndMap(item, questionResponse);
+                            //questionResponses.Add(questionResponse);
+                        }
+                        questionResponses = root.questionResponses;
+                    }
+
+                    return Ok(new UserTestDetailDto
+                    {
+                        serverDateTime = DateTime.UtcNow.ToString("o"),
+                        response = questionResponses,
+                        status_code = Resources.Resources.FrontendResponsePostSuccessCode
+                    });
+                }
+                else
+                {
+                    return Ok(new UserTestDetailDto
+                    {
+                        serverDateTime = DateTime.UtcNow.ToString("o"),
+                        message = Resources.Resources.FrontendResponsePostFailureMessage,
+                        status_code = Resources.Resources.FrontendResponsePostFailureCode
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogInformation("HttpPost frontend/response Exception:: " + ex.StackTrace);
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.StackTrace);
+            }
+        }
+
+        [HttpPost]
+        [Route("UserTestEntpointsTests")]
+        [Authorize(Roles = "Participant,Tester")]
         public async Task<IActionResult> CreateResponse(string token, UserTest response)
         {
             try
@@ -332,6 +486,15 @@ namespace EQuiz.Controllers
         {
             try
             {
+                if (string.IsNullOrWhiteSpace(token))
+                {
+                    return Ok(new UserTestDetailDto
+                    {
+                        serverDateTime = DateTime.UtcNow.ToString("o"),
+                        message = Resources.Resources.FrontendResponsePutFailureMessage,
+                        status_code = Resources.Resources.FrontendResponsePutFailureCode
+                    });
+                }
                 _logger.LogInformation("HttpPut frontend/response Token:: " + token + " ::Response:: " + response);
                 string userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
 
@@ -381,7 +544,16 @@ namespace EQuiz.Controllers
         {
             try
             {
-                if (test != null)
+                if (string.IsNullOrWhiteSpace(token))
+                {
+                    return Ok(new UserTestDetailDto
+                    {
+                        token = token,
+                        message = Resources.Resources.FrontendResponsePutFailureMessage,
+                        status_code = Resources.Resources.FrontendResponsePatchFailureCode
+                    });
+                }
+                if (root != null)
                 {
                     _logger.LogInformation("HttpPatch frontend/response Token:: " + token + " ::test:: " + test);
                     string userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
