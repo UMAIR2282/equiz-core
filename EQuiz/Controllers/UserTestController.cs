@@ -379,20 +379,17 @@ namespace EQuiz.Controllers
 
                     List<QuestionResponse> questionResponses = new List<QuestionResponse>();
 
-                    if (usertest != null && usertest.questions != null && usertest.questions.Count > 0)
+                    if (root != null && root.questionResponses != null && root.questionResponses.Count > 0)
                     {
-                        foreach (var item in usertest.questions)
+                        foreach (var item in root.questionResponses)
                         {
-                            decimal score = 0;
+                            decimal? score = 0;
                             var ques = usertest.questions.Where(x => x.sequenceId == item.randomizedSequenceId && x.interfaceTag.ToString() == item.interfaceTag).FirstOrDefault();
                             if (ques != null)
                             {
                                 score = ques.gainScore;
                             }
                             item.score = score;
-                            // QuestionResponse questionResponse = new QuestionResponse();
-                            // CommonFunctions.MatchAndMap(item, questionResponse);
-                            // questionResponses.Add(questionResponse);
                         }
                         questionResponses = root.questionResponses;
                     }
@@ -788,7 +785,7 @@ namespace EQuiz.Controllers
                         List<QuestionResponse> questionResponses = new List<QuestionResponse>();
                         if (root != null && root.questionResponses != null && root.questionResponses.Count > 0)
                         {
-                            foreach (var item in usertest.questions)
+                            foreach (var item in root.questionResponses)
                             {
                                 decimal score = 0;
                                 var ques = usertest.questions.Where(x => x.sequenceId == item.randomizedSequenceId && x.interfaceTag.ToString() == item.interfaceTag).FirstOrDefault();
