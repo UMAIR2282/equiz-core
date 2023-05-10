@@ -381,12 +381,6 @@ namespace EQuiz.Controllers
                     usertest = await _testsService.GetUserTestAsyncByToken(token, userId);
 
                     List<QuestionResponse> questionResponses = new List<QuestionResponse>();
-
-                    foreach (var item in usertest.questions)
-                    {
-                        var aa = item.interfaceTag;
-                    }
-
                     if (root != null && root.questionResponses != null && root.questionResponses.Count > 0)
                     {
                         foreach (var item in root.questionResponses)
@@ -398,9 +392,6 @@ namespace EQuiz.Controllers
                                 score = ques.gainScore;
                             }
                             item.score = score;
-                            //QuestionResponse questionResponse = new QuestionResponse();
-                            //CommonFunctions.MatchAndMap(item, questionResponse);
-                            //questionResponses.Add(questionResponse);
                         }
                         questionResponses = root.questionResponses;
                     }
@@ -514,6 +505,22 @@ namespace EQuiz.Controllers
                     var testID = await _testsService.UpsertUserTestAsync(response);
                     usertest = await _testsService.GetUserTestAsyncByToken(token, userId);
 
+                    List<QuestionResponse> questionResponses = new List<QuestionResponse>();
+                    if (root != null && root.questionResponses != null && root.questionResponses.Count > 0)
+                    {
+                        foreach (var item in root.questionResponses)
+                        {
+                            decimal? score = 0;
+                            var ques = usertest.questions.Where(x => x.sequenceId == item.randomizedSequenceId && x.interfaceTag.ToString() == item.interfaceTag).FirstOrDefault();
+                            if (ques != null)
+                            {
+                                score = ques.gainScore;
+                            }
+                            item.score = score;
+                        }
+                        questionResponses = root.questionResponses;
+                    }
+
                     return Ok(new UserTestDetailDto
                     {
                         serverDateTime = DateTime.UtcNow.ToString("o"),
@@ -580,6 +587,22 @@ namespace EQuiz.Controllers
                     {
                         await _testsService.UpdateUserTestQuestion(response, token);
 
+
+                        List<QuestionResponse> questionResponses = new List<QuestionResponse>();
+                        if (root != null && root.questionResponses != null && root.questionResponses.Count > 0)
+                        {
+                            foreach (var item in root.questionResponses)
+                            {
+                                decimal? score = 0;
+                                var ques = usertest.questions.Where(x => x.sequenceId == item.randomizedSequenceId && x.interfaceTag.ToString() == item.interfaceTag).FirstOrDefault();
+                                if (ques != null)
+                                {
+                                    score = ques.gainScore;
+                                }
+                                item.score = score;
+                            }
+                            questionResponses = root.questionResponses;
+                        }
 
                         return Ok(new UserTestDetailDto
                         {
