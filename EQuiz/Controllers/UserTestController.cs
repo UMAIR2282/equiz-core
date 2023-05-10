@@ -378,12 +378,6 @@ namespace EQuiz.Controllers
                     usertest = await _testsService.GetUserTestAsyncByToken(token, userId);
 
                     List<QuestionResponse> questionResponses = new List<QuestionResponse>();
-
-                    foreach (var item in usertest.questions)
-                    {
-                        var aa = item.interfaceTag;
-                    }
-
                     if (root != null && root.questionResponses != null && root.questionResponses.Count > 0)
                     {
                         foreach (var item in root.questionResponses)
@@ -395,9 +389,6 @@ namespace EQuiz.Controllers
                                 score = ques.gainScore;
                             }
                             item.score = score;
-                            //QuestionResponse questionResponse = new QuestionResponse();
-                            //CommonFunctions.MatchAndMap(item, questionResponse);
-                            //questionResponses.Add(questionResponse);
                         }
                         questionResponses = root.questionResponses;
                     }
@@ -609,14 +600,19 @@ namespace EQuiz.Controllers
                     usertest = await _testsService.GetUserTestAsyncByToken(token, userId);
 
                     List<QuestionResponse> questionResponses = new List<QuestionResponse>();
-                    if (usertest != null && usertest.questions != null && usertest.questions.Count > 0)
+                    if (root != null && root.questionResponses != null && root.questionResponses.Count > 0)
                     {
-                        foreach (var item in usertest.questions)
+                        foreach (var item in root.questionResponses)
                         {
-                            QuestionResponse questionResponse = new QuestionResponse();
-                            CommonFunctions.MatchAndMap(item, questionResponse);
-                            questionResponses.Add(questionResponse);
+                            decimal? score = 0;
+                            var ques = usertest.questions.Where(x => x.sequenceId == item.randomizedSequenceId && x.interfaceTag.ToString() == item.interfaceTag).FirstOrDefault();
+                            if (ques != null)
+                            {
+                                score = ques.gainScore;
+                            }
+                            item.score = score;
                         }
+                        questionResponses = root.questionResponses;
                     }
 
                     return Ok(new UserTestDetailDto
@@ -783,14 +779,19 @@ namespace EQuiz.Controllers
                         usertest = await _testsService.GetUserTestAsyncByToken(token, userId);
 
                         List<QuestionResponse> questionResponses = new List<QuestionResponse>();
-                        if (usertest != null && usertest.questions != null && usertest.questions.Count > 0)
+                        if (root != null && root.questionResponses != null && root.questionResponses.Count > 0)
                         {
-                            foreach (var item in usertest.questions)
+                            foreach (var item in root.questionResponses)
                             {
-                                QuestionResponse questionResponse = new QuestionResponse();
-                                CommonFunctions.MatchAndMap(item, questionResponse);
-                                questionResponses.Add(questionResponse);
+                                decimal? score = 0;
+                                var ques = usertest.questions.Where(x => x.sequenceId == item.randomizedSequenceId && x.interfaceTag.ToString() == item.interfaceTag).FirstOrDefault();
+                                if (ques != null)
+                                {
+                                    score = ques.gainScore;
+                                }
+                                item.score = score;
                             }
+                            questionResponses = root.questionResponses;
                         }
 
                         return Ok(new UserTestDetailDto
