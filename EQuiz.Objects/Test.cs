@@ -6,6 +6,8 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Text.Json.Serialization;
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace EQuiz.Objects
 {
@@ -107,6 +109,8 @@ namespace EQuiz.Objects
         public string? promptJa { get; set; }
         public bool isRequired { get; set; }
         public decimal score { get; set; }
+
+        [Column(TypeName = "nvarchar(512)")]
         public InterfaceTags interfaceTag { get; set; }
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -531,6 +535,7 @@ namespace EQuiz.Objects
         public List<UserAttemptedChoices>? attemptedChoices { get; set; }
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         private string[]? RandomizedLetters;
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string[]? randomizedLetters
         {
             get { return RandomizedLetters; }
