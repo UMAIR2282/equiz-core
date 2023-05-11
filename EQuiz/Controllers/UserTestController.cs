@@ -346,7 +346,7 @@ namespace EQuiz.Controllers
                         if (item.targetTags != null)
                         {
                             List<UserTargetTag> userTargetTags = new List<UserTargetTag>();
-                            userTargetTags.Add(item.targetTags);
+                            userTargetTags.AddRange(item.targetTags);
                             question.targetTag = userTargetTags;
                         }
 
@@ -553,7 +553,7 @@ namespace EQuiz.Controllers
                         if (item.targetTags != null)
                         {
                             List<UserTargetTag> userTargetTags = new List<UserTargetTag>();
-                            userTargetTags.Add(item.targetTags);
+                            userTargetTags.AddRange(item.targetTags);
                             question.targetTag = userTargetTags;
                         }
 
@@ -728,7 +728,7 @@ namespace EQuiz.Controllers
                             if (item.targetTags != null)
                             {
                                 List<UserTargetTag> userTargetTags = new List<UserTargetTag>();
-                                userTargetTags.Add(item.targetTags);
+                                userTargetTags.AddRange(item.targetTags);
                                 question.targetTag = userTargetTags;
                             }
 

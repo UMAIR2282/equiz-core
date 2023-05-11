@@ -602,7 +602,7 @@ namespace EQuiz.Objects
         public int randomizedSequenceId { get; set; }
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-        public int? bucketNumber { get; set; }
+        public string? bucketNumber { get; set; }
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public int? totalNoOfAttempts { get; set; }
@@ -754,7 +754,7 @@ namespace EQuiz.Objects
         public UserSourceTag? sourceTags { get; set; }
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-        public UserTargetTag? targetTags { get; set; }
+        public List<UserTargetTag>? targetTags { get; set; }
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? answer { get; set; }

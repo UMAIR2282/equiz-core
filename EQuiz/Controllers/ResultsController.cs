@@ -329,7 +329,7 @@ namespace EQuiz.Controllers
                                 List<string> lstIncorrectTags = new List<string>();
                                 foreach (var tag in ques.incorrectTagsDNDBuckets)
                                 {
-                                    var bucketNo = tag.bucketNumber;
+                                    var bucketNo =BucketsAnalyzer.BucketNumber(tag.bucketNumber);
                                     var randomizedSequenceId = tag.randomizedSequenceId;
 
                                     if (bucketNo == 1)
