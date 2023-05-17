@@ -1,0 +1,11 @@
+version: '3.4'
+
+services:
+  equizdb:
+    image: mongo:latest
+
+  equizapi:
+    image: ${DOCKER_REGISTRY-}equiz
+    build:
+      context: .
+      dockerfile: EQuiz/Dockerfile
