@@ -109,8 +109,8 @@ namespace EQuiz.Controllers
 
         [HttpGet]
         [Route("cms/test/result/{token}")]
-        //[Authorize(Roles = "Tester,Administrator,Teacher")]
-        public async Task<IActionResult> GetTestResult(string token = "se336")
+        [Authorize(Roles = "Tester,Administrator,Teacher")]
+        public async Task<IActionResult> GetTestResult(string token )
         {
             try
             {
