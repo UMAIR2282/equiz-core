@@ -152,7 +152,7 @@ namespace EQuiz.Utility
 
                 byte[] filebytes = Convert.FromBase64String(audioClip);
 
-                string folderPath = Path.Combine(projectRootFolder.ToString(), ConfigFile.AudioRootFolder, testID, guidPath);
+                string folderPath = Path.Combine(projectRootFolder.ToString(), ConfigFile.ResourcesRootFolder, ConfigFile.AudioRootFolder, testID, guidPath);
                 if (!Directory.Exists(folderPath))
                 {
                     Directory.CreateDirectory(folderPath);

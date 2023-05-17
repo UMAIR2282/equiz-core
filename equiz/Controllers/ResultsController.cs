@@ -109,8 +109,8 @@ namespace EQuiz.Controllers
 
         [HttpGet]
         [Route("cms/test/result/{token}")]
-        [Authorize(Roles = "Tester,Administrator,Teacher")]
-        public async Task<IActionResult> GetTestResult(string token = "se335")
+        //[Authorize(Roles = "Tester,Administrator,Teacher")]
+        public async Task<IActionResult> GetTestResult(string token = "se336")
         {
             try
             {
@@ -200,7 +200,7 @@ namespace EQuiz.Controllers
 
                 var questionTitlesGroup = participantQuestionScores.GroupBy(t => new { SequenceId = t.SequenceId, QuestionTitle = t.QuestionTitle }, (key, g) => g.OrderByDescending(y => y.SequenceId).First()).OrderBy(x => x.SequenceId).ToList();
 
-                string folderPath = Path.Combine(projectRootFolder.ToString(), ConfigFile.TestResultsFolder);
+                string folderPath = Path.Combine(projectRootFolder.ToString(), ConfigFile.ResourcesRootFolder, ConfigFile.TestResultsFolder);
                 string fileName = "results-" + token + "-" + DateTime.UtcNow.ToString("o").Replace(".", "-").Replace(":", "-") + ".xlsx";
                 if (!Directory.Exists(folderPath))
                     Directory.CreateDirectory(folderPath);
@@ -223,49 +223,49 @@ namespace EQuiz.Controllers
 
                 if (lstTestResult != null && lstTestResult.Count > 0)
                 {
-                    //var testJson = JsonConvert.SerializeObject(lstTestResult.FirstOrDefault());
+                    var testJson = JsonConvert.SerializeObject(lstTestResult.FirstOrDefault());
 
-                    //var flattenTestJson = JsonHelper.DeserializeAndFlatten(testJson);
+                    var flattenTestJson = JsonHelper.DeserializeAndFlatten(testJson);
 
-                    //if (flattenTestJson != null && flattenTestJson.Count > 0)
-                    //{
-                    //    int colNo = 1;
-                    //    foreach (var flattenElem in flattenTestJson)
-                    //    {
-                    //        if (flattenElem.Key != null)
-                    //        {
-                    //            td.Cell(rowNo, colNo).SetValue(flattenElem.Key.ToString());
-                    //        }
-                    //        colNo++;
-                    //    }
-                    //}
+                    if (flattenTestJson != null && flattenTestJson.Count > 0)
+                    {
+                        int colNo = 1;
+                        foreach (var flattenElem in flattenTestJson)
+                        {
+                            if (flattenElem.Key != null)
+                            {
+                                td.Cell(rowNo, colNo).SetValue(flattenElem.Key.ToString());
+                            }
+                            colNo++;
+                        }
+                    }
 
-                    //rowNo = rowNo + 1;
-                    //foreach (var item in lstTestResult)
-                    //{
+                    rowNo = rowNo + 1;
+                    foreach (var item in lstTestResult)
+                    {
 
-                    //    var json = JsonConvert.SerializeObject(item);
+                        var json = JsonConvert.SerializeObject(item);
 
-                    //    var flattenJson = JsonHelper.DeserializeAndFlatten(json);
+                        var flattenJson = JsonHelper.DeserializeAndFlatten(json);
 
-                    //    if (flattenJson != null && flattenJson.Count > 0)
-                    //    {
-                    //        int colNo = 1;
-                    //        foreach (var flattenElem in flattenJson)
-                    //        {
-                    //            if (flattenElem.Value != null)
-                    //            {
-                    //                td.Cell(rowNo, colNo).SetValue(flattenElem.Value.ToString());
-                    //            }
-                    //            colNo++;
-                    //        }
-                    //    }
+                        if (flattenJson != null && flattenJson.Count > 0)
+                        {
+                            int colNo = 1;
+                            foreach (var flattenElem in flattenJson)
+                            {
+                                if (flattenElem.Value != null)
+                                {
+                                    td.Cell(rowNo, colNo).SetValue(flattenElem.Value.ToString());
+                                }
+                                colNo++;
+                            }
+                        }
 
-                    //    rowNo = rowNo + 1;
-                    //}
+                        rowNo = rowNo + 1;
+                    }
 
-                    //td.Columns().AdjustToContents();
-                    //td.Row(1).Style.Font.Bold = true;
+                    td.Columns().AdjustToContents();
+                    td.Row(1).Style.Font.Bold = true;
 
 
                     foreach (var item in questionsGroup)
@@ -411,7 +411,7 @@ namespace EQuiz.Controllers
 
                 return Ok(new UserTestDetailDto
                 {
-                    resultFile = ConfigFile.eQuizAPIBase + "/" + ConfigFile.TestResultsFolder + "/" + fileName,
+                    resultFile = ConfigFile.eQuizAPIBase + ConfigFile.TestResultsFolder + "/" + fileName,
                     status_code = Resources.Resources.CMSTestResultGetSuccessCode
                 });
             }
