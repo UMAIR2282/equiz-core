@@ -6,6 +6,12 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Text.Json.Serialization;
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
+using System.ComponentModel.DataAnnotations.Schema;
+using System.ComponentModel.DataAnnotations;
+using System.Xml.Linq;
+using System.ComponentModel;
+using EQuiz.Objects.Serializers;
 
 namespace EQuiz.Objects
 {
@@ -51,6 +57,7 @@ namespace EQuiz.Objects
         public string? name { get; set; }
         public string? token { get; set; }
         public AdditionalDetails? additionalDetails { get; set; }
+        public List<FrontEndQuestionDTO>? questions { get; set; }
     }
 
     public class AdditionalDetails
@@ -69,7 +76,7 @@ namespace EQuiz.Objects
     public class Deadline
     {
         public bool isEnabled { get; set; }
-        public DateTime dateTime { get; set; }
+        public DateTime? dateTime { get; set; }
     }
 
     public class Timer
@@ -84,7 +91,9 @@ namespace EQuiz.Objects
         Selector = 0,
         Gamification = 1,
         Rhymification = 2,
+        [Description("Drag n Drop Plain")]
         Doppler = 3,
+        [Description("Drag n Drop Bucket")]
         Buckets = 4
     }
 
@@ -108,7 +117,8 @@ namespace EQuiz.Objects
         public bool isRequired { get; set; }
         public decimal score { get; set; }
 
-        [JsonConverter(typeof(JsonStringEnumConverter))]
+        [JsonConverter(typeof(InterfaceTagConverter))]
+        [Column(TypeName = "nvarchar(512)")]
         public InterfaceTags interfaceTag { get; set; }
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -124,11 +134,11 @@ namespace EQuiz.Objects
         public SourceItem? sourceItem { get; set; }
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-        public int sartingPos { get; set; }
+        public int? startingPos { get; set; } = null;
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-        public int endingPos { get; set; }
+        public int? endingPos { get; set; } = null;
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-        public bool isHideTheRest { get; set; }
+        public bool? isHideTheRest { get; set; } = null;
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public List<TargetItem>? targetItems { get; set; }
@@ -398,7 +408,8 @@ namespace EQuiz.Objects
         public decimal? averageScore { get; set; }
         public int? averageTime { get; set; }
         public AverageScoreByQuestion? averageScoreByQuestion { get; set; }
-        public TotalScore? totalScore { get; set; }
+        //public TotalScore? totalScore { get; set; }
+        public ScoreChart? totalScore { get; set; }
     }
 
     public class AverageScoreByQuestion
@@ -406,7 +417,7 @@ namespace EQuiz.Objects
         public const string LabelQuestionNumberFormat = "Q-{0}";
         public ICollection<decimal>? Data
         {
-            get => TotalScoreByRandomizedSequenceId?.OrderBy(data => data.Key)?.Select(x => x.Value / TotalNumOfFinishedResponses).ToList() ?? null;
+            get => TotalScoreByRandomizedSequenceId?.OrderBy(data => data.Key)?.Select(x => Math.Round(x.Value / TotalNumOfFinishedResponses, 2)).ToList() ?? null;
         }
 
         public ICollection<string>? Labels
@@ -414,7 +425,10 @@ namespace EQuiz.Objects
             get => TotalScoreByRandomizedSequenceId?.OrderBy(label => label.Key)?.Select(x => string.Format(LabelQuestionNumberFormat, (x.Key + 1).ToString())).ToList() ?? null;
         }
 
+        [JsonIgnore]
         public int TotalNumOfFinishedResponses { get; set; }
+
+        [JsonIgnore]
         public Dictionary<int, decimal>? TotalScoreByRandomizedSequenceId { get; set; }
     }
 
@@ -461,6 +475,7 @@ namespace EQuiz.Objects
             }
         }
 
+        [JsonIgnore]
         public IEnumerable<IGrouping<decimal, decimal>>? ParticipantScoreByOccurence { get; set; }
     }
 
@@ -529,6 +544,7 @@ namespace EQuiz.Objects
         public List<UserAttemptedChoices>? attemptedChoices { get; set; }
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         private string[]? RandomizedLetters;
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string[]? randomizedLetters
         {
             get { return RandomizedLetters; }
@@ -599,7 +615,8 @@ namespace EQuiz.Objects
         public int randomizedSequenceId { get; set; }
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-        public int? bucketNumber { get; set; }
+        [JsonConverter(typeof(JsonStringEnumConverter))]
+        public DNDBucketSerial? bucketNumber { get; set; }
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public int? totalNoOfAttempts { get; set; }
@@ -665,6 +682,7 @@ namespace EQuiz.Objects
         public DateTime finishedOn { get; set; }
         public bool isFinished { get; set; }
         public DateTime lastModifiedDate { get; set; }
+        public DateTime createdDate { get; set; }
         public string? name { get; set; }
         public List<UserTestQuestion>? questions { get; set; }
         public List<Participant>? Participant { get; set; }
@@ -685,6 +703,7 @@ namespace EQuiz.Objects
         public List<SecondHeaderItem>? secondHeaderItems { get; set; }
         public List<ThirdHeaderItem>? thirdHeaderItems { get; set; }
         public List<FourthHeaderItem>? fourthHeaderItems { get; set; }
+        public List<IncorrectHeaderItem>? incorrectHeaderItems { get; set; }
     }
 
     public class AttemptedChoice
@@ -701,11 +720,11 @@ namespace EQuiz.Objects
         public int? randomizedSequenceId { get; set; }
     }
 
-    public class IncorrectTagsDNDBucket
-    {
-        public int? randomizedSequenceId { get; set; }
-        public string? BucketNumber { get; set; }
-    }
+    //public class IncorrectTagsDNDBucket
+    //{
+    //    public int? randomizedSequenceId { get; set; }
+    //    public string? BucketNumber { get; set; }
+    //}
 
     public class IncorrectTagsDNDPlain
     {
@@ -751,7 +770,7 @@ namespace EQuiz.Objects
         public UserSourceTag? sourceTags { get; set; }
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-        public UserTargetTag? targetTags { get; set; }
+        public List<UserTargetTag>? targetTags { get; set; }
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? answer { get; set; }

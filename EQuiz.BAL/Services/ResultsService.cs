@@ -5,6 +5,7 @@ using System.Net.Sockets;
 using System.Collections;
 using System.Reflection.Emit;
 using static System.Net.Mime.MediaTypeNames;
+using EQuiz.DAL.Models;
 
 namespace EQuiz.BAL.Services;
 
@@ -15,13 +16,14 @@ public class ResultsService
         var lstTest = await _testsService.GetAsyncAllByToken(token);
         var index = 0;
 
-        foreach (var test in lstTest)
+        foreach (var test in lstTest.ToList())
         {
             //If deadline has been passed and test status is not finished then forcefully submit test with dummy data
             if (test != null && test?.isFinished == false && test?.additionalDetails?.deadline?.dateTime != null && test?.additionalDetails?.deadline?.dateTime <= DateTime.Now)
             {
                 test.questions = CommonFunctions.QuestionsForceSubmission(test.questions);
-                lstTest[index] = CommonFunctions.CalculateFinalScore(test, test);
+                lstTest[index] = CommonFunctions.CalculateFinalScore(test);
+                lstTest[index].finishedOn = DateTime.UtcNow;
                 lstTest[index].isFinished = true;
                 var testID = await _testsService.UpsertUserTestAsync(lstTest[index]);
             }

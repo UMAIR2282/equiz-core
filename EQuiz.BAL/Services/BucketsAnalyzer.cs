@@ -34,11 +34,12 @@ namespace EQuiz.BAL.Services
         {
             get
             {
-                var question = _test.questions.FirstOrDefault(x => x.sequenceId == _questionResponseList.ToList()[0].randomizedSequenceId);
+                //var question = _test.questions.FirstOrDefault(x => x.sequenceId == _questionResponseList.ToList()[0].randomizedSequenceId);
+                var question = _questionResponseList.ToList()[0];
                 if (_answerChoices == null && question != null)
                 {
                     _answerChoices = question.firstHeaderItems.Select(x => Tuple.Create(x.sequenceId, x.name))
-                                        .Concat(question.secondHeaderItems.Select(x => Tuple.Create(x.sequenceId, x.name)) ?? new List<Tuple<int, string>>())
+                                        .Concat(question.secondHeaderItems?.Select(x => Tuple.Create(x.sequenceId, x.name)) ?? new List<Tuple<int, string>>())
                                         .Concat(question.thirdHeaderItems?.Select(x => Tuple.Create(x.sequenceId, x.name)) ?? new List<Tuple<int, string>>())
                                         .Concat(question.fourthHeaderItems?.Select(x => Tuple.Create(x.sequenceId, x.name)) ?? new List<Tuple<int, string>>())
                                         .Concat(question.incorrectHeaderItems?.Select(x => Tuple.Create(x.sequenceId, x.name)) ?? new List<Tuple<int, string>>())
@@ -149,8 +150,8 @@ namespace EQuiz.BAL.Services
             {
                 _questionResponseList.ToList().ForEach(response =>
                 {
-                    _totalScore += response.score;
-                    _participantsScore.Add(response.score);
+                    _totalScore += response.gainScore.GetValueOrDefault();
+                    _participantsScore.Add(response.gainScore.GetValueOrDefault());
                     var bucketToNumAttemps = new Dictionary<DNDBucketSerial, int>
                     {
                         [DNDBucketSerial.First] = (response.firstHeaderTags?.Count ?? 0),
@@ -162,7 +163,7 @@ namespace EQuiz.BAL.Services
                     response.incorrectTagsDNDBucket?.ToList().ForEach(choice =>
                     {
                         InsertItemIntoRespectiveBucket(_commonMistakes, choice);
-                        bucketToNumAttemps[(DNDBucketSerial)choice.bucketNumber] += 1;
+                        bucketToNumAttemps[choice.bucketNumber.GetValueOrDefault()] += 1;
                     });
 
                     var firstAttempt = response.incorrectTagsDNDBucket?.FirstOrDefault();
@@ -185,12 +186,12 @@ namespace EQuiz.BAL.Services
             //if (!_dictMap.ContainsKey(firstAttempt.BucketNumber))
             //{
             //    _dictMap[firstAttempt.BucketNumber] = new Dictionary<int, int>();
-            if (!_dictMap[(DNDBucketSerial)firstAttempt.bucketNumber].ContainsKey(firstAttempt.randomizedSequenceId))
+            if (!_dictMap[firstAttempt.bucketNumber.GetValueOrDefault()].ContainsKey(firstAttempt.randomizedSequenceId))
             {
-                _dictMap[(DNDBucketSerial)firstAttempt.bucketNumber][firstAttempt.randomizedSequenceId] = 0;
+                _dictMap[firstAttempt.bucketNumber.GetValueOrDefault()][firstAttempt.randomizedSequenceId] = 0;
             }
             //}
-            _dictMap[(DNDBucketSerial)firstAttempt.bucketNumber][firstAttempt.randomizedSequenceId] += 1;
+            _dictMap[firstAttempt.bucketNumber.GetValueOrDefault()][firstAttempt.randomizedSequenceId] += 1;
         }
 
         private Dictionary<string, int>? GetCommonMistakesLabelMap(DNDBucketSerial sr)
@@ -227,12 +228,12 @@ namespace EQuiz.BAL.Services
             return dict;
         }
 
-        public BucketQuestionDto Question()
+        public override BucketQuestionDto Question()
         {
             return new BucketQuestionDto
             {
                 Score = this.Score,
-                AverageScore = this.AverageScore,
+                AverageScore = Math.Round(this.AverageScore, 2),
                 FirstBucketCommonMistakes = this.FirstBucketCommonMistakes,
                 SecondBucketCommonMistakes = this.SecondBucketCommonMistakes,
                 ThirdBucketCommonMistakes = this.ThirdBucketCommonMistakes,
@@ -245,7 +246,9 @@ namespace EQuiz.BAL.Services
                 FirstBucketTotalNumOfAttempts = this.FirstBucketTotalNumOfAttempts,
                 SecondBucketTotalNumOfAttempts = this.SecondBucketTotalNumOfAttempts,
                 ThirdBucketTotalNumOfAttempts = this.ThirdBucketTotalNumOfAttempts,
-                FourthBucketTotalNumOfAttempts = this.FourthBucketTotalNumOfAttempts
+                FourthBucketTotalNumOfAttempts = this.FourthBucketTotalNumOfAttempts,
+                InterfaceTag = this.InterfaceTag,
+                SequenceId = this.SequenceId
             };
         }
     }

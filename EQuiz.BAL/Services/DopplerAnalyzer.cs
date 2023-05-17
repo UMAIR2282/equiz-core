@@ -21,7 +21,8 @@ namespace EQuiz.BAL.Services
                 foreach (int key in _commonMistakes.Keys)
                 {
                     string? corrName = string.Empty;
-                    var question = _test.questions.FirstOrDefault(x => x.sequenceId == _questionResponseList.ToList()[0].randomizedSequenceId);
+                    //var question = _test.questions.FirstOrDefault(x => x.sequenceId == _questionResponseList.ToList()[0].randomizedSequenceId);
+                    var question = _questionResponseList.ToList()[0];
                     if (question?.targetItems != null)
                     {
                         corrName = question.targetItems.FirstOrDefault(x => x.sequenceId == key)?.name.ToString().ToLower();
@@ -43,7 +44,8 @@ namespace EQuiz.BAL.Services
                 foreach (int key in _firstWrongAttempt.Keys)
                 {
                     string? corrName = string.Empty;
-                    var question = _test.questions.FirstOrDefault(x => x.sequenceId == _questionResponseList.ToList()[0].randomizedSequenceId);
+                    //var question = _test.questions.FirstOrDefault(x => x.sequenceId == _questionResponseList.ToList()[0].randomizedSequenceId);
+                    var question = _questionResponseList.ToList()[0];
                     if (question.targetItems != null)
                     {
                         corrName = question.targetItems.FirstOrDefault(x => x.sequenceId == key)?.name.ToString().ToLower();
@@ -70,8 +72,8 @@ namespace EQuiz.BAL.Services
             {
                 _questionResponseList.ToList().ForEach(response =>
                 {
-                    _totalScore += response.score;
-                    _participantsScore.Add(response.score);
+                    _totalScore += response.gainScore.GetValueOrDefault();
+                    _participantsScore.Add(response.gainScore.GetValueOrDefault());
                     _numOfAttemps.Add((response.incorrectTagsDNDPlain?.Count ?? 0) + (response.targetTag?.Count ?? 0)); //Include both correct + incorrect as it doesnotmake sense to have complted something without 0 attempts
                     response.incorrectTagsDNDPlain?.ToList().ForEach(tag =>
                     {
@@ -94,15 +96,18 @@ namespace EQuiz.BAL.Services
             });
         }
 
-        public DopplerQuestionDto Question()
+        public override DopplerQuestionDto Question()
         {
             return new DopplerQuestionDto
             {
                 Score = this.Score,
-                AverageScore = this.AverageScore,
+                AverageScore = Math.Round(this.AverageScore, 2),
+                TotalNumOfAttempts = this.TotalNumOfAttempts,
                 CommonMistakes = this.CommonMistakes,
                 ScoreChart = this.ScoreChart,
-                FirstWrongAttempt = this.FirstWrongAttempt
+                FirstWrongAttempt = this.FirstWrongAttempt,
+                InterfaceTag = this.InterfaceTag,
+                SequenceId = this.SequenceId
             };
         }
     }

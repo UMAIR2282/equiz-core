@@ -173,6 +173,11 @@ namespace EQuiz.Controllers
                             {
                                 datavalue = datavalue.Trim().Replace("\\", "").Replace("\"", "");
 
+                                if (string.IsNullOrWhiteSpace(datavalue))
+                                {
+                                    continue;
+                                }
+
                                 var participant = await _participantService.GetAsyncByIdentifier(datavalue);
                                 if (participant != null)
                                 {
@@ -233,6 +238,10 @@ namespace EQuiz.Controllers
                 {
                     foreach (var item in pids.Split(","))
                     {
+                        if (string.IsNullOrWhiteSpace(item))
+                        {
+                            continue;
+                        }
                         var participant = await _participantService.GetAsyncByIdentifier(item);
                         if (participant != null)
                         {
@@ -282,6 +291,6 @@ namespace EQuiz.Controllers
         #endregion
 
 
-        
+
     }
 }

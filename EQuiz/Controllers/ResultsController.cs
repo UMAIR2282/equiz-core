@@ -41,7 +41,7 @@ namespace EQuiz.Controllers
 
         [HttpGet]
         [Route("cms/visualization/{token}")]
-        [Authorize(Roles = "Participant,Tester")]
+        [Authorize(Roles = "Tester,Administrator,Teacher")]
         public async Task<IActionResult> CMSVisualization(string token)
         {
             var response = await ResultsService.GetVisualizationResults(_testsService, token);
@@ -62,7 +62,8 @@ namespace EQuiz.Controllers
                 });
             }
 
-            if ((response?.Submission?.completed ?? 0) > 0 && (response?.Submission?.inProgress ?? 0) > 0)
+
+            if ((response?.Submission?.completed ?? 0) > 0)
             {
                 return Ok(new UserTestDataResponseDto
                 {
@@ -108,7 +109,7 @@ namespace EQuiz.Controllers
 
         [HttpGet]
         [Route("cms/test/result/{token}")]
-        //[Authorize(Roles = "Administrator,Teacher")]
+        [Authorize(Roles = "Tester,Administrator,Teacher")]
         public async Task<IActionResult> GetTestResult(string token = "se335")
         {
             try
@@ -120,7 +121,7 @@ namespace EQuiz.Controllers
                     if (item != null && item?.isFinished == false && item?.additionalDetails?.deadline?.dateTime != null && item?.additionalDetails?.deadline?.dateTime <= DateTime.Now)
                     {
                         item.questions = CommonFunctions.QuestionsForceSubmission(item.questions);
-                        var testItem = CommonFunctions.CalculateFinalScore(item, item);
+                        var testItem = CommonFunctions.CalculateFinalScore(item);
                         testItem.isFinished = true;
                         await _testsService.UpsertUserTestAsync(testItem);
                     }
@@ -152,16 +153,17 @@ namespace EQuiz.Controllers
                         participantQuestionScore.StudentId = prticipant != null && prticipant.Count > 0 ? prticipant.FirstOrDefault().Identifier : "";
                         participantQuestionScore.score = ques.score;
                         participantQuestionScore.gainScore = ques.gainScore;
+                        participantQuestionScore.incorrectAttempts = new List<string>();
                         //participantQuestionScore.Attempts = ques.totalNoOfAttempts;
 
-                        if (ques.interfaceTag == InterfaceTags.Gamification)
+                        if (ques.interfaceTag == InterfaceTags.Gamification && ques.attemptedChoices != null)
                         {
                             foreach (var choice in ques.attemptedChoices)
                             {
                                 participantQuestionScore.incorrectAttempts.Add(choice.item);
                             }
                         }
-                        else if (ques.interfaceTag == InterfaceTags.Doppler)
+                        else if (ques.interfaceTag == InterfaceTags.Doppler && ques.incorrectTagsDNDPlain != null)
                         {
                             foreach (var incorrectTagsDNDPlain in ques.incorrectTagsDNDPlain)
                             {
@@ -177,6 +179,7 @@ namespace EQuiz.Controllers
                             participantQuestionScore.secondHeaderItems = ques.secondHeaderItems;
                             participantQuestionScore.thirdHeaderItems = ques.thirdHeaderItems;
                             participantQuestionScore.fourthHeaderItems = ques.fourthHeaderItems;
+                            participantQuestionScore.incorrectHeaderItems = ques.incorrectHeaderItems;
                         }
                         else if (ques.interfaceTag == InterfaceTags.Rhymification)
                         {
@@ -186,7 +189,6 @@ namespace EQuiz.Controllers
                             }
                         }
 
-                        participantQuestionScore.score = ques.gainScore;
                         participantQuestionScore.SequenceId = ques.sequenceId;
                         participantQuestionScore.QuestionTitle = ques.promptEn;
                         participantQuestionScore.interfaceTag = ques.interfaceTag;
@@ -202,7 +204,7 @@ namespace EQuiz.Controllers
                 string fileName = "results-" + token + "-" + DateTime.UtcNow.ToString("o").Replace(".", "-").Replace(":", "-") + ".xlsx";
                 if (!Directory.Exists(folderPath))
                     Directory.CreateDirectory(folderPath);
-                var filePath = $"{folderPath}\\" + fileName + "";
+                var filePath = $"{folderPath}/" + fileName + "";
 
                 if (System.IO.File.Exists(filePath))
                 {
@@ -221,54 +223,54 @@ namespace EQuiz.Controllers
 
                 if (lstTestResult != null && lstTestResult.Count > 0)
                 {
-                    var testJson = JsonConvert.SerializeObject(lstTestResult.FirstOrDefault());
+                    //var testJson = JsonConvert.SerializeObject(lstTestResult.FirstOrDefault());
 
-                    var flattenTestJson = JsonHelper.DeserializeAndFlatten(testJson);
+                    //var flattenTestJson = JsonHelper.DeserializeAndFlatten(testJson);
 
-                    if (flattenTestJson != null && flattenTestJson.Count > 0)
-                    {
-                        int colNo = 1;
-                        foreach (var flattenElem in flattenTestJson)
-                        {
-                            if (flattenElem.Key != null)
-                            {
-                                td.Cell(rowNo, colNo).SetValue(flattenElem.Key.ToString());
-                            }
-                            colNo++;
-                        }
-                    }
+                    //if (flattenTestJson != null && flattenTestJson.Count > 0)
+                    //{
+                    //    int colNo = 1;
+                    //    foreach (var flattenElem in flattenTestJson)
+                    //    {
+                    //        if (flattenElem.Key != null)
+                    //        {
+                    //            td.Cell(rowNo, colNo).SetValue(flattenElem.Key.ToString());
+                    //        }
+                    //        colNo++;
+                    //    }
+                    //}
 
-                    rowNo = rowNo + 1;
-                    foreach (var item in lstTestResult)
-                    {
+                    //rowNo = rowNo + 1;
+                    //foreach (var item in lstTestResult)
+                    //{
 
-                        var json = JsonConvert.SerializeObject(item);
+                    //    var json = JsonConvert.SerializeObject(item);
 
-                        var flattenJson = JsonHelper.DeserializeAndFlatten(json);
+                    //    var flattenJson = JsonHelper.DeserializeAndFlatten(json);
 
-                        if (flattenJson != null && flattenJson.Count > 0)
-                        {
-                            int colNo = 1;
-                            foreach (var flattenElem in flattenJson)
-                            {
-                                if (flattenElem.Value != null)
-                                {
-                                    td.Cell(rowNo, colNo).SetValue(flattenElem.Value.ToString());
-                                }
-                                colNo++;
-                            }
-                        }
+                    //    if (flattenJson != null && flattenJson.Count > 0)
+                    //    {
+                    //        int colNo = 1;
+                    //        foreach (var flattenElem in flattenJson)
+                    //        {
+                    //            if (flattenElem.Value != null)
+                    //            {
+                    //                td.Cell(rowNo, colNo).SetValue(flattenElem.Value.ToString());
+                    //            }
+                    //            colNo++;
+                    //        }
+                    //    }
 
-                        rowNo = rowNo + 1;
-                    }
+                    //    rowNo = rowNo + 1;
+                    //}
 
-                    td.Columns().AdjustToContents();
-                    td.Row(1).Style.Font.Bold = true;
+                    //td.Columns().AdjustToContents();
+                    //td.Row(1).Style.Font.Bold = true;
 
 
                     foreach (var item in questionsGroup)
                     {
-                        string WorksheetTitle = "Results-" + item.SequenceId;
+                        string WorksheetTitle = "Results-" + (item.SequenceId + 1);
 
 
                         workbook.AddWorksheet(WorksheetTitle);
@@ -302,7 +304,7 @@ namespace EQuiz.Controllers
 
                                 var colNo = 3;
                                 int attemptNo = 1;
-                                foreach (var incorrect in ques.incorrectAttempts)
+                                foreach (var incorrect in ques.incorrectAttempts ?? Enumerable.Empty<string>())
                                 {
                                     ws.Cell(1, colNo).SetValue("Incorrect Attempt " + attemptNo);
                                     ws.Cell(x, colNo).SetValue(incorrect);
@@ -325,47 +327,51 @@ namespace EQuiz.Controllers
                                 ws.Cell(x, 1).SetValue(ques.StudentId);
                                 ws.Cell(x, 2).SetValue(ques.gainScore);
 
-                                List<string> lstIncorrectTags = new List<string>();
-                                foreach (var tag in ques.incorrectTagsDNDBuckets)
-                                {
-                                    var bucketNo = tag.bucketNumber;
-                                    var randomizedSequenceId = tag.randomizedSequenceId;
 
-                                    if (bucketNo == 1)
+                                var allItems = ques.firstHeaderItems.Select(x => new DNDHeaderItem { SequenceId = x.sequenceId, Name = x.name })
+                                    .Concat(ques.secondHeaderItems?.Select(x => new DNDHeaderItem { SequenceId = x.sequenceId, Name = x.name }) ?? Enumerable.Empty<DNDHeaderItem>())
+                                    .Concat(ques.thirdHeaderItems?.Select(x => new DNDHeaderItem { SequenceId = x.sequenceId, Name = x.name }) ?? Enumerable.Empty<DNDHeaderItem>())
+                                    .Concat(ques.fourthHeaderItems?.Select(x => new DNDHeaderItem { SequenceId = x.sequenceId, Name = x.name }) ?? Enumerable.Empty<DNDHeaderItem>())
+                                    .Concat(ques.incorrectHeaderItems?.Select(x => new DNDHeaderItem { SequenceId = x.sequenceId, Name = x.name }) ?? Enumerable.Empty<DNDHeaderItem>());
+
+                                List<string> lstIncorrectTags = new List<string>();
+                                foreach (var tag in ques.incorrectTagsDNDBuckets ?? Enumerable.Empty<incorrectTagsDNDBucket>())
+                                {
+                                    var bucketNo = tag.bucketNumber.GetValueOrDefault();
+                                    var randomizedSequenceId = tag.randomizedSequenceId;
+                                    var headerItem = allItems.Where(x => x.SequenceId == randomizedSequenceId).FirstOrDefault();
+
+                                    if (bucketNo == DNDBucketSerial.First)
                                     {
-                                        var headerItem = ques.firstHeaderItems.Where(x => x.sequenceId == randomizedSequenceId).FirstOrDefault();
                                         if (headerItem != null)
                                         {
-                                            lstIncorrectTags.Add(headerItem.name + "(first)");
+                                            lstIncorrectTags.Add(headerItem.Name + "(first)");
                                         }
                                     }
-                                    else if (bucketNo == 2)
+                                    else if (bucketNo == DNDBucketSerial.Second)
                                     {
-                                        var headerItem = ques.secondHeaderItems.Where(x => x.sequenceId == randomizedSequenceId).FirstOrDefault();
                                         if (headerItem != null)
                                         {
-                                            lstIncorrectTags.Add(headerItem.name + "(second)");
+                                            lstIncorrectTags.Add(headerItem.Name + "(second)");
                                         }
                                     }
-                                    else if (bucketNo == 3)
+                                    else if (bucketNo == DNDBucketSerial.Third)
                                     {
-                                        var headerItem = ques.thirdHeaderItems.Where(x => x.sequenceId == randomizedSequenceId).FirstOrDefault();
                                         if (headerItem != null)
                                         {
-                                            lstIncorrectTags.Add(headerItem.name + "(third)");
+                                            lstIncorrectTags.Add(headerItem.Name + "(third)");
                                         }
                                     }
-                                    else if (bucketNo == 4)
+                                    else if (bucketNo == DNDBucketSerial.Fourth)
                                     {
-                                        var headerItem = ques.fourthHeaderItems.Where(x => x.sequenceId == randomizedSequenceId).FirstOrDefault();
                                         if (headerItem != null)
                                         {
-                                            lstIncorrectTags.Add(headerItem.name + "(fourth)");
+                                            lstIncorrectTags.Add(headerItem.Name + "(fourth)");
                                         }
                                     }
                                 }
 
-                                string incorrectTags = string.Join(",", lstIncorrectTags);
+                                string incorrectTags = string.Join(", ", lstIncorrectTags);
                                 ws.Cell(x, 3).SetValue(incorrectTags);
 
                                 x = x + 1;

@@ -47,7 +47,7 @@ namespace EQuiz.Tests
             };
 
             // Act
-            var result = CommonFunctions.CalculateFinalScore(response, userTest);
+            var result = CommonFunctions.CalculateFinalScore(response);
 
             // Assert
             Assert.NotNull(result.questions);
@@ -89,7 +89,7 @@ namespace EQuiz.Tests
             };
 
             // Act
-            var result = CommonFunctions.CalculateFinalScore(response, userTest);
+            var result = CommonFunctions.CalculateFinalScore(response);
 
             // Assert
             Assert.NotNull(result.questions);
@@ -131,7 +131,7 @@ namespace EQuiz.Tests
             };
 
             // Act
-            var result = CommonFunctions.CalculateFinalScore(response, userTest);
+            var result = CommonFunctions.CalculateFinalScore(response);
 
             // Assert
             Assert.NotNull(result.questions);
@@ -173,7 +173,7 @@ namespace EQuiz.Tests
             };
 
             // Act
-            var result = CommonFunctions.CalculateFinalScore(response, userTest);
+            var result = CommonFunctions.CalculateFinalScore(response);
 
             // Assert
             Assert.NotNull(result.questions);

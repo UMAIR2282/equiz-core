@@ -1,8 +1,11 @@
 ﻿using System;
+using System.Text.Json.Serialization;
+
 namespace EQuiz.Objects
 {
     public class ScoreChart
     {
+        private int _precision;
         private ICollection<decimal>? _scoreList;
         private ICollection<int>? _participantNum;
         private IEnumerable<IGrouping<decimal, decimal>>? _participantScoreByOccurence;
@@ -12,11 +15,12 @@ namespace EQuiz.Objects
 
         public ScoreChart(IEnumerable<IGrouping<decimal, decimal>> participantScoreByOccurence)
         {
-
+            _participantScoreByOccurence = participantScoreByOccurence ?? throw new ArgumentNullException(nameof(participantScoreByOccurence));
             var minScore = participantScoreByOccurence.ToList().Min(x => x.Key);
             var maxScore = participantScoreByOccurence.ToList().Max(x => x.Key);
+            _precision = Math.Min(ChartData.GetDecimalNumbersCount(minScore), 2);
 
-            bool isDecimal =ChartData.HasFractionalPart(minScore);
+            bool isDecimal = ChartData.HasFractionalPart(minScore);
 
             if (!isDecimal)
             {
@@ -27,7 +31,6 @@ namespace EQuiz.Objects
                 _scoresRange = ChartData.GenerateValuesBetween(Convert.ToDecimal(minScore), Convert.ToDecimal(maxScore));
             }
 
-            _participantScoreByOccurence = participantScoreByOccurence ?? throw new ArgumentNullException(nameof(participantScoreByOccurence));
         }
 
         public ICollection<object>? Data
@@ -49,15 +52,17 @@ namespace EQuiz.Objects
         {
             get
             {
-                if (_scoresRange.Count > 0)
-                {
+                //if (_scoresRange.Count > 0)
+                //{
+                _labels.Clear();
                     for (int i = 0; i < _scoresRange.Count; i++)
                     {
                         var data = Convert.ToDecimal(_scoresRange[i]);
-                        var count = _participantScoreByOccurence.Where(x => x.Key == data).ToList().Count;
+                        var items = _participantScoreByOccurence?.Where(x => Math.Round(x.Key, _precision) == data)?.ToList();
+                        var count = items?.Count > 0 ? items[0].Count() : 0;
                         _labels.Add(count);
                     }
-                }
+                //}
                 return _labels;
             }
             set
@@ -194,9 +199,10 @@ namespace EQuiz.Objects
 
         public TotalNumOfAttempts(IEnumerable<IGrouping<int, int>> participantNumOfAttemptsByOccurence)
         {
+            _participantNumOfAttemptsByOccurence = participantNumOfAttemptsByOccurence ?? throw new ArgumentNullException(nameof(participantNumOfAttemptsByOccurence));
+
             var minScore = participantNumOfAttemptsByOccurence.ToList().Min(x => x.Key);
             var maxScore = participantNumOfAttemptsByOccurence.ToList().Max(x => x.Key);
-
             bool isDecimal = ChartData.HasFractionalPart(minScore);
 
             if (!isDecimal)
@@ -207,7 +213,6 @@ namespace EQuiz.Objects
             {
                 _attemptsRange = ChartData.GenerateValuesBetween(Convert.ToDecimal(minScore), Convert.ToDecimal(maxScore));
             }
-            _participantNumOfAttemptsByOccurence = participantNumOfAttemptsByOccurence ?? throw new ArgumentNullException(nameof(participantNumOfAttemptsByOccurence));
         }
 
         public ICollection<object>? Data
@@ -231,10 +236,12 @@ namespace EQuiz.Objects
             {
                 if (_attemptsRange.Count > 0)
                 {
+                    _labels.Clear();
                     for (int i = 0; i < _attemptsRange.Count; i++)
                     {
-                        var data = Convert.ToDecimal(_attemptsRange[i]);
-                        var count = _participantNumOfAttemptsByOccurence.Where(x => x.Key == data).ToList().Count;
+                        var data = Convert.ToInt16(_attemptsRange[i]);
+                        var items = _participantNumOfAttemptsByOccurence?.Where(x => x.Key == data)?.ToList();
+                        var count = items?.Count > 0 ? items[0].Count() : 0;
                         _labels.Add(count);
                     }
                 }
@@ -298,17 +305,21 @@ namespace EQuiz.Objects
 
         public static List<object> GenerateValuesBetween(decimal start, decimal end)
         {
+            int precision = 1;
             List<object> values = new List<object>();
-            values.Add(start);
             var count = GetDecimalNumbersCount(start);
+
             // Calculate the step value to generate values between start and end
             decimal step = 0.1m;
             if (count > 1)
             {
+                precision = 2;
                 step = 0.01m;
             }
+            start = Math.Round(start, precision);
+            end = Math.Round(end, precision);
 
-
+            values.Add(start);
             // Iterate through the range of values between start and end
             decimal currentValue = start + step;
             while (currentValue < end)

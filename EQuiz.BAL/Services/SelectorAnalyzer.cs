@@ -27,21 +27,18 @@ namespace EQuiz.BAL.Services
             {
                 _questionResponseList.ToList().ForEach(response =>
                 {
-                    _totalScore += response.score;
-                    _participantsScore.Add(response.score);
-
-                    if (!string.IsNullOrEmpty(response.answer))
-                    {
-                        AddCommonMistake(response.answer);
-                    }
+                    _totalScore += response.gainScore.GetValueOrDefault();
+                    _participantsScore.Add(response.gainScore.GetValueOrDefault());
 
 
                     string? corrAns = string.Empty;
-                    var question = _test.questions.FirstOrDefault(x => x.sequenceId == response.randomizedSequenceId);
-                    if (question != null)
-                    {
-                        corrAns = question.wordItems?.name?[0].ToString().ToLower();
-                    }
+                    //var question = _test.questions.FirstOrDefault(x => x.sequenceId == response.randomizedSequenceId);
+                    //if (question != null)
+                    //{
+                    //    corrAns = question.wordItems?.name?[0].ToString().ToLower();
+                    //}
+
+                    corrAns = response.wordItems?.name?[0].ToString().ToLower();
                     if (!string.IsNullOrEmpty(corrAns) && !string.IsNullOrEmpty(response.answer) && corrAns.Equals(response.answer.ToLower()))
                     {
                         CorrectAnswer++;
@@ -49,6 +46,7 @@ namespace EQuiz.BAL.Services
                     else
                     {
                         WrongAnswer++;
+                        AddCommonMistake(response.answer);
                     }
                 });
             });
@@ -63,14 +61,16 @@ namespace EQuiz.BAL.Services
             _commonMistakes[answer] += 1;
         }
 
-        public SelectorQuestionDto Question()
+        public override SelectorQuestionDto Question()
         {
             return new SelectorQuestionDto
             {
                 Score = this.Score,
-                AverageScore = this.AverageScore,
+                AverageScore = Math.Round(this.AverageScore, 2),
                 CommonMistakes = this.CommonMistakes,
-                SelectorResult = this.SelectorResult
+                SelectorResult = this.SelectorResult,
+                InterfaceTag = this.InterfaceTag,
+                SequenceId = this.SequenceId
             };
         }
     }

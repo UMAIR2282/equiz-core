@@ -1,4 +1,5 @@
 ﻿using EQuiz.BAL.Services;
+using EQuiz.BAL.Utils;
 using EQuiz.Objects;
 using EQuiz.StringHelper;
 using EQuiz.Utility;
@@ -62,7 +63,7 @@ namespace EQuiz.Controllers
                 string userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
 
                 var tests = await _testsService.GetAsyncTestsInfoByUser(userId);
-                if (tests != null && tests.Count > 0)
+                if (tests != null)
                 {
                     List<TestViewModel> testList = new List<TestViewModel>();
                     foreach (var item in tests)
@@ -104,11 +105,13 @@ namespace EQuiz.Controllers
                 string userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
 
                 var test = await _testsService.GetAsyncByToken(token, userId);
+                TestDto testDto = new TestDto();
+                CommonFunctions.MatchAndMap(test, testDto);
                 if (test != null)
                 {
                     return Ok(new TestDetailDto
                     {
-                        test = test,
+                        test = testDto,
                         status_code = Resources.Resources.CMSTestDetailsGetSuccessCode
                     });
                 }
@@ -176,28 +179,28 @@ namespace EQuiz.Controllers
                     _logger.LogInformation("HttpPost cms/test Test Body:: " + test);
                     if (test.questions != null && test.questions.Count > 0)
                     {
-                        //int seqID = 1;
+                        int seqID = 0;
                         foreach (var item in test.questions)
                         {
                             if (string.IsNullOrWhiteSpace(item.Id))
                             {
                                 item.Id = Guid.NewGuid().ToString();
 
-                                //item.sequenceId = seqID++;
+                                item.sequenceId = seqID++;
 
                                 if (item.wordItem != null)
                                 {
-                                    item.wordItem.sequenceId = 1;
+                                    item.wordItem.sequenceId = 0;
                                 }
 
                                 if (item.wordItems != null)
                                 {
-                                    item.wordItems.sequenceId = 1;
+                                    item.wordItems.sequenceId = 0;
                                 }
 
                                 if (item.pairs != null && item.pairs.Count > 0)
                                 {
-                                    int pSeqID = 1;
+                                    int pSeqID = 0;
                                     foreach (var pair in item.pairs)
                                     {
                                         pair.sequenceId = pSeqID++;
@@ -206,12 +209,12 @@ namespace EQuiz.Controllers
 
                                 if (item.sourceItem != null)
                                 {
-                                    item.sourceItem.sequenceId = 1;
+                                    item.sourceItem.sequenceId = 0;
                                 }
 
                                 if (item.targetItems != null && item.targetItems.Count > 0)
                                 {
-                                    int pSeqID = 1;
+                                    int pSeqID = 0;
                                     foreach (var targetItem in item.targetItems)
                                     {
                                         targetItem.sequenceId = pSeqID++;
@@ -220,25 +223,26 @@ namespace EQuiz.Controllers
 
                                 if (item.firstHeader != null)
                                 {
-                                    item.firstHeader.sequenceId = 1;
+                                    item.firstHeader.sequenceId = 0;
                                 }
 
                                 if (item.secondHeader != null)
                                 {
-                                    item.secondHeader.sequenceId = 1;
+                                    item.secondHeader.sequenceId = 0;
                                 }
                                 if (item.thirdHeader != null)
                                 {
-                                    item.thirdHeader.sequenceId = 1;
+                                    item.thirdHeader.sequenceId = 0;
                                 }
                                 if (item.fourthHeader != null)
                                 {
-                                    item.fourthHeader.sequenceId = 1;
+                                    item.fourthHeader.sequenceId = 0;
                                 }
 
+                                int hSeqID = 0;
                                 if (item.firstHeaderItems != null && item.firstHeaderItems.Count > 0)
                                 {
-                                    int hSeqID = 1;
+                                    //int hSeqID = 0;
                                     foreach (var headerItem in item.firstHeaderItems)
                                     {
                                         headerItem.sequenceId = hSeqID++;
@@ -246,7 +250,7 @@ namespace EQuiz.Controllers
                                 }
                                 if (item.secondHeaderItems != null && item.secondHeaderItems.Count > 0)
                                 {
-                                    int hSeqID = 1;
+                                    //int hSeqID = 0;
                                     foreach (var headerItem in item.secondHeaderItems)
                                     {
                                         headerItem.sequenceId = hSeqID++;
@@ -254,7 +258,7 @@ namespace EQuiz.Controllers
                                 }
                                 if (item.thirdHeaderItems != null && item.thirdHeaderItems.Count > 0)
                                 {
-                                    int hSeqID = 1;
+                                    //int hSeqID = 0;
                                     foreach (var headerItem in item.thirdHeaderItems)
                                     {
                                         headerItem.sequenceId = hSeqID++;
@@ -262,7 +266,7 @@ namespace EQuiz.Controllers
                                 }
                                 if (item.fourthHeaderItems != null && item.fourthHeaderItems.Count > 0)
                                 {
-                                    int hSeqID = 1;
+                                    //int hSeqID = 0;
                                     foreach (var headerItem in item.fourthHeaderItems)
                                     {
                                         headerItem.sequenceId = hSeqID++;
@@ -270,7 +274,7 @@ namespace EQuiz.Controllers
                                 }
                                 if (item.incorrectHeaderItems != null && item.incorrectHeaderItems.Count > 0)
                                 {
-                                    int hSeqID = 1;
+                                    //int hSeqID = 0;
                                     foreach (var headerItem in item.incorrectHeaderItems)
                                     {
                                         headerItem.sequenceId = hSeqID++;
@@ -280,7 +284,7 @@ namespace EQuiz.Controllers
                         }
                     }
                     test.UserId = userId;
-                    using (var scope = new TransactionScope())
+                    using (var scope = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
                     {
                         var testID = await _testsService.UpsertTestAsync(test);
 
@@ -324,7 +328,7 @@ namespace EQuiz.Controllers
         {
             try
             {
-                if (test != null && test.token != null)
+                if (!string.IsNullOrWhiteSpace(token) && test != null && test.token != null)
                 {
                     if (test.questions != null && test.questions.Count > 0)
                     {
@@ -351,7 +355,7 @@ namespace EQuiz.Controllers
                     _logger.LogInformation("HttpPut cms/test Test Body:: " + test);
                     test.UserId = userId;
                     test.token = token ?? test.token;
-                    using (var scope = new TransactionScope())
+                    using (var scope = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
                     {
                         var testID = await _testsService.UpsertTestAsync(test);
 
@@ -393,7 +397,7 @@ namespace EQuiz.Controllers
         {
             try
             {
-                if (test != null)
+                if (!string.IsNullOrWhiteSpace(token) && test != null)
                 {
                     var userTestsCount = await _testsService.GetUserTestsCount(token);
                     if (userTestsCount > 0)
@@ -420,7 +424,7 @@ namespace EQuiz.Controllers
                             status_code = Resources.Resources.CMSTestPutFailureCode
                         });
                     }
-                    using (var scope = new TransactionScope())
+                    using (var scope = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
                     {
                         if (newTest != null && newTest.questions != null && newTest.questions.Count > 0)
                         {
@@ -456,10 +460,12 @@ namespace EQuiz.Controllers
         [HttpPost]
         [Route("cms/test/clone/{token}")]
         [Authorize(Roles = "Administrator,Teacher")]
-        public async Task<IActionResult> CloneTest(string token, string testName, string testToken)
+        public async Task<IActionResult> CloneTest(string token, TestCloneDto testCloneDto)
         {
             try
             {
+                string testName = testCloneDto?.testName;
+                string testToken = testCloneDto?.testToken;
                 _logger.LogInformation("HttpPost cms/test/clone token:: " + token + " ::testName:: " + testName + " ::testToken:: " + testToken);
                 string userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
 
@@ -476,7 +482,7 @@ namespace EQuiz.Controllers
                 }
                 if (test != null)
                 {
-                    using (var scope = new TransactionScope())
+                    using (var scope = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
                     {
                         if (test.questions != null && test.questions.Count > 0)
                         {
@@ -525,15 +531,21 @@ namespace EQuiz.Controllers
         [HttpPost]
         [Route("cms/test/batch/clone/{token}")]
         [Authorize(Roles = "Administrator,Teacher")]
-        public async Task<IActionResult> BatchCloneTest(string token, string titleCaption, string yearCaption, string classCaption, string blockCaption, string testTokenPrefix, int copiedTestTokenPrefixPoint)
+        public async Task<IActionResult> BatchCloneTest(string token, TestBatchCloneDto testBatchCloneDto)
         {
             try
             {
+                string titleCaption = testBatchCloneDto?.titleCaption;
+                string yearCaption = testBatchCloneDto?.yearCaption;
+                string classCaption = testBatchCloneDto?.classCaption;
+                string blockCaption = testBatchCloneDto?.blockCaption;
+                string testTokenPrefix = testBatchCloneDto?.testTokenPrefix;
+                int copiedTestTokenPrefixPoint = testBatchCloneDto?.copiedTestTokenPrefixPoint ?? -1;
                 _logger.LogInformation("HttpPost cms/test/batch/clone token:: " + token + " ::titleCaption:: " + titleCaption + " ::yearCaption:: " + yearCaption + " ::classCaption:: " + classCaption + " ::blockCaption:: " + blockCaption + " ::testTokenPrefix:: " + testTokenPrefix + " ::copiedTestTokenPrefixPoint:: " + copiedTestTokenPrefixPoint);
 
                 string userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
 
-                string tokenPrefix = token.Substring(0, testTokenPrefix?.Length ?? 0);
+                string tokenPrefix = token; //token.Substring(0, testTokenPrefix?.Length ?? 0);
                 List<Test> lstTest = await _testsService.GetAsyncBatchCloneTests(tokenPrefix, userId);
 
                 List<string> lstTokens = new List<string>();
@@ -544,7 +556,8 @@ namespace EQuiz.Controllers
                     {
                         var props = Helper.SplitTestName(test.name);
                         var newName = test.name;
-                        var remainingToken = token.Substring(copiedTestTokenPrefixPoint);
+                        // We want to make sure it does work when `argument=copiedTestTokenPrefixPoint` is not supplied
+                        var remainingToken = copiedTestTokenPrefixPoint < 0 ? string.Concat(test.token.Where(char.IsNumber)) : test.token.Substring(copiedTestTokenPrefixPoint);
                         if ((char.IsDigit(remainingToken[remainingToken.Length - 1]) && string.Concat(remainingToken.Where(char.IsNumber)).Length == 3) && (props != null && props.ClassStr != null && props.YearStr != null && props.BlockStr != null) &&
 
                             string.Concat(remainingToken.Where(char.IsNumber)) == string.Concat(props.YearStr.Where(char.IsNumber)) + string.Concat(props.ClassStr.Where(char.IsNumber)) + string.Concat(props.BlockStr.Where(char.IsNumber))
@@ -564,12 +577,12 @@ namespace EQuiz.Controllers
                             }
                         }
                         test.UserId = userId;
-                        test.token = test.token.Replace(tokenPrefix, testTokenPrefix);
+                        test.token = testTokenPrefix + remainingToken; //test.token.Replace(tokenPrefix, testTokenPrefix);
                         test.name = newName;
 
                         var testID = await _testsService.UpsertTestAsync(test);
 
-                        lstTokens.Add(test.token.Replace(tokenPrefix, testTokenPrefix));
+                        lstTokens.Add(testTokenPrefix + remainingToken); // test.token.Replace(tokenPrefix, testTokenPrefix);
 
                         var newtest = await _testsService.GetAsyncByToken(test.token, userId);
 

@@ -1,4 +1,5 @@
 ﻿using EQuiz.Objects;
+using Extensions;
 using Microsoft.Extensions.Logging;
 using System.Linq;
 using System.Net.WebSockets;
@@ -15,7 +16,7 @@ namespace EQuiz.BAL.Utils
         /// <param name="response"></param>
         /// <param name="userTest"></param>
         /// <returns></returns>
-        public static UserTest CalculateFinalScore(UserTest response, UserTest userTest)
+        public static UserTest CalculateFinalScore(UserTest response)
         {
             try
             {
@@ -23,45 +24,46 @@ namespace EQuiz.BAL.Utils
                 foreach (var item in response.questions)
                 {
                     UserTestQuestion userTestQuestion = new UserTestQuestion();
-                    var question = userTest.questions.Where(x => x.sequenceId == item.randomizedSequenceId).FirstOrDefault();
-                    if (question != null)
-                    {
+                    //var question = userTest.questions.Where(x => x.sequenceId == item.randomizedSequenceId).FirstOrDefault();
+                    //if (question != null)
+                    //{
                         item.hasAnswered = true;
                         if (item.interfaceTag == InterfaceTags.Selector)
                         {
-                            userTestQuestion = SelectorScoreCalculation(item, question);
+                            userTestQuestion = SelectorScoreCalculation(item);
                             userTestQuestions.Add(userTestQuestion);
                         }
                         else if (item.interfaceTag == InterfaceTags.Gamification)
                         {
-                            userTestQuestion = GamificationScoreCalculation(item, question);
+                            userTestQuestion = GamificationScoreCalculation(item);
                             userTestQuestions.Add(userTestQuestion);
                         }
                         else if (item.interfaceTag == InterfaceTags.Rhymification)
                         {
-                            userTestQuestion = RhymificationScoreCalculation(item, question);
+                            userTestQuestion = RhymificationScoreCalculation(item);
                             userTestQuestions.Add(userTestQuestion);
                         }
                         else if (item.interfaceTag == InterfaceTags.Doppler)
                         {
-                            userTestQuestion = DopplerScoreCalculation(item, question);
+                            userTestQuestion = DopplerScoreCalculation(item);
                             userTestQuestions.Add(userTestQuestion);
                         }
                         else if (item.interfaceTag == InterfaceTags.Buckets)
                         {
-                            userTestQuestion = BucketsScoreCalculation(item, question);
+                            userTestQuestion = BucketsScoreCalculation(item);
                             userTestQuestions.Add(userTestQuestion);
                         }
-                    }
-                    else
-                    {
-                        item.gainScore = 0;
-                        item.isCorrect = false;
-                    }
+                    //}
+                    //else
+                    //{
+                        //item.gainScore = 0;
+                        //item.isCorrect = false;
+                    //}
                 }
                 if (userTestQuestions != null && userTestQuestions.Count > 0)
                 {
                     response.questions = userTestQuestions;
+                    response.isFinished = true;
                 }
                 return response;
             }
@@ -78,22 +80,22 @@ namespace EQuiz.BAL.Utils
         /// <param name="response"></param>
         /// <param name="userTest"></param>
         /// <returns></returns>
-        public static UserTestQuestion SelectorScoreCalculation(UserTestQuestion item, UserTestQuestion question)
+        public static UserTestQuestion SelectorScoreCalculation(UserTestQuestion item)
         {
             if (!string.IsNullOrWhiteSpace(item.answer))
             {
                 item.totalNoOfAttempts = 1;
             }
-            if (!string.IsNullOrWhiteSpace(question.wordItem.name) && item.answer == question.wordItem.name.ToCharArray()[0].ToString())
+            if (!string.IsNullOrWhiteSpace(item.wordItems.name) && item.answer.ToLower() == item.wordItems.name.ToCharArray()[0].ToString().ToLower())
             {
-                item.gainScore = question.score;
+                item.gainScore = item.score;
                 item.isCorrect = true;
             }
             else
             {
                 item.gainScore = 0;
                 item.isCorrect = false;
-                if (string.IsNullOrWhiteSpace(question.firstWrongAttempt))
+                if (string.IsNullOrWhiteSpace(item.firstWrongAttempt))
                 {
                     item.firstWrongAttempt = item.answer;
                 }
@@ -107,10 +109,10 @@ namespace EQuiz.BAL.Utils
         /// <param name="response"></param>
         /// <param name="userTest"></param>
         /// <returns></returns>
-        public static UserTestQuestion GamificationScoreCalculation(UserTestQuestion item, UserTestQuestion question)
+        public static UserTestQuestion GamificationScoreCalculation(UserTestQuestion item)
         {
             var incorrect = item.attemptedChoices != null && item.attemptedChoices.Count > 0 ? item.attemptedChoices.Count : 0;
-            var sdpia = question.score * (20 / 100);
+            var sdpia = 0.20M;
             decimal score = 0;
             if (string.IsNullOrWhiteSpace(item.answer))
             {
@@ -118,7 +120,7 @@ namespace EQuiz.BAL.Utils
             }
             else
             {
-                score = Math.Max(question.score * (1 - (incorrect * (20 / 100))), 0);
+                score = Math.Max(item.score * (1 - (incorrect * sdpia)), 0);
             }
 
             item.gainScore = score;
@@ -127,11 +129,11 @@ namespace EQuiz.BAL.Utils
                 item.isCorrect = true;
             }
 
-            item.totalNoOfAttempts = !string.IsNullOrWhiteSpace(item.answer) ? item.attemptedChoices.Count + 1 : item.attemptedChoices.Count;
+            item.totalNoOfAttempts = !string.IsNullOrWhiteSpace(item.answer) ? (item.attemptedChoices?.Count ?? 0) + 1 : (item.attemptedChoices?.Count ?? 0);
 
-            if (string.IsNullOrWhiteSpace(question.firstWrongAttempt))
+            if (string.IsNullOrWhiteSpace(item.firstWrongAttempt))
             {
-                item.firstWrongAttempt = item.attemptedChoices.Count > 0 ? item.attemptedChoices.FirstOrDefault().item : "";
+                item.firstWrongAttempt = (item.attemptedChoices?.Count > 0) == true ? item.attemptedChoices.FirstOrDefault().item : "";
             }
             return item;
         }
@@ -142,12 +144,12 @@ namespace EQuiz.BAL.Utils
         /// <param name="response"></param>
         /// <param name="userTest"></param>
         /// <returns></returns>
-        public static UserTestQuestion RhymificationScoreCalculation(UserTestQuestion item, UserTestQuestion question)
+        public static UserTestQuestion RhymificationScoreCalculation(UserTestQuestion item)
         {
             var correctAnsCount = 0;
             foreach (var pair in item.pairs)
             {
-                var quesPair = question.pairs.Where(x => x.sequenceId == pair.sequenceId).FirstOrDefault();
+                var quesPair = item.pairs.Where(x => x.sequenceId == pair.sequenceId).FirstOrDefault();
 
                 var givenanswer = item.answers != null && item.answers.Count > 0 ? item.answers.Where(x => x.randomizedSequenceId == pair.sequenceId).FirstOrDefault() : null;
                 if (givenanswer != null && !string.IsNullOrWhiteSpace(givenanswer.chosenAnswer))
@@ -166,7 +168,7 @@ namespace EQuiz.BAL.Utils
                 else
                 {
                     pair.isCorrect = false;
-                    if (givenanswer != null && string.IsNullOrWhiteSpace(question.firstWrongAttempt) && string.IsNullOrWhiteSpace(item.firstWrongAttempt))
+                    if (givenanswer != null && string.IsNullOrWhiteSpace(item.firstWrongAttempt) && string.IsNullOrWhiteSpace(item.firstWrongAttempt))
                     {
                         item.firstWrongAttempt = GetBool(givenanswer.chosenAnswer.ToLower()).ToString();
                     }
@@ -176,7 +178,7 @@ namespace EQuiz.BAL.Utils
             {
                 item.isCorrect = true;
             }
-            var score = question.score * (correctAnsCount / question.pairs.Count);
+            var score = item.score * (correctAnsCount / item.pairs.Count);
             item.gainScore = score;
             return item;
         }
@@ -187,26 +189,31 @@ namespace EQuiz.BAL.Utils
         /// <param name="response"></param>
         /// <param name="userTest"></param>
         /// <returns></returns>
-        public static UserTestQuestion DopplerScoreCalculation(UserTestQuestion item, UserTestQuestion question)
+        public static UserTestQuestion DopplerScoreCalculation(UserTestQuestion item)
         {
-            var incorrectAttempt = item.incorrectTagsDNDPlain != null && item.incorrectTagsDNDPlain.Count > 0 ? item.incorrectTagsDNDPlain.Count : 0;
-            decimal sdpia = (decimal)Math.Max(1 / (question.targetItems != null && question.targetItems.Count > 0 ? question.targetItems.Count : 0), 0.20);
-            var score = Math.Max(question.score * (1 - (incorrectAttempt * sdpia)), 0);
-            question.gainScore = score;
+            decimal score = 0.0M;
+            if (item.targetTag?.Count > 0)
+            {
+                var incorrectAttempt = item.incorrectTagsDNDPlain != null && item.incorrectTagsDNDPlain.Count > 0 ? item.incorrectTagsDNDPlain.Count : 0;
+                decimal sdpia = Math.Max((decimal) (1 / (item.targetItems != null && item.targetItems.Count > 0 ? item.targetItems.Count : 0.20M)), 0.20M);
+                score = Math.Max(item.score * (1 - (incorrectAttempt * sdpia)), 0);
+            }
+            
+            item.gainScore = score;
             if (score > 0)
             {
                 item.isCorrect = true;
             }
-            if ((item.incorrectTagsDNDPlain != null && item.incorrectTagsDNDPlain.Count > 0) || (question.targetItems != null && question.targetItems.Count > 0))
+            if ((item.incorrectTagsDNDPlain != null && item.incorrectTagsDNDPlain.Count > 0) || (item.targetItems != null && item.targetItems.Count > 0))
             {
-                item.totalNoOfAttempts = question.incorrectTagsDNDPlain.Count + question.targetItems.Count;
+                item.totalNoOfAttempts = (item.incorrectTagsDNDPlain?.Count ?? 0) + (item.targetItems?.Count ?? 0);
             }
 
-            if (string.IsNullOrWhiteSpace(question.firstWrongAttempt) && string.IsNullOrWhiteSpace(item.firstWrongAttempt))
+            if ((item.incorrectTagsDNDPlain?.Count > 0) == true && string.IsNullOrWhiteSpace(item.firstWrongAttempt) && string.IsNullOrWhiteSpace(item.firstWrongAttempt))
             {
                 //logic to get targetItem name on the basis of randomizedSeqId from incorrectTagsDNDPlain Object for firstWrongAttempt
                 var randomizeSequenceId = item.incorrectTagsDNDPlain.FirstOrDefault().randomizedSequenceId;
-                var targetItem = question.targetItems.Where(x => x.sequenceId == randomizeSequenceId).FirstOrDefault();
+                var targetItem = item.targetItems.Where(x => x.sequenceId == randomizeSequenceId).FirstOrDefault();
                 var name = targetItem != null && !string.IsNullOrWhiteSpace(targetItem.name) ? targetItem.name : "";
                 item.firstWrongAttempt = name;
             }
@@ -219,20 +226,23 @@ namespace EQuiz.BAL.Utils
         /// <param name="response"></param>
         /// <param name="userTest"></param>
         /// <returns></returns>
-        public static UserTestQuestion BucketsScoreCalculation(UserTestQuestion item, UserTestQuestion question)
+        public static UserTestQuestion BucketsScoreCalculation(UserTestQuestion item)
         {
             var totalAnswers = (item.firstHeaderItems != null && item.firstHeaderItems.Count > 0 ? item.firstHeaderItems.Count : 0) + (item.secondHeaderItems != null && item.secondHeaderItems.Count > 0 ? item.secondHeaderItems.Count : 0) + (item.thirdHeaderItems != null && item.thirdHeaderItems.Count > 0 ? item.thirdHeaderItems.Count : 0) + (item.fourthHeaderItems != null && item.fourthHeaderItems.Count > 0 ? item.fourthHeaderItems.Count : 0);
-
             var totalAvailableAnswers = totalAnswers + (item.incorrectHeaderItems != null && item.incorrectHeaderItems.Count > 0 ? item.incorrectHeaderItems.Count : 0);
+            var totalCorrectUptilNow = totalAvailableAnswers - (item.unAttemptedTagsDNDBucket != null && item.unAttemptedTagsDNDBucket.Count > 0 ? item.unAttemptedTagsDNDBucket.Count : 0);
 
-            var totalCorrect = totalAnswers + (item.incorrectHeaderItems != null && item.incorrectHeaderItems.Count > 0 ? item.incorrectHeaderItems.Count : 0) - (item.unAttemptedTagsDNDBucket != null && item.unAttemptedTagsDNDBucket.Count > 0 ? item.unAttemptedTagsDNDBucket.Count : 0);
+            decimal Score = 0.0M;
 
-            decimal sdpia = (decimal)Math.Max(1 / totalAvailableAnswers, 0.20);
+            if (totalCorrectUptilNow > 0)
+            {
+                decimal sdpia = Math.Max((decimal) (1 / totalAvailableAnswers), 0.20M);
+                var incorrectAttempts = (item.incorrectTagsDNDBucket != null && item.incorrectTagsDNDBucket.Count > 0 ? item.incorrectTagsDNDBucket.Count : 0);
+                var finalscore = Math.Max(item.score * (1 - (incorrectAttempts * sdpia)), 0);
+                Score = finalscore * ((decimal) totalCorrectUptilNow / totalAnswers);
+            }
 
-            var incorrectAttempts = (item.incorrectTagsDNDBucket != null && item.incorrectTagsDNDBucket.Count > 0 ? item.incorrectTagsDNDBucket.Count : 0);
 
-            var finalscore = Math.Max(question.score * (1 - (incorrectAttempts * sdpia)), 0);
-            var Score = finalscore * (totalCorrect / totalAnswers);
             item.gainScore = Score;
             if (Score > 0)
             {
@@ -249,7 +259,7 @@ namespace EQuiz.BAL.Utils
                 });
                 foreach (var bucket in item.incorrectTagsDNDBucket)
                 {
-                    var attemps = bucketAttemptsCount.Where(x => x.bucketNumber == bucket.bucketNumber).FirstOrDefault().totalAttempts;
+                    var attemps = bucketAttemptsCount.Where(x => x.bucketNumber == bucket.bucketNumber.GetValueOrDefault()).FirstOrDefault().totalAttempts;
                     bucket.totalNoOfAttempts = attemps;
                 }
             }
@@ -276,10 +286,16 @@ namespace EQuiz.BAL.Utils
                 }
                 else if (itemQuestion.interfaceTag == InterfaceTags.Rhymification)
                 {
-                    foreach (var ans in itemQuestion.answers)
+                    var unAnswered = new List<UserAnswer>();
+                    foreach (var ans in itemQuestion.pairs)
                     {
-                        ans.chosenAnswer = pairAnswers.UnAttempted.ToString();
+                        unAnswered.Add(new UserAnswer
+                        {
+                            randomizedSequenceId = ans.sequenceId,
+                            chosenAnswer = pairAnswers.UnAttempted.ToString()
+                        });
                     }
+                    itemQuestion.answers = unAnswered;
                 }
                 else if (itemQuestion.interfaceTag == InterfaceTags.Doppler)
                 {
@@ -359,13 +375,115 @@ namespace EQuiz.BAL.Utils
                         {
                             if (sourceProperty.Name == "interfaceTag")
                             {
-                                destinationProperty.SetValue(destination, sourceProperty.GetValue(source, null).ToString(), null);
+                                destinationProperty.SetValue(destination, ((InterfaceTags) (sourceProperty.GetValue(source, null))).ToDescription(), null);
                             }
                             //var msg = ex.Message;
                         }
                     }
                 }
             }
+        }
+
+        public static Question RemoveAduoClipFromQuestion(Question question)
+        {
+            if (question != null && question.interfaceTag == InterfaceTags.Selector)
+            {
+                if (question.wordItem != null)
+                {
+                    question.wordItem.audioClip = null;
+                }
+
+            }
+            else if (question != null && question.interfaceTag == InterfaceTags.Gamification)
+            {
+                if (question.wordItems != null)
+                {
+                    question.wordItems.audioClip = null;
+                }
+            }
+            else if (question != null && question.interfaceTag == InterfaceTags.Rhymification)
+            {
+                if (question.pairs != null && question.pairs.Count > 0)
+                {
+                    question.pairs.ForEach(s => s.firstAudioClip = null);
+                    question.pairs.ForEach(s => s.secondAudioClip = null);
+                }
+            }
+            else if (question != null && question.interfaceTag == InterfaceTags.Doppler)
+            {
+                if (question.targetItems != null && question.targetItems.Count > 0)
+                {
+                    question.targetItems.ForEach(s => s.audioClip = null);
+                }
+
+                if (question.sourceItem != null)
+                {
+                    question.sourceItem.audioClip = null;
+                }
+            }
+            else if (question != null && question.interfaceTag == InterfaceTags.Buckets)
+            {
+                if (question.firstHeader != null)
+                {
+                    question.firstHeader.audioClip = null;
+                }
+
+                if (question.secondHeader != null)
+                {
+                    question.secondHeader.audioClip = null;
+                }
+
+                if (question.thirdHeader != null)
+                {
+                    question.thirdHeader.audioClip = null;
+                }
+
+                if (question.fourthHeader != null)
+                {
+                    question.fourthHeader.audioClip = null;
+                }
+
+                if (question.firstHeaderItems != null)
+                {
+                    question.firstHeaderItems.ForEach(s => s.audioClip = null);
+                }
+
+                if (question.secondHeaderItems != null)
+                {
+                    question.secondHeaderItems.ForEach(s => s.audioClip = null);
+                }
+
+                if (question.thirdHeaderItems != null)
+                {
+                    question.thirdHeaderItems.ForEach(s => s.audioClip = null);
+                }
+
+                if (question.fourthHeaderItems != null)
+                {
+                    question.fourthHeaderItems.ForEach(s => s.audioClip = null);
+                }
+
+                if (question.incorrectHeaderItems != null)
+                {
+                    question.incorrectHeaderItems.ForEach(s => s.audioClip = null);
+                }
+
+                if (question.secondHeaderItems != null)
+                {
+                    question.secondHeaderItems.ForEach(s => s.audioClip = null);
+                }
+
+                if (question.thirdHeaderItems != null)
+                {
+                    question.thirdHeaderItems.ForEach(s => s.audioClip = null);
+                }
+
+                if (question.fourthHeaderItems != null)
+                {
+                    question.fourthHeaderItems.ForEach(s => s.audioClip = null);
+                }
+            }
+            return question;
         }
 
         public static bool GetBool(string condition)

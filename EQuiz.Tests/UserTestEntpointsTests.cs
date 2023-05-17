@@ -483,7 +483,7 @@ namespace EQuiz.Tests
             _mockUserTestRepository.Setup(s => s.UpsertTestAsync(It.IsAny<UserTest>())).ReturnsAsync(token);
 
             // Act
-            var result = await _controller.UpdateTest(token, root);
+            var result = await _controller.UpdateResponse(token, root);
             //var result = await _controller.UpdateTest(token, userTest);
 
             // Assert
@@ -520,7 +520,7 @@ namespace EQuiz.Tests
             _mockUserTestRepository.Setup(s => s.GetAsyncByToken(token, _userId)).ReturnsAsync((UserTest)null);
 
             // Act
-            var result = await _controller.UpdateTest(token, root);
+            var result = await _controller.UpdateResponse(token, root);
 
             // Assert
             Assert.IsType<OkObjectResult>(result);
@@ -543,7 +543,7 @@ namespace EQuiz.Tests
             Root response = new Root();
 
             // Act
-            var result = await _controller.UpdateTest(token, response);
+            var result = await _controller.UpdateResponse(token, response);
 
             // Assert
             var badRequestResult = Assert.IsType<OkObjectResult>(result);
@@ -565,7 +565,7 @@ namespace EQuiz.Tests
             Root response = null;
 
             // Act
-            var result = await _controller.UpdateTest(token, response);
+            var result = await _controller.UpdateResponse(token, response);
 
             // Assert
             var okObjectResult = Assert.IsType<OkObjectResult>(result);

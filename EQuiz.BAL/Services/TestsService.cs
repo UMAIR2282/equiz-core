@@ -417,8 +417,13 @@ public class TestsService
         {
             UserTest test = new UserTest();
             test = await _userTestRepository.GetAsyncByToken(token, UserId);
+            
             if (test != null && test.Id != null)
             {
+                if (test.questions != null)
+                {
+                    test.questions = test.questions.OrderBy(x => x.randomizedSequenceId).ToList();
+                }
                 List<UserTest> lstTest = new List<UserTest>();
                 lstTest.Add(test);
 

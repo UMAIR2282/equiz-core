@@ -54,10 +54,7 @@ namespace EQuiz.Controllers
                 var QuestionModes = await _QuestionModeService.GetAsync();
                 if (QuestionModes != null)
                 {
-                    return Ok(new
-                    {
-                        QuestionModes
-                    });
+                    return Ok(QuestionModes);
                 }
                 else
                 {
@@ -73,10 +70,11 @@ namespace EQuiz.Controllers
             }
         }
 
-        /*
+        
         [HttpPost]
-        [Route("cms/QuestionMode")]
-        public async Task<IActionResult> CreateQuestionMode(QuestionMode questionMode)
+        [Route("cms/questionmode")]
+        [Authorize(Roles = "Administrator")]
+        public async Task<IActionResult> CreateQuestionMode([FromBody] QuestionMode questionMode)
         {
             try
             {
@@ -88,6 +86,36 @@ namespace EQuiz.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, ex.StackTrace);
             }
         }
-*/
+
+        [HttpGet]
+        [Route("cms/seeddb")]
+        [Authorize(Roles = "Administrator")]
+        public async Task<IActionResult> SeedDatabase()
+        {
+            try
+            {
+                Dictionary<string, string> modes = new Dictionary<string, string>
+                {
+                    ["Gamification"] = "Gamification",
+                    ["Selector"] = "Selector",
+                    ["Buckets"] = "Drag n Drop Bucket",
+                    ["Doppler"] = "Drag n Drop Plain",
+                    ["Rhymification"] = "Rhymification"
+                };
+
+                foreach (KeyValuePair<string, string> entry in modes)
+                {
+                    QuestionMode questionMode = new QuestionMode { name = entry.Key, tag = entry.Value };
+                    await _QuestionModeService.CreateAsync(questionMode);
+                }
+                
+                return Ok(new { });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.StackTrace);
+            }
+        }
+
     }
 }

@@ -4,6 +4,7 @@ using EQuiz.StringHelper;
 using EQuiz.Utility;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.AspNetCore.Mvc;
@@ -85,7 +86,7 @@ namespace EQuiz.Controllers
                     refreshTokenInfo.Expires = DateTime.UtcNow.AddDays(refreshTokenValidityInDays);
                     refreshTokenInfo.IsExpired = false;
                     refreshTokenInfo.Created = DateTime.UtcNow;
-                    refreshTokenInfo.CreatedByIp = HttpContext?.Connection?.RemoteIpAddress?.ToString();
+                    refreshTokenInfo.CreatedByIp = GetRemoteIp(HttpContext);
                     refreshTokenInfo.Revoked = null;
 
                     refreshTokenInfo.IsActive = true;
@@ -127,7 +128,7 @@ namespace EQuiz.Controllers
 
         [HttpPatch]
         [Route("cms/auth/refreshToken")]
-        public async Task<IActionResult> MakeRefreshTokenVoid([FromBody] AuthDto model)
+        public async Task<IActionResult> MakeRefreshTokenVoid([FromBody] AuthRefreshTokenDto model)
         {
             try
             {
@@ -166,7 +167,7 @@ namespace EQuiz.Controllers
                             _refreshToken.IsExpired = true;
                             _refreshToken.IsActive = false;
                             _refreshToken.Revoked = DateTime.UtcNow;
-                            _refreshToken.RevokedByIp = HttpContext?.Connection?.RemoteIpAddress?.ToString();
+                            _refreshToken.RevokedByIp = GetRemoteIp(HttpContext);
                             _refreshToken.Token = null;
                             await _refreshTokenService.UpdateAsync(_refreshToken.Id, _refreshToken);
 
@@ -187,7 +188,7 @@ namespace EQuiz.Controllers
                             _refreshToken.IsExpired = true;
                             _refreshToken.IsActive = false;
                             _refreshToken.Revoked = DateTime.UtcNow;
-                            _refreshToken.RevokedByIp = HttpContext?.Connection?.RemoteIpAddress?.ToString();
+                            _refreshToken.RevokedByIp = GetRemoteIp(HttpContext);
                             _refreshToken.Token = null;
                             await _refreshTokenService.UpdateAsync(_refreshToken.Id, _refreshToken);
 
@@ -216,7 +217,7 @@ namespace EQuiz.Controllers
                         _refreshToken.IsExpired = true;
                         _refreshToken.IsActive = false;
                         _refreshToken.Revoked = DateTime.UtcNow;
-                        _refreshToken.RevokedByIp = HttpContext?.Connection?.RemoteIpAddress?.ToString();
+                        _refreshToken.RevokedByIp = GetRemoteIp(HttpContext);
                         _refreshToken.Token = null;
                         await _refreshTokenService.UpdateAsync(_refreshToken.Id, _refreshToken);
 
@@ -241,7 +242,7 @@ namespace EQuiz.Controllers
 
         [HttpPost]
         [Route("cms/auth/refreshToken")]
-        public async Task<IActionResult> RegenrateTokenUsingRefreshToken([FromBody] AuthDto model)
+        public async Task<IActionResult> RegenrateTokenUsingRefreshToken([FromBody] AuthRefreshTokenDto model)
         {
             try
             {
@@ -275,7 +276,7 @@ namespace EQuiz.Controllers
                 _refreshToken.ReplacedByToken = model.refreshToken;
                 _refreshToken.Expires = DateTime.UtcNow.AddDays(refreshTokenValidityInDays);
                 _refreshToken.IsExpired = false;
-                _refreshToken.CreatedByIp = HttpContext?.Connection?.RemoteIpAddress?.ToString();
+                _refreshToken.CreatedByIp = GetRemoteIp(HttpContext);
 
                 await _refreshTokenService.UpdateAsync(_refreshToken.Id, _refreshToken);
 
@@ -379,7 +380,7 @@ namespace EQuiz.Controllers
                     refreshTokenInfo.Expires = DateTime.UtcNow.AddDays(refreshTokenValidityInDays);
                     refreshTokenInfo.IsExpired = false;
                     refreshTokenInfo.Created = DateTime.UtcNow;
-                    refreshTokenInfo.CreatedByIp = HttpContext?.Connection?.RemoteIpAddress?.ToString();
+                    refreshTokenInfo.CreatedByIp = GetRemoteIp(HttpContext);
                     refreshTokenInfo.Revoked = null;
 
                     refreshTokenInfo.IsActive = true;
@@ -419,7 +420,7 @@ namespace EQuiz.Controllers
 
         [HttpPatch]
         [Route("frontend/auth/refreshToken")]
-        public async Task<IActionResult> MakeFrontendRefreshTokenVoid([FromBody] AuthDto model)
+        public async Task<IActionResult> MakeFrontendRefreshTokenVoid([FromBody] AuthRefreshTokenDto model)
         {
             try
             {
@@ -458,7 +459,7 @@ namespace EQuiz.Controllers
                             _refreshToken.IsExpired = true;
                             _refreshToken.IsActive = false;
                             _refreshToken.Revoked = DateTime.UtcNow;
-                            _refreshToken.RevokedByIp = HttpContext?.Connection?.RemoteIpAddress?.ToString();
+                            _refreshToken.RevokedByIp = GetRemoteIp(HttpContext);
                             _refreshToken.Token = null;
                             await _refreshTokenService.UpdateAsync(_refreshToken.Id, _refreshToken);
 
@@ -479,7 +480,7 @@ namespace EQuiz.Controllers
                             _refreshToken.IsExpired = true;
                             _refreshToken.IsActive = false;
                             _refreshToken.Revoked = DateTime.UtcNow;
-                            _refreshToken.RevokedByIp = HttpContext?.Connection?.RemoteIpAddress?.ToString();
+                            _refreshToken.RevokedByIp = GetRemoteIp(HttpContext);
                             _refreshToken.Token = null;
                             await _refreshTokenService.UpdateAsync(_refreshToken.Id, _refreshToken);
 
@@ -508,7 +509,7 @@ namespace EQuiz.Controllers
                         _refreshToken.IsExpired = true;
                         _refreshToken.IsActive = false;
                         _refreshToken.Revoked = DateTime.UtcNow;
-                        _refreshToken.RevokedByIp = HttpContext?.Connection?.RemoteIpAddress?.ToString();
+                        _refreshToken.RevokedByIp = GetRemoteIp(HttpContext);
                         _refreshToken.Token = null;
                         await _refreshTokenService.UpdateAsync(_refreshToken.Id, _refreshToken);
 
@@ -538,7 +539,7 @@ namespace EQuiz.Controllers
 
         [HttpPost]
         [Route("frontend/auth/refreshToken")]
-        public async Task<IActionResult> RegenrateFrontendTokenUsingRefreshToken([FromBody] AuthDto model)
+        public async Task<IActionResult> RegenrateFrontendTokenUsingRefreshToken([FromBody] AuthRefreshTokenDto model)
         {
             try
             {
@@ -556,11 +557,9 @@ namespace EQuiz.Controllers
                 }
 
                 var userid = _refreshToken.UserId;
-                var user = await _userService.GetAsync(userid);
+                var user = await _participantService.GetAsync(userid);
 
-                var roleName = (Roles)user.RoleId;
-
-                var claims = _JWTValidator.ClaimsToList(user, roleName.ToString());
+                var claims = _JWTValidator.ParticipantClaimsToList(user.Identifier, user.Id, "Participant");
 
                 var newAccessToken = _JWTValidator.CreateToken(claims);
                 var newRefreshToken = _JWTValidator.GenerateRefreshToken();
@@ -571,7 +570,7 @@ namespace EQuiz.Controllers
                 _refreshToken.ReplacedByToken = model.refreshToken;
                 _refreshToken.Expires = DateTime.UtcNow.AddDays(refreshTokenValidityInDays);
                 _refreshToken.IsExpired = false;
-                _refreshToken.CreatedByIp = HttpContext?.Connection?.RemoteIpAddress?.ToString();
+                _refreshToken.CreatedByIp = GetRemoteIp(HttpContext);
 
                 await _refreshTokenService.UpdateAsync(_refreshToken.Id, _refreshToken);
 
@@ -589,5 +588,11 @@ namespace EQuiz.Controllers
             }
         }
         #endregion
+
+        public static string GetRemoteIp(HttpContext context)
+        {
+            var feature = context.Features.Get<IHttpConnectionFeature>();
+            return feature?.RemoteIpAddress?.ToString() ?? context?.Connection?.RemoteIpAddress?.ToString();
+        }
     }
 }

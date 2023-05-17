@@ -28,8 +28,8 @@ namespace EQuiz.BAL.Services
             {
                 _questionResponseList.ToList().ForEach(response =>
                 {
-                    _totalScore += response.score;
-                    _participantsScore.Add(response.score);
+                    _totalScore += response.gainScore.GetValueOrDefault();
+                    _participantsScore.Add(response.gainScore.GetValueOrDefault());
                     _numOfAttemps.Add((response.attemptedChoices?.Count ?? 0) + (!string.IsNullOrEmpty(response.answer) ? 1 : 0));
                     response.attemptedChoices?.ToList().ForEach(choice =>
                     {
@@ -52,15 +52,18 @@ namespace EQuiz.BAL.Services
             });
         }
 
-        public GamificationQuestionDto Question()
+        public override GamificationQuestionDto Question()
         {
             return new GamificationQuestionDto
             {
                 Score = this.Score,
-                AverageScore = this.AverageScore,
+                AverageScore = Math.Round(this.AverageScore, 2),
+                TotalNumOfAttempts = this.TotalNumOfAttempts,
                 CommonMistakes = this.CommonMistakes,
                 ScoreChart = this.ScoreChart,
-                FirstWrongAttempt = this.FirstWrongAttempt
+                FirstWrongAttempt = this.FirstWrongAttempt,
+                InterfaceTag = this.InterfaceTag,
+                SequenceId = this.SequenceId
             };
         }
     }

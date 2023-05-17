@@ -16,7 +16,8 @@ namespace EQuiz.BAL.Services
         private Question? _question;
 
         public Test _test;
-        public int RandomizedSequenceId { get; private set; }
+        public InterfaceTags InterfaceTag { get; private set; }
+        public int SequenceId { get; private set; }
         public decimal Score { get => _question?.score ?? 0.0M; }
 
         public BaseAnalyzer(IEnumerable<UserTestQuestion> questionResponseList, Test test)
@@ -25,8 +26,9 @@ namespace EQuiz.BAL.Services
 
             if (questionResponseList != null && questionResponseList.Count() > 0)
             {
-                RandomizedSequenceId = (int)questionResponseList.First().randomizedSequenceId;
-                _question = test?.questions?.FirstOrDefault(x => x.sequenceId == RandomizedSequenceId);
+                SequenceId = (int)questionResponseList.First().sequenceId;
+                _question = test?.questions?.FirstOrDefault(x => x.sequenceId == SequenceId);
+                InterfaceTag = _question.interfaceTag;
             }
         }
         public virtual async Task Analyze()

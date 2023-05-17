@@ -27,7 +27,8 @@ namespace EQuiz.BAL.Services
             {
                 _questionResponseList.ToList().ForEach(response =>
                 {
-                    var question = _test.questions.FirstOrDefault(x => x.sequenceId == response.randomizedSequenceId);
+                    //var question = _test.questions.FirstOrDefault(x => x.sequenceId == response.randomizedSequenceId);
+                    var question = response;
                     var correctAnsCount = 0;
                     foreach (var pair in response.pairs)
                     {
@@ -44,8 +45,8 @@ namespace EQuiz.BAL.Services
                             AddCommonMistake(quesPair.firstName + "/" + quesPair.secondName + ":" + givenanswer.chosenAnswer.ToLower());
                         }
                     }
-                    _totalScore += response.score;
-                    _participantsScore.Add(response.score);
+                    _totalScore += response.gainScore.GetValueOrDefault();
+                    _participantsScore.Add(response.gainScore.GetValueOrDefault());
                     if (correctAnsCount > 0)
                     {
                         CorrectAnswer++;
@@ -72,13 +73,16 @@ namespace EQuiz.BAL.Services
             return condition.ToLower() == "yes";
         }
 
-        public RhymificationQuestionDto Question()
+        public override RhymificationQuestionDto Question()
         {
             return new RhymificationQuestionDto
             {
-                Score = this.Score,
+
+                Score = Math.Round(this.AverageScore, 2),
                 AverageScore = this.AverageScore,
                 CommonMistakes = this.CommonMistakes,
+                InterfaceTag = this.InterfaceTag,
+                SequenceId = this.SequenceId
             };
         }
     }

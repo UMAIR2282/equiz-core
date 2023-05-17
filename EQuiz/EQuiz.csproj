@@ -47,4 +47,10 @@
 	  </EmbeddedResource>
 	</ItemGroup>
 
+	<ItemGroup>
+	  <None Remove="AudioResources\" />
+	</ItemGroup>
+	<ItemGroup>
+	  <Folder Include="AudioResources\" />
+	</ItemGroup>
 </Project>
