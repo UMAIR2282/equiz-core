@@ -75,6 +75,7 @@ public class TestsService
         {
             foreach (var item in lstTests)
             {
+                var testRootPath = rootPath + "/" + item.Id;
                 if (item.questions != null && item.questions.Count > 0)
                 {
                     foreach (var ques in item.questions)
@@ -83,82 +84,82 @@ public class TestsService
                         {
                             foreach (var pair in ques.pairs)
                             {
-                                pair.firstUrl = rootPath + "/" + ques.Id + "/" + pair.firstFileName;
-                                pair.secondUrl = rootPath + "/" + ques.Id + "/" + pair.secondFileName;
+                                pair.firstUrl = testRootPath + "/" + ques.Id + "/" + pair.firstFileName;
+                                pair.secondUrl = testRootPath + "/" + ques.Id + "/" + pair.secondFileName;
                             }
                         }
                         if (ques.wordItem != null)
                         {
-                            ques.wordItem.url = rootPath + "/" + ques.Id + "/" + ques.wordItem.fileName;
+                            ques.wordItem.url = testRootPath + "/" + ques.Id + "/" + ques.wordItem.fileName;
                         }
 
                         if (ques.wordItems != null)
                         {
-                            ques.wordItems.url = rootPath + "/" + ques.Id + "/" + ques.wordItems.fileName;
+                            ques.wordItems.url = testRootPath + "/" + ques.Id + "/" + ques.wordItems.fileName;
                         }
 
                         if (ques.sourceItem != null)
                         {
-                            ques.sourceItem.url = rootPath + "/" + ques.Id + "/" + ques.sourceItem.fileName;
+                            ques.sourceItem.url = testRootPath + "/" + ques.Id + "/" + ques.sourceItem.fileName;
                         }
 
                         if (ques.targetItems != null && ques.targetItems.Count > 0)
                         {
                             foreach (var target in ques.targetItems)
                             {
-                                target.url = rootPath + "/" + ques.Id + "/" + target.fileName;
+                                target.url = testRootPath + "/" + ques.Id + "/" + target.fileName;
                             }
                         }
 
                         if (ques.firstHeader != null)
                         {
-                            ques.firstHeader.url = rootPath + "/" + ques.Id + "/" + ques.firstHeader.fileName;
+                            ques.firstHeader.url = testRootPath + "/" + ques.Id + "/" + ques.firstHeader.fileName;
                         }
 
                         if (ques.firstHeaderItems != null && ques.firstHeaderItems.Count > 0)
                         {
                             foreach (var head in ques.firstHeaderItems)
                             {
-                                head.url = rootPath + "/" + ques.Id + "/" + head.fileName;
+                                head.url = testRootPath + "/" + ques.Id + "/" + head.fileName;
                             }
                         }
 
                         if (ques.secondHeader != null)
                         {
-                            ques.secondHeader.url = rootPath + "/" + ques.Id + "/" + ques.secondHeader.fileName;
+                            ques.secondHeader.url = testRootPath + "/" + ques.Id + "/" + ques.secondHeader.fileName;
                         }
 
                         if (ques.secondHeaderItems != null && ques.secondHeaderItems.Count > 0)
                         {
                             foreach (var head in ques.secondHeaderItems)
                             {
-                                head.url = rootPath + "/" + ques.Id + "/" + head.fileName;
+                                head.url = testRootPath + "/" + ques.Id + "/" + head.fileName;
                             }
                         }
 
                         if (ques.thirdHeader != null)
                         {
-                            ques.thirdHeader.url = rootPath + "/" + ques.Id + "/" + ques.thirdHeader.fileName;
+                            ques.thirdHeader.url = testRootPath + "/" + ques.Id + "/" + ques.thirdHeader.fileName;
                         }
 
                         if (ques.thirdHeaderItems != null && ques.thirdHeaderItems.Count > 0)
                         {
                             foreach (var head in ques.thirdHeaderItems)
                             {
-                                head.url = rootPath + "/" + ques.Id + "/" + head.fileName;
+                                head.url = testRootPath + "/" + ques.Id + "/" + head.fileName;
                             }
                         }
 
                         if (ques.fourthHeader != null)
                         {
-                            ques.fourthHeader.url = rootPath + "/" + ques.Id + "/" + ques.fourthHeader.fileName;
+                            ques.fourthHeader.url = testRootPath + "/" + ques.Id + "/" + ques.fourthHeader.fileName;
                         }
 
                         if (ques.fourthHeaderItems != null && ques.fourthHeaderItems.Count > 0)
                         {
                             foreach (var head in ques.fourthHeaderItems)
                             {
-                                head.url = rootPath + "/" + ques.Id + "/" + head.fileName;
+                                head.url = testRootPath + "/" + ques.Id + "/" + head.fileName;
                             }
                         }
 
@@ -166,7 +167,7 @@ public class TestsService
                         {
                             foreach (var head in ques.incorrectHeaderItems)
                             {
-                                head.url = rootPath + "/" + ques.Id + "/" + head.fileName;
+                                head.url = testRootPath + "/" + ques.Id + "/" + head.fileName;
                             }
                         }
                     }
@@ -417,7 +418,7 @@ public class TestsService
         {
             UserTest test = new UserTest();
             test = await _userTestRepository.GetAsyncByToken(token, UserId);
-            
+
             if (test != null && test.Id != null)
             {
                 if (test.questions != null)
@@ -439,7 +440,7 @@ public class TestsService
 
     public List<UserTest> UserTestAudioFilesURL(List<UserTest> lstTests)
     {
-        
+
         var rootPath = ConfigFile.eQuizAPIBase + ConfigFile.AudioRootFolder;
         if (lstTests != null && lstTests.Count > 0)
         {
