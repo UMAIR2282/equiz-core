@@ -411,7 +411,7 @@ namespace EQuiz.Controllers
 
                 return Ok(new UserTestDetailDto
                 {
-                    resultFile = ConfigFile.eQuizAPIBase + ConfigFile.TestResultsFolder + "/" + fileName,
+                    resultFile = Path.Combine(ConfigFile.eQuizAPIBase, ConfigFile.ResourcesRootFolder, ConfigFile.TestResultsFolder, fileName),
                     status_code = Resources.Resources.CMSTestResultGetSuccessCode
                 });
             }
