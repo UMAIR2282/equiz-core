@@ -70,11 +70,12 @@ public class TestsService
 
     public List<Test> AudioFilesURL(List<Test> lstTests)
     {
-        var rootPath = ConfigFile.eQuizAPIBase + ConfigFile.AudioRootFolder;
+        var rootPath = Path.Combine(ConfigFile.eQuizAPIBase, ConfigFile.ResourcesRootFolder, ConfigFile.AudioRootFolder);
         if (lstTests != null && lstTests.Count > 0)
         {
             foreach (var item in lstTests)
             {
+                rootPath = rootPath + "/" + item.Id;
                 if (item.questions != null && item.questions.Count > 0)
                 {
                     foreach (var ques in item.questions)
@@ -440,7 +441,7 @@ public class TestsService
     public List<UserTest> UserTestAudioFilesURL(List<UserTest> lstTests)
     {
         
-        var rootPath = ConfigFile.eQuizAPIBase + ConfigFile.AudioRootFolder;
+        var rootPath = Path.Combine(ConfigFile.eQuizAPIBase, ConfigFile.ResourcesRootFolder, ConfigFile.AudioRootFolder);
         if (lstTests != null && lstTests.Count > 0)
         {
             foreach (var item in lstTests)

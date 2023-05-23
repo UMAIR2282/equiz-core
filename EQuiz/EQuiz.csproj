@@ -8,6 +8,13 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+	  <Compile Remove="AudioResources\**" />
+	  <Content Remove="AudioResources\**" />
+	  <EmbeddedResource Remove="AudioResources\**" />
+	  <None Remove="AudioResources\**" />
+	</ItemGroup>
+
+	<ItemGroup>
 	  <Compile Remove="StringHelper\CommonFunctions.cs" />
 	</ItemGroup>
 
@@ -49,8 +56,5 @@
 
 	<ItemGroup>
 	  <None Remove="AudioResources\" />
-	</ItemGroup>
-	<ItemGroup>
-	  <Folder Include="AudioResources\" />
 	</ItemGroup>
 </Project>

@@ -25,6 +25,7 @@ builder.Services.Configure<DatabaseSettings>(
 
 ConfigFile.eQuizAPIBase = builder.Configuration.GetValue<string>("ProjConfig:eQuizAPI");
 ConfigFile.AudioRootFolder = builder.Configuration.GetValue<string>("ProjConfig:AudioRootFolder");
+ConfigFile.ResourcesRootFolder = builder.Configuration.GetValue<string>("ProjConfig:ResourcesRootFolder");
 ConfigFile.TestResultsFolder = builder.Configuration.GetValue<string>("ProjConfig:TestResultsFolder");
 ConfigFile.AuthEncrptionKey = builder.Configuration.GetValue<string>("ProjConfig:AuthEncrptionKey");
 
@@ -152,24 +153,17 @@ if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("QA"))
 
 }
 
-//app.UseStaticFiles();
-
 //app.UseStaticFiles(new StaticFileOptions
 //{
 //    FileProvider = new PhysicalFileProvider(
-//        Path.Combine(builder.Environment.ContentRootPath, "AudioResources")
-//    // Or some other absolute path. 
-//    )
+//           Path.Combine(builder.Environment.ContentRootPath, "wwwroot")),
+//    RequestPath = "/staticfiles"
 //});
-
-//app.UseStaticFiles(new StaticFileOptions
-//{
-//    FileProvider = new PhysicalFileProvider(
-//           Path.Combinse(builder.Environment.ContentRootPath, "AudioResources")),
-//    RequestPath = "/AudioResources"
-//});
-
-//app.UseHttpsRedirection();
+app.UseStaticFiles(new StaticFileOptions()
+{
+    FileProvider = new PhysicalFileProvider(Path.Combine(Directory.GetCurrentDirectory(), Path.Combine("wwwroot"))),
+    RequestPath = new PathString("/clips")
+});
 
 // Authentication & Authorization
 app.UseAuthentication();
