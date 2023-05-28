@@ -179,105 +179,136 @@ namespace EQuiz.Controllers
                     _logger.LogInformation("HttpPost cms/test Test Body:: " + test);
                     if (test.questions != null && test.questions.Count > 0)
                     {
-                        int seqID = 0;
+                        int seqID = 1;
                         foreach (var item in test.questions)
                         {
                             if (string.IsNullOrWhiteSpace(item.Id))
                             {
                                 item.Id = Guid.NewGuid().ToString();
-
-                                item.sequenceId = seqID++;
+                                if (item.sequenceId == null || item.sequenceId < 1)
+                                {
+                                    item.sequenceId = seqID;
+                                }
+                                seqID = seqID++;
 
                                 if (item.wordItem != null)
                                 {
-                                    item.wordItem.sequenceId = 0;
+                                    item.wordItem.sequenceId = item.wordItem.sequenceId < 1 ? 1 : item.wordItem.sequenceId;
                                 }
 
                                 if (item.wordItems != null)
                                 {
-                                    item.wordItems.sequenceId = 0;
+                                    item.wordItems.sequenceId = item.wordItems.sequenceId < 1 ? 1 : item.wordItems.sequenceId;
                                 }
 
                                 if (item.pairs != null && item.pairs.Count > 0)
                                 {
-                                    int pSeqID = 0;
+                                    int pSeqID = 1;
                                     foreach (var pair in item.pairs)
                                     {
-                                        pair.sequenceId = pSeqID++;
+                                        if (pair.sequenceId < 1)
+                                        {
+                                            pair.sequenceId = pSeqID;
+                                        }
+                                        pSeqID = pSeqID++;
                                     }
                                 }
 
                                 if (item.sourceItem != null)
                                 {
-                                    item.sourceItem.sequenceId = 0;
+                                    item.sourceItem.sequenceId = item.sourceItem.sequenceId < 1 ? 1 : item.sourceItem.sequenceId;
                                 }
 
                                 if (item.targetItems != null && item.targetItems.Count > 0)
                                 {
-                                    int pSeqID = 0;
+                                    int tSeqID = 1;
                                     foreach (var targetItem in item.targetItems)
                                     {
-                                        targetItem.sequenceId = pSeqID++;
+                                        if (targetItem.sequenceId < 1)
+                                        {
+                                            targetItem.sequenceId = tSeqID;
+                                        }
+                                        tSeqID = tSeqID++;
                                     }
                                 }
 
                                 if (item.firstHeader != null)
                                 {
-                                    item.firstHeader.sequenceId = 0;
+                                    item.firstHeader.sequenceId = item.firstHeader.sequenceId < 1 ? 1 : item.firstHeader.sequenceId;
                                 }
 
                                 if (item.secondHeader != null)
                                 {
-                                    item.secondHeader.sequenceId = 0;
+                                    item.secondHeader.sequenceId = item.secondHeader.sequenceId < 1 ? 1 : item.secondHeader.sequenceId;
                                 }
                                 if (item.thirdHeader != null)
                                 {
-                                    item.thirdHeader.sequenceId = 0;
+                                    item.thirdHeader.sequenceId = item.thirdHeader.sequenceId < 1 ? 1 : item.thirdHeader.sequenceId;
                                 }
                                 if (item.fourthHeader != null)
                                 {
-                                    item.fourthHeader.sequenceId = 0;
+                                    item.fourthHeader.sequenceId = item.fourthHeader.sequenceId < 1 ? 1 : item.fourthHeader.sequenceId;
                                 }
 
-                                int hSeqID = 0;
+                                int hSeqID = 1;
                                 if (item.firstHeaderItems != null && item.firstHeaderItems.Count > 0)
                                 {
-                                    //int hSeqID = 0;
+                                    hSeqID = 1;
                                     foreach (var headerItem in item.firstHeaderItems)
                                     {
-                                        headerItem.sequenceId = hSeqID++;
+                                        if (headerItem.sequenceId < 1)
+                                        {
+                                            headerItem.sequenceId = hSeqID;
+                                        }
+                                        hSeqID = hSeqID++;
                                     }
                                 }
                                 if (item.secondHeaderItems != null && item.secondHeaderItems.Count > 0)
                                 {
-                                    //int hSeqID = 0;
+                                    hSeqID = 1;
                                     foreach (var headerItem in item.secondHeaderItems)
                                     {
-                                        headerItem.sequenceId = hSeqID++;
+                                        if (headerItem.sequenceId < 1)
+                                        {
+                                            headerItem.sequenceId = hSeqID;
+                                        }
+                                        hSeqID = hSeqID++;
                                     }
                                 }
                                 if (item.thirdHeaderItems != null && item.thirdHeaderItems.Count > 0)
                                 {
-                                    //int hSeqID = 0;
+                                    hSeqID = 1;
                                     foreach (var headerItem in item.thirdHeaderItems)
                                     {
-                                        headerItem.sequenceId = hSeqID++;
+                                        if (headerItem.sequenceId < 1)
+                                        {
+                                            headerItem.sequenceId = hSeqID;
+                                        }
+                                        hSeqID = hSeqID++;
                                     }
                                 }
                                 if (item.fourthHeaderItems != null && item.fourthHeaderItems.Count > 0)
                                 {
-                                    //int hSeqID = 0;
+                                    hSeqID = 1;
                                     foreach (var headerItem in item.fourthHeaderItems)
                                     {
-                                        headerItem.sequenceId = hSeqID++;
+                                        if (headerItem.sequenceId < 1)
+                                        {
+                                            headerItem.sequenceId = hSeqID;
+                                        }
+                                        hSeqID = hSeqID++;
                                     }
                                 }
                                 if (item.incorrectHeaderItems != null && item.incorrectHeaderItems.Count > 0)
                                 {
-                                    //int hSeqID = 0;
+                                    hSeqID = 1;
                                     foreach (var headerItem in item.incorrectHeaderItems)
                                     {
-                                        headerItem.sequenceId = hSeqID++;
+                                        if (headerItem.sequenceId < 1)
+                                        {
+                                            headerItem.sequenceId = hSeqID;
+                                        }
+                                        hSeqID = hSeqID++;
                                     }
                                 }
                             }

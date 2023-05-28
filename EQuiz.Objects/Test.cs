@@ -104,6 +104,14 @@ namespace EQuiz.Objects
         UnAttempted
     }
 
+    [BsonCollection("AudioFiles")]
+    public class AudioFiles
+    {
+        [BsonId]
+        [BsonRepresentation(BsonType.ObjectId)]
+        public string? Id { get; set; }
+        public string? audioClip { get; set; }
+    }
     public class Question
     {
         public string? Id { get; set; }

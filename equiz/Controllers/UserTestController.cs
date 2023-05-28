@@ -318,51 +318,54 @@ namespace EQuiz.Controllers
                 foreach (var item in root.questionResponses)
                 {
                     var question = userTestQuestions.Where(x => x.interfaceTag.ToDescription() == item.interfaceTag && x.sequenceId == item.randomizedSequenceId).FirstOrDefault();
-                    question.randomizedSequenceId = sequence;
-                    sequence++;
-                    question.hasUpdated = true;
+                    if (question != null)
+                    {
+                        question.randomizedSequenceId = sequence;
+                        sequence++;
+                        question.hasUpdated = true;
 
-                    if (item.interfaceTag == InterfaceTags.Selector.ToDescription())
-                    {
-                        question.answer = item.answer;
-                    }
-                    else if (item.interfaceTag == InterfaceTags.Rhymification.ToDescription())
-                    {
-                        question.answers = item.answers;
-                    }
-                    else if (item.interfaceTag == InterfaceTags.Gamification.ToDescription())
-                    {
-                        question.randomizedLetters = item.randomizedLetters;
-                        question.attemptedChoices = item.attemptedChoices;
-                        question.answer = item.answer;
-                    }
-                    else if (item.interfaceTag == InterfaceTags.Doppler.ToDescription())
-                    {
-                        question.unAttemptedTagsDNDPlain = item.unAttemptedTagsDNDPlain;
-                        question.incorrectTagsDNDPlain = item.incorrectTagsDNDPlain;
-
-                        if (item.sourceTags != null)
+                        if (item.interfaceTag == InterfaceTags.Selector.ToDescription())
                         {
-                            List<UserSourceTag> userSourceTags = new List<UserSourceTag>();
-                            userSourceTags.Add(item.sourceTags);
-                            question.sourceTag = userSourceTags;
+                            question.answer = item.answer;
                         }
-
-                        if (item.targetTags != null)
+                        else if (item.interfaceTag == InterfaceTags.Rhymification.ToDescription())
                         {
-                            question.targetTag = item.targetTags;
+                            question.answers = item.answers;
                         }
+                        else if (item.interfaceTag == InterfaceTags.Gamification.ToDescription())
+                        {
+                            question.randomizedLetters = item.randomizedLetters;
+                            question.attemptedChoices = item.attemptedChoices;
+                            question.answer = item.answer;
+                        }
+                        else if (item.interfaceTag == InterfaceTags.Doppler.ToDescription())
+                        {
+                            question.unAttemptedTagsDNDPlain = item.unAttemptedTagsDNDPlain;
+                            question.incorrectTagsDNDPlain = item.incorrectTagsDNDPlain;
 
-                    }
-                    else if (item.interfaceTag == InterfaceTags.Buckets.ToDescription())
-                    {
-                        question.unAttemptedTagsDNDBucket = item.unAttemptedTagsDNDBucket;
-                        question.firstHeaderTags = item.firstHeaderTags;
-                        question.secondHeaderTags = item.secondHeaderTags;
-                        question.thirdHeaderTags = item.thirdHeaderTags;
-                        question.fourthHeaderTags = item.fourthHeaderTags;
-                        question.incorrectTagsDNDBucket = item.incorrectTagsDNDBucket;
+                            if (item.sourceTags != null)
+                            {
+                                List<UserSourceTag> userSourceTags = new List<UserSourceTag>();
+                                userSourceTags.Add(item.sourceTags);
+                                question.sourceTag = userSourceTags;
+                            }
 
+                            if (item.targetTags != null)
+                            {
+                                question.targetTag = item.targetTags;
+                            }
+
+                        }
+                        else if (item.interfaceTag == InterfaceTags.Buckets.ToDescription())
+                        {
+                            question.unAttemptedTagsDNDBucket = item.unAttemptedTagsDNDBucket;
+                            question.firstHeaderTags = item.firstHeaderTags;
+                            question.secondHeaderTags = item.secondHeaderTags;
+                            question.thirdHeaderTags = item.thirdHeaderTags;
+                            question.fourthHeaderTags = item.fourthHeaderTags;
+                            question.incorrectTagsDNDBucket = item.incorrectTagsDNDBucket;
+
+                        }
                     }
 
                 }
@@ -477,7 +480,7 @@ namespace EQuiz.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, ex.StackTrace);
             }
         }
-        
+
         [HttpPut]
         [Route("frontend/response/{token}")]
         [Authorize(Roles = "Participant,Tester")]
