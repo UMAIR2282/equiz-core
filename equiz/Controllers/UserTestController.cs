@@ -218,7 +218,7 @@ namespace EQuiz.Controllers
                     var isRandomizeChoices = usertest.additionalDetails.isRandomizeChoices;
                     if (isRandomizeChoices)
                     {
-                        foreach (var item in unAnsweredQuestions.Where(x => x.interfaceTag == InterfaceTags.Rhymification))
+                        foreach (var item in unAnsweredQuestions?.Where(x => x.interfaceTag == InterfaceTags.Rhymification) ?? new List<UserTestQuestion>())
                         {
                             var respSeqIds = item.answers?.Select(a => a.randomizedSequenceId).ToList() ?? new List<int>();
                             var queSeqIds = item.pairs.Select(p => p.sequenceId).ToList();
@@ -236,38 +236,38 @@ namespace EQuiz.Controllers
 
                         }
 
-                        foreach (var item in unAnsweredQuestions.Where(x => x.interfaceTag == InterfaceTags.Doppler))
+                        foreach (var item in unAnsweredQuestions?.Where(x => x.interfaceTag == InterfaceTags.Doppler) ?? new List<UserTestQuestion>())
                         {
-                            var targetItems = item.targetItems.Select(m => new { Model = m, RandomId = Guid.NewGuid() })
+                            var targetItems = item.targetItems?.Select(m => new { Model = m, RandomId = Guid.NewGuid() })
                                 .OrderByDescending(m => m.RandomId)
                                 .Select(m => m.Model).ToList();
 
                             item.targetItems = targetItems;
                         }
 
-                        foreach (var item in unAnsweredQuestions.Where(x => x.interfaceTag == InterfaceTags.Buckets))
+                        foreach (var item in unAnsweredQuestions?.Where(x => x.interfaceTag == InterfaceTags.Buckets) ?? new List<UserTestQuestion>())
                         {
-                            var firstHeaderItems = item.firstHeaderItems.Select(m => new { Model = m, RandomId = Guid.NewGuid() })
+                            var firstHeaderItems = item.firstHeaderItems?.Select(m => new { Model = m, RandomId = Guid.NewGuid() })
                                 .OrderByDescending(m => m.RandomId)
                                 .Select(m => m.Model).ToList();
                             item.firstHeaderItems = firstHeaderItems;
 
-                            var secondHeaderItems = item.secondHeaderItems.Select(m => new { Model = m, RandomId = Guid.NewGuid() })
+                            var secondHeaderItems = item.secondHeaderItems?.Select(m => new { Model = m, RandomId = Guid.NewGuid() })
                                 .OrderByDescending(m => m.RandomId)
                                 .Select(m => m.Model).ToList();
                             item.secondHeaderItems = secondHeaderItems;
 
-                            var thirdHeaderItems = item.thirdHeaderItems.Select(m => new { Model = m, RandomId = Guid.NewGuid() })
+                            var thirdHeaderItems = item.thirdHeaderItems?.Select(m => new { Model = m, RandomId = Guid.NewGuid() })
                                 .OrderByDescending(m => m.RandomId)
                                 .Select(m => m.Model).ToList();
                             item.thirdHeaderItems = thirdHeaderItems;
 
-                            var fourthHeaderItems = item.fourthHeaderItems.Select(m => new { Model = m, RandomId = Guid.NewGuid() })
+                            var fourthHeaderItems = item.fourthHeaderItems?.Select(m => new { Model = m, RandomId = Guid.NewGuid() })
                                 .OrderByDescending(m => m.RandomId)
                                 .Select(m => m.Model).ToList();
                             item.fourthHeaderItems = fourthHeaderItems;
 
-                            var incorrectHeaderItems = item.incorrectHeaderItems.Select(m => new { Model = m, RandomId = Guid.NewGuid() })
+                            var incorrectHeaderItems = item.incorrectHeaderItems?.Select(m => new { Model = m, RandomId = Guid.NewGuid() })
                                 .OrderByDescending(m => m.RandomId)
                                 .Select(m => m.Model).ToList();
                             item.incorrectHeaderItems = incorrectHeaderItems;

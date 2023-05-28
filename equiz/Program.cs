@@ -153,19 +153,17 @@ if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("QA"))
 
 }
 
-app.UseStaticFiles();
-
 //app.UseStaticFiles(new StaticFileOptions
 //{
-//    FileProvider = new PhysicalFileProvider(Path.Combine(builder.Environment.ContentRootPath, ConfigFile.ResourcesRootFolder, ConfigFile.AudioRootFolder))
+//    FileProvider = new PhysicalFileProvider(
+//           Path.Combine(builder.Environment.ContentRootPath, "wwwroot")),
+//    RequestPath = "/staticfiles"
 //});
-
-//app.UseStaticFiles(new StaticFileOptions
-//{
-//    FileProvider = new PhysicalFileProvider(Path.Combine(builder.Environment.ContentRootPath, ConfigFile.ResourcesRootFolder, ConfigFile.TestResultsFolder))
-//});
-
-//app.UseHttpsRedirection();
+app.UseStaticFiles(new StaticFileOptions()
+{
+    FileProvider = new PhysicalFileProvider(Path.Combine(Directory.GetCurrentDirectory(), Path.Combine("wwwroot"))),
+    RequestPath = new PathString("/clips")
+});
 
 // Authentication & Authorization
 app.UseAuthentication();

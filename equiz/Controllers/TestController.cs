@@ -139,7 +139,7 @@ namespace EQuiz.Controllers
             {
                 string userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
 
-                var test = await _testsService.GetAsyncByToken(token, userId);
+                var test = await _testsService.GetAsyncByToken(token);
                 if (test != null && !string.IsNullOrWhiteSpace(test.Id))
                 {
                     return Ok();
@@ -163,7 +163,7 @@ namespace EQuiz.Controllers
             try
             {
                 string userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
-                var existing = await _testsService.GetAsyncByToken(test?.token, userId);
+                var existing = await _testsService.GetAsyncByToken(test?.token);
                 if (existing?.Id != null)
                 {
                     return Ok(new TestDetailDto
@@ -373,7 +373,7 @@ namespace EQuiz.Controllers
                     }
 
                     string userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
-                    var existing = await _testsService.GetAsyncByToken(test.token, userId);
+                    var existing = await _testsService.GetAsyncByToken(test.token);
                     if (existing == null || existing?.Id == null)
                     {
                         return Ok(new TestDetailDto
@@ -502,7 +502,7 @@ namespace EQuiz.Controllers
 
                 Test test = await _testsService.GetAsyncByToken(token, userId);
 
-                Test existingCloneTest = await _testsService.GetAsyncByToken(testToken, userId);
+                Test existingCloneTest = await _testsService.GetAsyncByToken(testToken);
                 if (existingCloneTest != null && !string.IsNullOrWhiteSpace(existingCloneTest.Id))
                 {
                     return Conflict(new TestsDto
