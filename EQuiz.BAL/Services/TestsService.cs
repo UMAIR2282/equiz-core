@@ -3,6 +3,7 @@ using EQuiz.DAL.Contracts;
 using EQuiz.DAL.Data;
 using EQuiz.DAL.Models;
 using Microsoft.Extensions.Options;
+using System.Security.Cryptography;
 
 namespace EQuiz.BAL.Services;
 
@@ -11,14 +12,16 @@ public class TestsService
     public readonly IRepositoryTest<Test> _repository;
 
     public readonly IRepositoryUserTest<UserTest> _userTestRepository;
+    private readonly AudioFilesService _audioFilesService;
 
     public readonly IRepositoryParticipantTest<ParticipantTestViewModal> _participantTestViewModal;
 
-    public TestsService(IRepositoryTest<Test> repository, IRepositoryUserTest<UserTest> userTestRepository, IRepositoryParticipantTest<ParticipantTestViewModal> participantTestViewModal)
+    public TestsService(IRepositoryTest<Test> repository, IRepositoryUserTest<UserTest> userTestRepository, IRepositoryParticipantTest<ParticipantTestViewModal> participantTestViewModal, AudioFilesService audioFilesService)
     {
         _repository = repository;
         _userTestRepository = userTestRepository;
         _participantTestViewModal = participantTestViewModal;
+        _audioFilesService = audioFilesService;
     }
 
     public async Task<List<Test>> GetAsync()
@@ -270,6 +273,212 @@ public class TestsService
         }
     }
 
+    public async Task UpdateTestQuestionFields(Test test, string token)
+    {
+        try
+        {
+            test.token = token;
+            var data = await _repository.GetMappedTestQuestion(test);
+            
+            if (data != null)
+            {
+                foreach (var item in data.questions)
+                {
+                    var audioFiles = await _audioFilesService.GetAsyncByQuestion(item.Id);
+
+                    if (item.interfaceTag == InterfaceTags.Selector)
+                    {
+                        var currFile = audioFiles.Where(x => x.name == item.wordItem.name && x.fileOrigin == "wordItem").FirstOrDefault();
+                        if (currFile != null && item.wordItem != null && item.wordItem.audioClip != null)
+                        {
+                            currFile.audioClip = item.wordItem.audioClip;
+                            currFile.name = item.wordItem.name;
+                            item.wordItem.audioClip = null;
+                            await _audioFilesService.UpdateAsync(currFile.Id, currFile);
+                        }
+                    }
+                    else if (item.interfaceTag == InterfaceTags.Gamification)
+                    {
+                        var currFile = audioFiles.Where(x => x.name == item.wordItems.name && x.fileOrigin == "wordItems").FirstOrDefault();
+                        if (currFile != null && item.wordItems != null && item.wordItems.audioClip != null)
+                        {
+                            currFile.audioClip = item.wordItems.audioClip;
+                            currFile.name = item.wordItems.name;
+                            item.wordItems.audioClip = null;
+                            await _audioFilesService.UpdateAsync(currFile.Id, currFile);
+                        }
+                    }
+                    else if (item.interfaceTag == InterfaceTags.Rhymification)
+                    {
+                        if (item.pairs != null && item.pairs.Count > 0)
+                        {
+                            foreach (var pair in item.pairs)
+                            {
+                                if (pair != null)
+                                {
+                                    var currFile = audioFiles.Where(x => x.name == pair.firstName && x.fileOrigin == "pairFirstAudioClip").FirstOrDefault();
+                                    if (currFile != null && pair != null && pair.firstAudioClip != null)
+                                    {
+                                        currFile.audioClip = pair.firstAudioClip;
+                                        currFile.name = pair.firstName;
+                                        pair.firstAudioClip = null;
+                                        await _audioFilesService.UpdateAsync(currFile.Id, currFile);
+                                    }
+                                    var currSecondFile = audioFiles.Where(x => x.name == pair.secondName && x.fileOrigin == "pairSecondAudioClip").FirstOrDefault();
+                                    if (currFile != null && pair != null && pair.secondAudioClip != null)
+                                    {
+                                        currFile.audioClip = pair.secondAudioClip;
+                                        currFile.name = pair.secondName;
+                                        pair.secondAudioClip = null;
+                                        await _audioFilesService.UpdateAsync(currFile.Id, currFile);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    else if (item.interfaceTag == InterfaceTags.Doppler)
+                    {
+                        var currFile = audioFiles.Where(x => x.name == item.sourceItem.name && x.fileOrigin == "sourceItem").FirstOrDefault();
+                        if (currFile != null && item.sourceItem != null && item.sourceItem.audioClip != null)
+                        {
+                            currFile.audioClip = item.sourceItem.audioClip;
+                            currFile.name = item.sourceItem.name;
+                            item.sourceItem.audioClip = null;
+                            await _audioFilesService.UpdateAsync(currFile.Id, currFile);
+                        }
+                        if (item.targetItems != null && item.targetItems.Count > 0)
+                        {
+                            foreach (var targetItem in item.targetItems)
+                            {
+                                var currTargetFile = audioFiles.Where(x => x.name == targetItem.name && x.fileOrigin == "targetItems").FirstOrDefault();
+                                if (currTargetFile != null && targetItem != null && targetItem.audioClip != null)
+                                {
+                                    currTargetFile.audioClip = targetItem.audioClip;
+                                    currTargetFile.name = targetItem.name;
+                                    targetItem.audioClip = null;
+                                    await _audioFilesService.UpdateAsync(currTargetFile.Id, currFile);
+                                }
+                            }
+                        }
+                    }
+                    else if (item.interfaceTag == InterfaceTags.Buckets)
+                    {
+                        var firstHeader = audioFiles.Where(x => x.name == item.firstHeader.name && x.fileOrigin == "firstHeader").FirstOrDefault();
+                        if (firstHeader != null && item.firstHeader != null && item.firstHeader.audioClip != null)
+                        {
+                            firstHeader.audioClip = item.firstHeader.audioClip;
+                            firstHeader.name = item.firstHeader.name;
+                            item.firstHeader.audioClip = null;
+                            await _audioFilesService.UpdateAsync(firstHeader.Id, firstHeader);
+                        }
+                        var secondHeader = audioFiles.Where(x => x.name == item.secondHeader.name && x.fileOrigin == "secondHeader").FirstOrDefault();
+                        if (secondHeader != null && item.secondHeader != null && item.secondHeader.audioClip != null)
+                        {
+                            secondHeader.audioClip = item.secondHeader.audioClip;
+                            secondHeader.name = item.secondHeader.name;
+                            item.secondHeader.audioClip = null;
+                            await _audioFilesService.UpdateAsync(secondHeader.Id, secondHeader);
+                        }
+                        var thirdHeader = audioFiles.Where(x => x.name == item.thirdHeader.name && x.fileOrigin == "thirdHeader").FirstOrDefault();
+                        if (thirdHeader != null && item.thirdHeader != null && item.thirdHeader.audioClip!=null)
+                        {
+                            thirdHeader.audioClip = item.thirdHeader.audioClip;
+                            thirdHeader.name = item.thirdHeader.name;
+                            item.thirdHeader.audioClip = null;
+                            await _audioFilesService.UpdateAsync(thirdHeader.Id, thirdHeader);
+                        }
+                        var fourthHeader = audioFiles.Where(x => x.name == item.fourthHeader.name && x.fileOrigin == "fourthHeader").FirstOrDefault();
+                        if (fourthHeader != null && item.fourthHeader != null && item.fourthHeader.audioClip!=null)
+                        {
+                            fourthHeader.audioClip = item.fourthHeader.audioClip;
+                            fourthHeader.name = item.fourthHeader.name;
+                            item.fourthHeader.audioClip = null;
+                            await _audioFilesService.UpdateAsync(fourthHeader.Id, fourthHeader);
+                        }
+
+                        if (item.firstHeaderItems != null && item.firstHeaderItems.Count > 0)
+                        {
+                            foreach (var headerItem in item.firstHeaderItems)
+                            {
+                                var headerFile = audioFiles.Where(x => x.name == headerItem.name && x.fileOrigin == "firstHeaderItems").FirstOrDefault();
+                                if (headerFile != null && headerItem != null && headerItem.audioClip!=null)
+                                {
+                                    headerFile.audioClip = headerItem.audioClip;
+                                    headerFile.name = headerItem.name;
+                                    headerItem.audioClip = null;
+                                    await _audioFilesService.UpdateAsync(headerFile.Id, headerFile);
+                                }
+                            }
+                        }
+                        if (item.secondHeaderItems != null && item.secondHeaderItems.Count > 0)
+                        {
+                            foreach (var headerItem in item.secondHeaderItems)
+                            {
+                                var headerFile = audioFiles.Where(x => x.name == headerItem.name && x.fileOrigin == "secondHeaderItems").FirstOrDefault();
+                                if (headerFile != null && headerItem != null && headerItem.audioClip != null)
+                                {
+                                    headerFile.audioClip = headerItem.audioClip;
+                                    headerFile.name = headerItem.name;
+                                    headerItem.audioClip = null;
+                                    await _audioFilesService.UpdateAsync(headerFile.Id, headerFile);
+                                }
+                            }
+                        }
+                        if (item.thirdHeaderItems != null && item.thirdHeaderItems.Count > 0)
+                        {
+                            foreach (var headerItem in item.thirdHeaderItems)
+                            {
+                                var headerFile = audioFiles.Where(x => x.name == headerItem.name && x.fileOrigin == "thirdHeaderItems").FirstOrDefault();
+                                if (headerFile != null && headerItem != null && headerItem.audioClip != null)
+                                {
+                                    headerFile.audioClip = headerItem.audioClip;
+                                    headerFile.name = headerItem.name;
+                                    headerItem.audioClip = null;
+                                    await _audioFilesService.UpdateAsync(headerFile.Id, headerFile);
+                                }
+                            }
+                        }
+                        if (item.fourthHeaderItems != null && item.fourthHeaderItems.Count > 0)
+                        {
+                            foreach (var headerItem in item.fourthHeaderItems)
+                            {
+                                var headerFile = audioFiles.Where(x => x.name == headerItem.name && x.fileOrigin == "fourthHeaderItems").FirstOrDefault();
+                                if (headerFile != null && headerItem != null && headerItem.audioClip != null)
+                                {
+                                    headerFile.audioClip = headerItem.audioClip;
+                                    headerFile.name = headerItem.name;
+                                    headerItem.audioClip = null;
+                                    await _audioFilesService.UpdateAsync(headerFile.Id, headerFile);
+                                }
+                            }
+                        }
+                        if (item.incorrectHeaderItems != null && item.incorrectHeaderItems.Count > 0)
+                        {
+                            foreach (var headerItem in item.incorrectHeaderItems)
+                            {
+                                var headerFile = audioFiles.Where(x => x.name == headerItem.name && x.fileOrigin == "incorrectHeaderItems").FirstOrDefault();
+                                if (headerFile != null && headerItem != null && headerItem.audioClip != null)
+                                {
+                                    headerFile.audioClip = headerItem.audioClip;
+                                    headerFile.name = headerItem.name;
+                                    headerItem.audioClip = null;
+                                    await _audioFilesService.UpdateAsync(headerFile.Id, headerFile);
+                                }
+                            }
+                        }
+                    }
+                }
+                await _repository.UpdateAsync(data.Id, data);
+
+            }
+        }
+        catch (Exception)
+        {
+            throw;
+        }
+    }
+
+
     public async Task CreateAsync(Test newTest)
     {
         try
@@ -418,7 +627,7 @@ public class TestsService
         {
             UserTest test = new UserTest();
             test = await _userTestRepository.GetAsyncByToken(token, UserId);
-            
+
             if (test != null && test.Id != null)
             {
                 if (test.questions != null)
@@ -440,7 +649,7 @@ public class TestsService
 
     public List<UserTest> UserTestAudioFilesURL(List<UserTest> lstTests)
     {
-        
+
         var rootPath = Path.Combine(ConfigFile.eQuizAPIBase, ConfigFile.ResourcesRootFolder, ConfigFile.AudioRootFolder);
         if (lstTests != null && lstTests.Count > 0)
         {

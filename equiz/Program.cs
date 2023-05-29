@@ -52,6 +52,10 @@ builder.Services.AddSingleton<TestsService, TestsService>();
 builder.Services.AddSingleton<IRepositoryQuestionMode<QuestionMode>, QuestionModeRepository>();
 builder.Services.AddSingleton<QuestionModesService, QuestionModesService>();
 
+//QuestionModeRepository : 
+builder.Services.AddSingleton<IRepositoryAudioFiles<AudioFiles>, AudioFilesRepository>();
+builder.Services.AddSingleton<AudioFilesService, AudioFilesService>();
+
 //ParticipantTestRepositry
 builder.Services.AddSingleton<IRepositoryParticipantTest<ParticipantTestViewModal>, ParticipantTestRepositry>();
 

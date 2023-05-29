@@ -28,6 +28,7 @@ namespace EQuiz.Tests
         private ParticipantService _participantService;
         private RefreshTokenService _refreshTokenService;
         private AudioFilesProcessor _audioFilesProcessor;
+        private AudioFilesService _audioFilesService;
         private ILogger<ParticipantController> _logger;
 
         private Mock<IRepositoryUserTest<UserTest>> _mockUserTestRepository;
@@ -66,7 +67,7 @@ namespace EQuiz.Tests
             _testsService = new TestsService(_mockTestRepository.Object, _mockUserTestRepository.Object, _mockParticipantTestRepository.Object);
             _httpContextAccessor = new HttpContextAccessor();
             _logger = mockLogger.Object;
-            _audioFilesProcessor = new AudioFilesProcessor(mockHostingEnvironment.Object, mockAudioFilesLogger.Object);
+            _audioFilesProcessor = new AudioFilesProcessor(mockHostingEnvironment.Object, mockAudioFilesLogger.Object, _audioFilesService);
             _formFileMock = new Mock<IFormFile>();
 
             _controller = new ParticipantController(_participantService, _testsService, _logger, mockHostingEnvironment.Object, _audioFilesProcessor);

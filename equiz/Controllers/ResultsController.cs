@@ -109,8 +109,8 @@ namespace EQuiz.Controllers
 
         [HttpGet]
         [Route("cms/test/result/{token}")]
-        [Authorize(Roles = "Tester,Administrator,Teacher")]
-        public async Task<IActionResult> GetTestResult(string token )
+        //[Authorize(Roles = "Tester,Administrator,Teacher")]
+        public async Task<IActionResult> GetTestResult(string token)
         {
             try
             {
@@ -123,11 +123,13 @@ namespace EQuiz.Controllers
                         item.questions = CommonFunctions.QuestionsForceSubmission(item.questions);
                         var testItem = CommonFunctions.CalculateFinalScore(item);
                         testItem.isFinished = true;
+                        testItem.finishedOn = DateTime.UtcNow;
                         await _testsService.UpsertUserTestAsync(testItem);
                     }
                 }
 
                 var lstTestResult = await _testsService.GetAsyncTestResult(token);
+
 
                 if (lstTestResult == null || lstTestResult?.Count <= 0)
                 {
@@ -136,6 +138,23 @@ namespace EQuiz.Controllers
                         message = Resources.Resources.CMSTestResultGetNotFoundMessage,
                         status_code = Resources.Resources.CMSTestResultGetFailureCode
                     });
+                }
+
+                List<ParticipantTestExcelViewModal> lstParticipantTestExcel = new List<ParticipantTestExcelViewModal>();
+                foreach (var item in lstTestResult)
+                {
+                    ParticipantTestExcelViewModal participantTestExcel = new ParticipantTestExcelViewModal();
+                    CommonFunctions.MatchAndMap(item, participantTestExcel);
+
+                    List<ExcelQuestion> excelQuestions = new List<ExcelQuestion>();
+                    foreach (var question in item.questions)
+                    {
+                        ExcelQuestion excelQuestion = new ExcelQuestion();
+                        CommonFunctions.MatchAndMap(item, excelQuestion);
+                        excelQuestions.Add(excelQuestion);
+                    }
+                    participantTestExcel.questions = excelQuestions;
+                    lstParticipantTestExcel.Add(participantTestExcel);
                 }
 
                 var test = lstTestResult.GroupBy(t => new { token = t.token }, (key, g) => g.OrderByDescending(y => y.token).First()).OrderBy(x => x.token).FirstOrDefault();
@@ -185,7 +204,7 @@ namespace EQuiz.Controllers
                         {
                             foreach (var pairItem in ques.pairs.Where(x => x.isCorrect == false))
                             {
-                                participantQuestionScore.incorrectAttempts.Add(pairItem.firstName + "/" + pairItem.secondName + ":" + pairItem.givenAnswered.ToString());
+                                participantQuestionScore.incorrectAttempts.Add(pairItem.firstName + "/" + pairItem.secondName + ":" + (pairItem.givenAnswered != null ? pairItem.givenAnswered.ToString() : ""));
                             }
                         }
 
@@ -219,53 +238,119 @@ namespace EQuiz.Controllers
                 workbook.AddWorksheet(WorksheetTestDetails);
                 var td = workbook.Worksheet(WorksheetTestDetails);
 
+                int collNo = 1;
                 int rowNo = 1;
-
                 if (lstTestResult != null && lstTestResult.Count > 0)
                 {
-                    var testJson = JsonConvert.SerializeObject(lstTestResult.FirstOrDefault());
+                    var resultTest = lstTestResult.FirstOrDefault();
+                    td.Cell(rowNo, 1).SetValue("Token");
+                    td.Cell(rowNo, 2).SetValue(resultTest.token);
+                    rowNo++;
 
-                    var flattenTestJson = JsonHelper.DeserializeAndFlatten(testJson);
+                    td.Cell(rowNo, 1).SetValue("Name");
+                    td.Cell(rowNo, 2).SetValue(resultTest.name);
+                    rowNo = rowNo + 2;
 
-                    if (flattenTestJson != null && flattenTestJson.Count > 0)
+                    td.Cell(rowNo, 1).SetValue("Additional Details:");
+                    rowNo++;
+
+                    td.Cell(rowNo, 1).SetValue("Timer");
+                    td.Cell(rowNo, 2).SetValue(resultTest.additionalDetails.timer != null ? (resultTest.additionalDetails.timer.isEnabled ? "Enabled" : "Disabled") : "Disabled");
+                    rowNo++;
+
+                    td.Cell(rowNo, 1).SetValue("Dead Line");
+                    td.Cell(rowNo, 2).SetValue(resultTest.additionalDetails.deadline != null ? (resultTest.additionalDetails.deadline.isEnabled ? "Enabled" : "Disabled") : "Disabled");
+                    rowNo++;
+
+                    td.Cell(rowNo, 1).SetValue("Randomize Questions");
+                    td.Cell(rowNo, 2).SetValue(resultTest.additionalDetails.isRandomizeQuestions ? "True" : "False");
+                    rowNo++;
+
+                    td.Cell(rowNo, 1).SetValue("Randomize Choices");
+                    td.Cell(rowNo, 2).SetValue(resultTest.additionalDetails.isRandomizeChoices ? "True" : "False");
+                    rowNo++;
+
+                    td.Cell(rowNo, 1).SetValue("Reply Sound Limit");
+                    td.Cell(rowNo, 2).SetValue(resultTest.additionalDetails.replaySoundLimit);
+                    rowNo++;
+
+                    td.Cell(rowNo, 1).SetValue("Unlimited Reply");
+                    td.Cell(rowNo, 2).SetValue(resultTest.additionalDetails.isUnlimitedReplay ? "True" : "False");
+                    rowNo = rowNo + 2;
+
+                    td.Cell(rowNo, 1).SetValue("Questions");
+                    rowNo = rowNo + 2;
+                    foreach (var item in resultTest.questions)
                     {
-                        int colNo = 1;
-                        foreach (var flattenElem in flattenTestJson)
-                        {
-                            if (flattenElem.Key != null)
-                            {
-                                td.Cell(rowNo, colNo).SetValue(flattenElem.Key.ToString());
-                            }
-                            colNo++;
-                        }
+                        td.Cell(rowNo, 1).SetValue("promptEn");
+                        td.Cell(rowNo, 2).SetValue(item.promptEn);
+                        rowNo++;
+
+                        td.Cell(rowNo, 1).SetValue("promptJa");
+                        td.Cell(rowNo, 2).SetValue(item.promptJa);
+                        rowNo++;
+
+                        td.Cell(rowNo, 1).SetValue("Score");
+                        td.Cell(rowNo, 2).SetValue(item.score);
+                        rowNo++;
+
+                        td.Cell(rowNo, 1).SetValue("Interface");
+                        td.Cell(rowNo, 2).SetValue(item.interfaceTag.ToString());
+                        rowNo++;
+
+                        td.Cell(rowNo, 1).SetValue("Answer:");
+                        td.Cell(rowNo, 2).SetValue(item.answer != null ? item.answer.ToString() : "");
+                        rowNo = rowNo + 2;
                     }
 
-                    rowNo = rowNo + 1;
-                    foreach (var item in lstTestResult)
-                    {
+                    //var testJson = JsonConvert.SerializeObject(lstParticipantTestExcel.FirstOrDefault());
 
-                        var json = JsonConvert.SerializeObject(item);
+                    //var flattenTestJson = JsonHelper.DeserializeAndFlatten(testJson);
 
-                        var flattenJson = JsonHelper.DeserializeAndFlatten(json);
+                    //if (flattenTestJson != null && flattenTestJson.Count > 0)
+                    //{
+                    //    int rowNo = 1;
+                    //    foreach (var flattenElem in flattenTestJson)
+                    //    {
+                    //        if (flattenElem.Key != null)
+                    //        {
+                    //            td.Cell(rowNo, collNo).SetValue(flattenElem.Key.ToString().Replace(".", " "));
+                    //            rowNo++;
+                    //        }
 
-                        if (flattenJson != null && flattenJson.Count > 0)
-                        {
-                            int colNo = 1;
-                            foreach (var flattenElem in flattenJson)
-                            {
-                                if (flattenElem.Value != null)
-                                {
-                                    td.Cell(rowNo, colNo).SetValue(flattenElem.Value.ToString());
-                                }
-                                colNo++;
-                            }
-                        }
+                    //    }
+                    //}
 
-                        rowNo = rowNo + 1;
-                    }
+                    //collNo = collNo + 1;
+                    //foreach (var item in lstParticipantTestExcel)
+                    //{
+
+                    //    var json = JsonConvert.SerializeObject(item);
+
+                    //    var flattenJson = JsonHelper.DeserializeAndFlatten(json);
+
+                    //    if (flattenJson != null && flattenJson.Count > 0)
+                    //    {
+                    //        int rowNo = 1;
+                    //        foreach (var flattenElem in flattenJson)
+                    //        {
+                    //            if (flattenElem.Key != null)
+                    //            {
+                    //                if (flattenElem.Value != null)
+                    //                {
+                    //                    td.Cell(rowNo, collNo).SetValue(flattenElem.Value.ToString());
+                    //                }
+                    //                rowNo++;
+                    //            }
+
+                    //        }
+                    //    }
+
+                    //    collNo = collNo + 1;
+                    //}
 
                     td.Columns().AdjustToContents();
-                    td.Row(1).Style.Font.Bold = true;
+                    td.Column(1).Style.Font.Bold = true;
 
 
                     foreach (var item in questionsGroup)
@@ -420,6 +505,7 @@ namespace EQuiz.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, ex.StackTrace);
             }
         }
+
 
         #endregion
     }

@@ -26,6 +26,7 @@ namespace EQuiz.Tests
         private Mock<IRepositoryParticipantTest<ParticipantTestViewModal>> _mockParticipantTestRepository;
 
         private TestsService _testsService;
+        private AudioFilesService _audioFilesService;
         private ILogger<TestController> _logger;
         private Mock<Microsoft.AspNetCore.Hosting.IHostingEnvironment> _mockHostingEnvironment;
         private AudioFilesProcessor _audioFileProcessor;
@@ -53,12 +54,12 @@ namespace EQuiz.Tests
 
             _mockHostingEnvironment.Setup(x => x.ContentRootPath).Returns("testpath");
 
-            _testsService = new TestsService(_mockTestRepository.Object, _mockUserTestRepository.Object, _mockParticipantTestRepository.Object);
+            _testsService = new TestsService(_mockTestRepository.Object, _mockUserTestRepository.Object, _mockParticipantTestRepository.Object, _audioFilesService);
             _logger = mockLogger.Object;
             _httpContextAccessor = new HttpContextAccessor();
 
-            _audioFileProcessor = new AudioFilesProcessor(_mockHostingEnvironment.Object, mockAudioLogger.Object);
-            _testController = new TestController(_testsService, _logger, _mockHostingEnvironment.Object, _audioFileProcessor);
+            _audioFileProcessor = new AudioFilesProcessor(_mockHostingEnvironment.Object, mockAudioLogger.Object, _audioFilesService);
+            _testController = new TestController(_testsService, _logger, _mockHostingEnvironment.Object, _audioFileProcessor, _audioFilesService);
             _testController.ControllerContext.HttpContext = new DefaultHttpContext() { User = principal };
             _httpContextAccessor.HttpContext = new DefaultHttpContext() { User = principal };
         }

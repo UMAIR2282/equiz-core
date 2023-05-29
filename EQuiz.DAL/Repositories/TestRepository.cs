@@ -16,6 +16,7 @@ using System.Reflection;
 using System.Collections;
 using static System.Net.Mime.MediaTypeNames;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
+using System.Security.Cryptography;
 
 namespace EQuiz.DAL.Repositories
 {
@@ -104,6 +105,35 @@ namespace EQuiz.DAL.Repositories
             }
         }
 
+        public async Task<Test> GetMappedTestQuestion(Test test)
+        {
+            try
+            {
+                var filter = Builders<Test>.Filter;
+                var testIdAndQuestionIdFilter = filter.And(
+                      filter.Eq(x => x.token, test.token));
+
+                var latestTestData = _TestsCollection.Find(testIdAndQuestionIdFilter).SingleOrDefault();
+
+                var data = ObjectExtensions.CopyAllTestFieldsTo(latestTestData, test);
+                //var update = Builders<Test>.Update
+                //    .Set(p => p.name, data.name)
+                //    .Set(p => p.additionalDetails, data.additionalDetails)
+                //    .Set(p => p.token, data.token)
+                //    .Set(p => p.UserId, data.UserId)
+                //    .Set(p => p.lastModifiedDate, DateTime.UtcNow)
+                //    .Set(p => p.questions, data.questions);
+
+                //await _TestsCollection.UpdateOneAsync(testIdAndQuestionIdFilter, update);
+                return data;
+            }
+            catch (Exception ex)
+            {
+
+                throw;
+            }
+        }
+
         public async Task UpdateTestQuestion(Test test)
         {
             try
@@ -115,6 +145,7 @@ namespace EQuiz.DAL.Repositories
                 var latestTestData = _TestsCollection.Find(testIdAndQuestionIdFilter).SingleOrDefault();
 
                 var data = ObjectExtensions.CopyAllTestFieldsTo(latestTestData, test);
+
 
                 var update = Builders<Test>.Update
                     .Set(p => p.name, data.name)
@@ -168,7 +199,7 @@ namespace EQuiz.DAL.Repositories
         }
     }
 
-    static class ObjectExtensions
+    public static class ObjectExtensions
     {
         public static Test CopyAllTestFieldsTo(object obj, object src)
         {
@@ -214,7 +245,12 @@ namespace EQuiz.DAL.Repositories
                 {
                     foreach (var item in newQuestions)
                     {
-                        updatedTest?.questions?.Where(x => x.Id == item.Id)?.FirstOrDefault()?.CopyAllFieldsTo(item);
+                        var currQues = updatedTest?.questions?.Where(x => x.interfaceTag == item.interfaceTag && x.sequenceId == item.sequenceId)?.FirstOrDefault();
+                        if (currQues != null)
+                        {
+                            item.Id = currQues.Id;
+                        }
+                        updatedTest?.questions?.Where(x => x.interfaceTag == item.interfaceTag && x.sequenceId == item.sequenceId)?.FirstOrDefault()?.CopyAllFieldsTo(item);
                     }
                 }
                 if (newAdditionalDetails != null)

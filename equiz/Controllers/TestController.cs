@@ -1,5 +1,8 @@
-﻿using EQuiz.BAL.Services;
+﻿using DocumentFormat.OpenXml.Office2016.Excel;
+using DocumentFormat.OpenXml.Spreadsheet;
+using EQuiz.BAL.Services;
 using EQuiz.BAL.Utils;
+using EQuiz.DAL.Repositories;
 using EQuiz.Objects;
 using EQuiz.StringHelper;
 using EQuiz.Utility;
@@ -34,6 +37,7 @@ namespace EQuiz.Controllers
     public class TestController : ControllerBase
     {
         private readonly TestsService _testsService;
+        private readonly AudioFilesService _audioFilesService;
         private readonly ILogger<TestController> _logger;
         [Obsolete]
         private Microsoft.AspNetCore.Hosting.IHostingEnvironment _hostingEnvironment;
@@ -42,13 +46,14 @@ namespace EQuiz.Controllers
         private readonly AudioFilesProcessor _audioFileProcessor;
 
         [Obsolete]
-        public TestController(TestsService testsService, ILogger<TestController> logger, Microsoft.AspNetCore.Hosting.IHostingEnvironment hostingEnvironment, AudioFilesProcessor audioFileProcessor)
+        public TestController(TestsService testsService, ILogger<TestController> logger, Microsoft.AspNetCore.Hosting.IHostingEnvironment hostingEnvironment, AudioFilesProcessor audioFileProcessor, AudioFilesService audioFilesService)
         {
             _testsService = testsService;
             _logger = logger;
             _hostingEnvironment = hostingEnvironment;
             projectRootFolder = hostingEnvironment.ContentRootPath;
             _audioFileProcessor = audioFileProcessor;
+            _audioFilesService = audioFilesService;
         }
 
         #region Test
@@ -317,11 +322,13 @@ namespace EQuiz.Controllers
                     test.UserId = userId;
                     using (var scope = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
                     {
+                        await _audioFileProcessor.AudioFilesToDBAsync(test.questions);
+
                         var testID = await _testsService.UpsertTestAsync(test);
 
                         test = await _testsService.GetAsyncByToken(test.token, userId);
 
-                        string folderPath = Path.Combine(projectRootFolder.ToString(), ConfigFile.AudioRootFolder, testID);
+                        string folderPath = Path.Combine(projectRootFolder.ToString(), ConfigFile.ResourcesRootFolder, ConfigFile.AudioRootFolder, testID);
 
                         _audioFileProcessor.DeleteDirectory(folderPath);
 
@@ -351,6 +358,8 @@ namespace EQuiz.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, ex.StackTrace);
             }
         }
+
+
 
         [HttpPut]
         [Route("cms/test/{token}")]
@@ -388,13 +397,26 @@ namespace EQuiz.Controllers
                     test.token = token ?? test.token;
                     using (var scope = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
                     {
+                        var actualtest = await _testsService.GetAsyncByToken(test.token, userId);
+
+                        List<Question> questionList = new List<Question>();
+                        foreach (var item in test.questions)
+                        {
+                            var question = actualtest.questions.Where(x => x.interfaceTag == item.interfaceTag && x.sequenceId == item.sequenceId).FirstOrDefault();
+                            if (question != null)
+                            {
+                                await _audioFilesService.RemoveAsyncByQuestion(question.Id);
+                            }
+                        }
+
+                        if (test?.questions != null) await _audioFileProcessor.AudioFilesToDBAsync(test.questions);
+
                         var testID = await _testsService.UpsertTestAsync(test);
 
                         test = await _testsService.GetAsyncByToken(test.token, userId);
 
-                        string folderPath = Path.Combine(projectRootFolder.ToString(), ConfigFile.AudioRootFolder, testID);
-
-                        _audioFileProcessor.DeleteDirectory(folderPath);
+                        string folderPath = Path.Combine(projectRootFolder.ToString(), ConfigFile.ResourcesRootFolder, ConfigFile.AudioRootFolder, test.Id);
+                        if (test?.questions != null) _audioFileProcessor.DeleteDirectory(folderPath);
 
                         if (test?.questions != null) _audioFileProcessor.ProccessQuestions(test?.questions, testID);
 
@@ -441,6 +463,7 @@ namespace EQuiz.Controllers
                         });
                     }
                     _logger.LogInformation("HttpPatch cms/test Test Body:: " + test);
+                    //await _testsService.UpdateTestQuestionFields(test, token);
                     await _testsService.UpdateTestQuestion(test, token);
                     string userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
 
@@ -459,7 +482,7 @@ namespace EQuiz.Controllers
                     {
                         if (newTest != null && newTest.questions != null && newTest.questions.Count > 0)
                         {
-                            string folderPath = Path.Combine(projectRootFolder.ToString(), ConfigFile.AudioRootFolder, newTest.Id);
+                            string folderPath = Path.Combine(projectRootFolder.ToString(), ConfigFile.ResourcesRootFolder, ConfigFile.AudioRootFolder, newTest.Id);
 
                             _audioFileProcessor.DeleteDirectory(folderPath);
                         }
@@ -519,7 +542,9 @@ namespace EQuiz.Controllers
                         {
                             foreach (var item in test.questions)
                             {
+                                var oldID = item.Id;
                                 item.Id = Guid.NewGuid().ToString();
+                                await _audioFileProcessor.CloneAudioFilesToDBAsync(item, oldID);
                             }
                         }
                         test.Id = null;
@@ -529,7 +554,7 @@ namespace EQuiz.Controllers
 
                         test = await _testsService.GetAsyncByToken(testToken, userId);
 
-                        string folderPath = Path.Combine(projectRootFolder.ToString(), ConfigFile.AudioRootFolder, testID);
+                        string folderPath = Path.Combine(projectRootFolder.ToString(), ConfigFile.ResourcesRootFolder, ConfigFile.AudioRootFolder, testID);
 
                         _audioFileProcessor.DeleteDirectory(folderPath);
 
@@ -603,7 +628,9 @@ namespace EQuiz.Controllers
                             {
                                 if (string.IsNullOrWhiteSpace(item.Id))
                                 {
+                                    var oldID = item.Id;
                                     item.Id = Guid.NewGuid().ToString();
+                                    await _audioFileProcessor.CloneAudioFilesToDBAsync(item, oldID);
                                 }
                             }
                         }
@@ -617,7 +644,7 @@ namespace EQuiz.Controllers
 
                         var newtest = await _testsService.GetAsyncByToken(test.token, userId);
 
-                        string folderPath = Path.Combine(projectRootFolder.ToString(), ConfigFile.AudioRootFolder, testID);
+                        string folderPath = Path.Combine(projectRootFolder.ToString(), ConfigFile.ResourcesRootFolder, ConfigFile.AudioRootFolder, testID);
 
                         _audioFileProcessor.DeleteDirectory(folderPath);
 
