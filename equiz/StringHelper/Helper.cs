@@ -1,6 +1,7 @@
 ﻿using EQuiz.Objects;
 using Irony.Parsing;
 using Newtonsoft.Json.Linq;
+using System.Globalization;
 using System.Linq;
 using System.Reflection;
 using System.Security.Cryptography;
@@ -100,9 +101,116 @@ namespace EQuiz.StringHelper
             }
         }
 
-        
+        public static string NumberToWords(int number)
+        {
+            if (number == 0)
+                return "zero";
+
+            if (number < 0)
+                return "minus " + NumberToWords(Math.Abs(number));
+
+            string words = "";
+
+            if ((number / 1000000) > 0)
+            {
+                words += NumberToWords(number / 1000000) + " million ";
+                number %= 1000000;
+            }
+
+            if ((number / 1000) > 0)
+            {
+                words += NumberToWords(number / 1000) + " thousand ";
+                number %= 1000;
+            }
+
+            if ((number / 100) > 0)
+            {
+                words += NumberToWords(number / 100) + " hundred ";
+                number %= 100;
+            }
+
+            if (number > 0)
+            {
+                if (words != "")
+                    words += "and ";
+
+                var unitsMap = new[] { "zero", "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth",
+        "eleventh", "twelfth", "thirteenth", "fourteenth", "fifteenth", "sixteenth", "seventeenth", "eighteenth", "nineteenth" };
+                var tensMap = new[] { "zeroth", "tenth", "twentieth", "thirtieth", "fortieth", "fiftieth", "sixtieth", "seventieth", "eightieth", "ninetieth" };
+
+                if (number < 20)
+                    words += unitsMap[number];
+                else
+                {
+                    words += tensMap[number / 10];
+                    if ((number % 10) > 0)
+                        words += "-" + unitsMap[number % 10];
+                }
+            }
+
+            return CapitalizeWords(words);
+        }
+
+        public static string CapitalizeWords(string input)
+        {
+            // Create a TextInfo object for the current culture
+            TextInfo textInfo = CultureInfo.CurrentCulture.TextInfo;
+
+            // Split the input string into words
+            string[] words = input.Split(' ');
+
+            // Capitalize the first letter of each word
+            for (int i = 0; i < words.Length; i++)
+            {
+                words[i] = textInfo.ToTitleCase(words[i]);
+            }
+
+            // Join the words back into a single string
+            string capitalizedString = string.Join(" ", words);
+
+            return capitalizedString;
+        }
     }
 
+    public class NumberToOrdinalWordConverter
+    {
+        private static string[] units = {
+        "zero", "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth",
+        "eleventh", "twelfth", "thirteenth", "fourteenth", "fifteenth", "sixteenth", "seventeenth", "eighteenth", "nineteenth"
+    };
+
+        private static string[] tens = {
+        "zeroth", "tenth", "twentieth", "thirtieth", "fortieth", "fiftieth", "sixtieth", "seventieth", "eightieth", "ninetieth"
+    };
+
+        private static string ConvertUnitsToWords(int number)
+        {
+            if (number < 20)
+            {
+                return units[number];
+            }
+            else
+            {
+                return tens[number / 10] + " " + units[number % 10];
+            }
+        }
+
+        public static string ConvertNumberToOrdinalWord(int number)
+        {
+            if (number == 0)
+            {
+                return units[0];
+            }
+            else if (number < 0)
+            {
+                return "minus " + ConvertNumberToOrdinalWord(Math.Abs(number));
+            }
+            else
+            {
+                return ConvertUnitsToWords(number) + "th";
+            }
+        }
+    }
     public class JsonHelper
     {
         public static Dictionary<string, object> DeserializeAndFlatten(string json)

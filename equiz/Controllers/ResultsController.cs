@@ -109,7 +109,7 @@ namespace EQuiz.Controllers
 
         [HttpGet]
         [Route("cms/test/result/{token}")]
-        //[Authorize(Roles = "Tester,Administrator,Teacher")]
+        [Authorize(Roles = "Tester,Administrator,Teacher")]
         public async Task<IActionResult> GetTestResult(string token)
         {
             try
@@ -257,10 +257,27 @@ namespace EQuiz.Controllers
                     td.Cell(rowNo, 1).SetValue("Timer");
                     td.Cell(rowNo, 2).SetValue(resultTest.additionalDetails.timer != null ? (resultTest.additionalDetails.timer.isEnabled ? "Enabled" : "Disabled") : "Disabled");
                     rowNo++;
+                    if (resultTest.additionalDetails.timer != null && resultTest.additionalDetails.timer.isEnabled)
+                    {
+                        td.Cell(rowNo, 1).SetValue("Timer Minutes");
+                        td.Cell(rowNo, 2).SetValue(resultTest.additionalDetails.timer.minutes);
+                        rowNo++;
+
+                        td.Cell(rowNo, 1).SetValue("Timer Seconds");
+                        td.Cell(rowNo, 2).SetValue(resultTest.additionalDetails.timer.seconds);
+                        rowNo++;
+                    }
 
                     td.Cell(rowNo, 1).SetValue("Dead Line");
                     td.Cell(rowNo, 2).SetValue(resultTest.additionalDetails.deadline != null ? (resultTest.additionalDetails.deadline.isEnabled ? "Enabled" : "Disabled") : "Disabled");
                     rowNo++;
+
+                    if (resultTest.additionalDetails.deadline != null && resultTest.additionalDetails.deadline.isEnabled && resultTest.additionalDetails.deadline.dateTime != null)
+                    {
+                        td.Cell(rowNo, 1).SetValue("Dead Line Date Time");
+                        td.Cell(rowNo, 2).SetValue(resultTest.additionalDetails.deadline.dateTime.Value.ToString("o"));
+                        rowNo++;
+                    }
 
                     td.Cell(rowNo, 1).SetValue("Randomize Questions");
                     td.Cell(rowNo, 2).SetValue(resultTest.additionalDetails.isRandomizeQuestions ? "True" : "False");
@@ -298,9 +315,181 @@ namespace EQuiz.Controllers
                         td.Cell(rowNo, 2).SetValue(item.interfaceTag.ToString());
                         rowNo++;
 
-                        td.Cell(rowNo, 1).SetValue("Answer:");
-                        td.Cell(rowNo, 2).SetValue(item.answer != null ? item.answer.ToString() : "");
-                        rowNo = rowNo + 2;
+                        if (item.interfaceTag == InterfaceTags.Selector || item.interfaceTag == InterfaceTags.Gamification)
+                        {
+                            td.Cell(rowNo, 1).SetValue("Answer:");
+                            td.Cell(rowNo, 2).SetValue(item.answer != null ? item.answer.ToString() : "");
+                            rowNo = rowNo + 2;
+                        }
+                        else if (item.interfaceTag == InterfaceTags.Rhymification)
+                        {
+                            if (item.pairs != null && item.pairs.Count > 0)
+                            {
+
+                                int i = 1;
+                                foreach (var pair in item.pairs)
+                                {
+                                    string number = Helper.NumberToWords(i);
+                                    td.Cell(rowNo, 1).SetValue(number + " Pair:");
+                                    rowNo++;
+                                    td.Cell(rowNo, 1).SetValue("First Name");
+                                    td.Cell(rowNo, 2).SetValue(pair.firstName);
+                                    rowNo++;
+
+                                    td.Cell(rowNo, 1).SetValue("Second Name");
+                                    td.Cell(rowNo, 2).SetValue(pair.secondName);
+                                    rowNo++;
+
+                                    td.Cell(rowNo, 1).SetValue("Rhymed");
+                                    td.Cell(rowNo, 2).SetValue(pair.isRhymed != null && Convert.ToBoolean(pair.isRhymed) ? "True" : "False");
+                                    rowNo++;
+                                    i++;
+                                }
+                            }
+                            rowNo++;
+                        }
+                        else if (item.interfaceTag == InterfaceTags.Doppler)
+                        {
+                            td.Cell(rowNo, 1).SetValue("Source Item Name");
+                            td.Cell(rowNo, 2).SetValue(item.sourceItem.name);
+                            rowNo++;
+                            if (item.targetItems != null && item.targetItems.Count > 0)
+                            {
+                                int i = 1;
+                                foreach (var target in item.targetItems)
+                                {
+                                    string number = Helper.NumberToWords(i);
+                                    td.Cell(rowNo, 1).SetValue(number + " Target Item:");
+                                    rowNo++;
+                                    td.Cell(rowNo, 1).SetValue("Name");
+                                    td.Cell(rowNo, 2).SetValue(target.name);
+                                    rowNo++;
+                                    i++;
+                                }
+                            }
+                            if (item.incorrectTagsDNDPlain != null && item.incorrectTagsDNDPlain.Count > 0)
+                            {
+                                
+                                int i = 1;
+                                foreach (var tag in item.incorrectTagsDNDPlain)
+                                {
+                                    string number = Helper.NumberToWords(i);
+                                    td.Cell(rowNo, 1).SetValue(number + " Incorrect Tags DND Plain:");
+                                    rowNo++;
+                                    td.Cell(rowNo, 1).SetValue("Sequence Id");
+                                    td.Cell(rowNo, 2).SetValue(tag.randomizedSequenceId);
+                                    rowNo++;
+                                    i++;
+                                }
+                            }
+                            rowNo++;
+                        }
+                        else if (item.interfaceTag == InterfaceTags.Buckets)
+                        {
+                            td.Cell(rowNo, 1).SetValue("First Header Name");
+                            td.Cell(rowNo, 2).SetValue(item.firstHeader != null ? item.firstHeader.name : "");
+                            rowNo++;
+
+                            td.Cell(rowNo, 1).SetValue("Second Header Name");
+                            td.Cell(rowNo, 2).SetValue(item.secondHeader != null ? item.secondHeader.name : "");
+                            rowNo++;
+
+                            td.Cell(rowNo, 1).SetValue("Third Header Name");
+                            td.Cell(rowNo, 2).SetValue(item.thirdHeader != null ? item.thirdHeader.name : "");
+                            rowNo++;
+
+                            td.Cell(rowNo, 1).SetValue("Fourth Header Name");
+                            td.Cell(rowNo, 2).SetValue(item.fourthHeader != null ? item.fourthHeader.name : "");
+                            rowNo++;
+
+                            if (item.firstHeaderItems != null && item.firstHeaderItems.Count > 0)
+                            {
+                                int i = 1;
+                                foreach (var header in item.firstHeaderItems)
+                                {
+                                    string number = Helper.NumberToWords(i);
+                                    td.Cell(rowNo, 1).SetValue(number + " First Header Item:");
+                                    rowNo++;
+                                    td.Cell(rowNo, 1).SetValue("Name");
+                                    td.Cell(rowNo, 2).SetValue(header.name);
+                                    rowNo++;
+                                    i++;
+                                }
+                            }
+                            if (item.secondHeaderItems != null && item.secondHeaderItems.Count > 0)
+                            {
+                                int i = 1;
+                                foreach (var header in item.secondHeaderItems)
+                                {
+                                    string number = Helper.NumberToWords(i);
+                                    td.Cell(rowNo, 1).SetValue(number + " Second Header Item:");
+                                    rowNo++;
+                                    td.Cell(rowNo, 1).SetValue("Name");
+                                    td.Cell(rowNo, 2).SetValue(header.name);
+                                    rowNo++;
+                                    i++;
+                                }
+                            }
+                            if (item.thirdHeaderItems != null && item.thirdHeaderItems.Count > 0)
+                            {
+                                int i = 1;
+                                foreach (var header in item.thirdHeaderItems)
+                                {
+                                    string number = Helper.NumberToWords(i);
+                                    td.Cell(rowNo, 1).SetValue(number + " Third Header Item:");
+                                    rowNo++;
+                                    td.Cell(rowNo, 1).SetValue("Name");
+                                    td.Cell(rowNo, 2).SetValue(header.name);
+                                    rowNo++;
+                                    i++;
+                                }
+                            }
+                            if (item.fourthHeaderItems != null && item.fourthHeaderItems.Count > 0)
+                            {
+                                int i = 1;
+                                foreach (var header in item.fourthHeaderItems)
+                                {
+                                    string number = Helper.NumberToWords(i);
+                                    td.Cell(rowNo, 1).SetValue(number + " Fourth Header Item:");
+                                    rowNo++;
+                                    td.Cell(rowNo, 1).SetValue("Name");
+                                    td.Cell(rowNo, 2).SetValue(header.name);
+                                    rowNo++;
+                                    i++;
+                                }
+                            }
+
+                            if (item.unAttemptedTagsDNDBucket != null && item.unAttemptedTagsDNDBucket.Count > 0)
+                            {
+                                int i = 1;
+                                foreach (var tagsDNDBucket in item.unAttemptedTagsDNDBucket)
+                                {
+                                    string number = Helper.NumberToWords(i);
+                                    td.Cell(rowNo, 1).SetValue(number + " Un Attempted Tags DND Bucket:");
+                                    rowNo++;
+                                    td.Cell(rowNo, 1).SetValue("Sequence Id");
+                                    td.Cell(rowNo, 2).SetValue(tagsDNDBucket.randomizedSequenceId);
+                                    rowNo++;
+                                    i++;
+                                }
+                            }
+
+                            if (item.incorrectHeaderItems != null && item.incorrectHeaderItems.Count > 0)
+                            {
+                                int i = 1;
+                                foreach (var headerItem in item.incorrectHeaderItems)
+                                {
+                                    string number = Helper.NumberToWords(i);
+                                    td.Cell(rowNo, 1).SetValue(number + " Incorrect Header Item:");
+                                    rowNo++;
+                                    td.Cell(rowNo, 1).SetValue("Sequence Id");
+                                    td.Cell(rowNo, 2).SetValue(headerItem.name);
+                                    rowNo++;
+                                    i++;
+                                }
+                            }
+                            rowNo++;
+                        }
                     }
 
                     //var testJson = JsonConvert.SerializeObject(lstParticipantTestExcel.FirstOrDefault());

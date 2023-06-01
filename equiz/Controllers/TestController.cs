@@ -463,8 +463,8 @@ namespace EQuiz.Controllers
                         });
                     }
                     _logger.LogInformation("HttpPatch cms/test Test Body:: " + test);
-                    //await _testsService.UpdateTestQuestionFields(test, token);
-                    await _testsService.UpdateTestQuestion(test, token);
+                    await _testsService.UpdateTestQuestionFields(test, token);
+                    //await _testsService.UpdateTestQuestion(test, token);
                     string userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier).Value;
 
                     var newTest = await _testsService.GetAsyncByToken(test.token, userId);
