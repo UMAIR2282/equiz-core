@@ -34,13 +34,13 @@ public class ResultsService
         aggregationService.AggregateOverAllPerformance(lstTest);
         Test testVisualized = await _testsService.GetAsyncByToken(token);
         var testDataVisualization = await aggregationService.AggregateQuestions(testVisualized);
-        var questions = testDataVisualization.QuestionAnalyzers.Select(x => x.Question()).ToList();
+        var questions = testDataVisualization?.QuestionAnalyzers?.Select(x => x.Question())?.ToList();
 
         return new VisualizationResultsDto
         {
-            Submission = testDataVisualization.Submission,
+            Submission = testDataVisualization?.Submission,
             TestName = testVisualized.name,
-            OverallPerformance = testDataVisualization.OverallPerformance,
+            OverallPerformance = testDataVisualization?.OverallPerformance,
             Questions = questions
         };
 

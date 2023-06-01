@@ -21,6 +21,7 @@ namespace EQuiz.Tests
 {
     public class TestEndpointTests
     {
+        private Mock<IRepositoryAudioFiles<AudioFiles>> _mockAudioFilesRepository;
         private Mock<IRepositoryUserTest<UserTest>> _mockUserTestRepository;
         private Mock<IRepositoryTest<Test>> _mockTestRepository;
         private Mock<IRepositoryParticipantTest<ParticipantTestViewModal>> _mockParticipantTestRepository;
@@ -46,6 +47,7 @@ namespace EQuiz.Tests
             var principal = new ClaimsPrincipal(identity);
             var mockLogger = new Mock<ILogger<TestController>>();
             var mockAudioLogger = new Mock<ILogger<AudioFilesProcessor>>();
+            
 
             _mockUserTestRepository = new Mock<IRepositoryUserTest<UserTest>>();
             _mockTestRepository = new Mock<IRepositoryTest<Test>>();
@@ -53,6 +55,9 @@ namespace EQuiz.Tests
             _mockHostingEnvironment = new Mock<Microsoft.AspNetCore.Hosting.IHostingEnvironment>();
 
             _mockHostingEnvironment.Setup(x => x.ContentRootPath).Returns("testpath");
+
+            _mockAudioFilesRepository = new Mock<IRepositoryAudioFiles<AudioFiles>>();
+            _audioFilesService = new AudioFilesService(_mockAudioFilesRepository.Object);
 
             _testsService = new TestsService(_mockTestRepository.Object, _mockUserTestRepository.Object, _mockParticipantTestRepository.Object, _audioFilesService);
             _logger = mockLogger.Object;
@@ -146,6 +151,11 @@ namespace EQuiz.Tests
             }
             // Arrange
             string token = "valid_token";
+
+            var questions = new List<Question> { new Question { Id = "1" } };
+            var additionalDetails = new AdditionalDetails { isRandomizeQuestions = true };
+
+
             var test = new Test
             {
                 name = "Test 1",
@@ -221,8 +231,13 @@ namespace EQuiz.Tests
             }
             // Arrange
             var token = "test_token";
+            ConfigFile.ResourcesRootFolder = "testResultsRootFolderPath";
+            ConfigFile.AudioRootFolder = "testResultsFolderPath";
+            ConfigFile.eQuizAPIBase = "eQuizAPIBasePath";
+
+            //Path.Combine(ConfigFile.eQuizAPIBase, ConfigFile.ResourcesRootFolder, ConfigFile.AudioRootFolder);
             var test = new Test { Id = "test_id" };
-            _mockTestRepository.Setup(x => x.GetAsyncByToken(token, _userId)).ReturnsAsync(test);
+            _mockTestRepository.Setup(x => x.GetAsyncByToken(token)).ReturnsAsync(test);
 
             // Act
             var result = await _testController.CheckTestExists(token);
@@ -409,6 +424,9 @@ namespace EQuiz.Tests
                 InitializeController();
             }
             // Arrange
+            ConfigFile.ResourcesRootFolder = "testResultsRootFolderPath";
+            ConfigFile.AudioRootFolder = "testResultsFolderPath";
+            ConfigFile.eQuizAPIBase = "eQuizAPIBasePath";
             var test = new Test
             {
                 Id = "testId",
@@ -422,6 +440,7 @@ namespace EQuiz.Tests
 
             _mockTestRepository.Setup(x => x.UpsertTestAsync(test)).ReturnsAsync("testId");
             _mockTestRepository.Setup(x => x.GetAsyncByToken("valid_token", _userId)).ReturnsAsync(test);
+            _mockTestRepository.Setup(x => x.GetAsyncByToken("valid_token")).ReturnsAsync(test);
 
             // Act
             var result = await _testController.UpdateTest(test, test.token);
@@ -477,6 +496,10 @@ namespace EQuiz.Tests
                 InitializeController();
             }
             // Arrange
+            //ConfigFile.eQuizAPIBase, ConfigFile.ResourcesRootFolder, ConfigFile.AudioRootFolder
+            ConfigFile.ResourcesRootFolder = "testResultsRootFolderPath";
+            ConfigFile.AudioRootFolder = "testResultsFolderPath";
+            ConfigFile.eQuizAPIBase = "eQuizAPIBasePath";
             var test = new Test
             {
                 Id = "testId",
@@ -490,6 +513,7 @@ namespace EQuiz.Tests
 
             _mockTestRepository.Setup(x => x.UpsertTestAsync(test)).ReturnsAsync("testId");
             _mockTestRepository.Setup(x => x.GetAsyncByToken("testToken", _userId)).ReturnsAsync(test);
+            _mockTestRepository.Setup(x => x.GetAsyncByToken("testToken")).ReturnsAsync(test);
 
             // Act
             var result = await _testController.UpdateTest(test, test.token);
@@ -508,17 +532,24 @@ namespace EQuiz.Tests
             {
                 InitializeController();
             }
+            ConfigFile.ResourcesRootFolder = "testResultsRootFolderPath";
+            ConfigFile.AudioRootFolder = "testResultsFolderPath";
+            ConfigFile.eQuizAPIBase = "eQuizAPIBasePath";
             // Arrange
             var test = new Test { token = "token123", Id = "testId123", questions = new List<Question>() };
             var token = "token123";
 
+            _mockTestRepository.Setup(x => x.UpdateAsync(test.Id, test));
             _mockTestRepository.Setup(x => x.UpdateTestQuestion(test));
-
+            _mockTestRepository.Setup(x => x.GetMappedTestQuestion(test)).ReturnsAsync(test);
+            _mockUserTestRepository.Setup(x => x.GetUserTestsCount(test.token)).ReturnsAsync(0);
+            _mockAudioFilesRepository.Setup(x => x.GetAsyncByQuestion("testId123")).ReturnsAsync(new List<AudioFiles>());
+            
             // Act
             var result = await _testController.UpdateTestFields(test, token);
 
             // Assert
-            _mockTestRepository.Verify(m => m.UpdateTestQuestion(test), Times.Once);
+            _mockTestRepository.Verify(m => m.UpdateAsync(test.Id, test), Times.Once);
         }
 
         [Fact]
@@ -623,16 +654,30 @@ namespace EQuiz.Tests
             string token = "testToken";
             string testName = "testName";
             string testToken = "newTestToken";
-            Test test = new Test()
+            ConfigFile.ResourcesRootFolder = "testResultsRootFolderPath";
+            ConfigFile.TestResultsFolder = "testResultsFolderPath";
+            ConfigFile.eQuizAPIBase = "eQuizAPIBasePath";
+
+
+
+            var questions = new List<Question> {
+                new Question
+                {
+                    sequenceId= 1,
+                    Id="testid",
+                promptEn="English Prompt - Selector",
+                promptJa="English Prompt - Selector",
+                isRequired= true,
+                score= 20,
+                interfaceTag=InterfaceTags.Selector,
+                wordItem=new WordItem{ sequenceId=1, name="calary", fileName="Salary.mp4"}
+            } };
+            Test test = new Test
             {
                 Id = "testId",
                 token = token,
-                name = "testName",
-                questions = new List<Question>()
-            {
-                new Question() { Id = "q1", promptEn = "Question 1" },
-                new Question() { Id = "q2", promptEn = "Question 2" }
-            }
+                name = "Test",
+                questions = questions
             };
             _mockTestRepository.Setup(x => x.GetAsyncByToken(token, _userId)).ReturnsAsync(test);
             _mockTestRepository.Setup(x => x.GetAsyncByToken(testToken, _userId)).ReturnsAsync(null as Test);
@@ -641,6 +686,10 @@ namespace EQuiz.Tests
                 _mockTestRepository.Setup(x => x.GetAsyncByToken(testToken, _userId)).ReturnsAsync(test);
                 return "newTestId";
             });
+
+            //_mockTestRepository.Setup(x => x.UpsertTestAsync(test)).ReturnsAsync(test.Id);
+
+            _mockAudioFilesRepository.Setup(x => x.GetAsyncByQuestion("testid")).ReturnsAsync(new List<AudioFiles>());
 
             TestCloneDto testCloneDto = new TestCloneDto
             {
@@ -669,19 +718,37 @@ namespace EQuiz.Tests
             string token = "testToken";
             string testName = "TestName";
             string testToken = "existingToken";
-
+            ConfigFile.ResourcesRootFolder = "testResultsRootFolderPath";
+            ConfigFile.TestResultsFolder = "testResultsFolderPath";
+            ConfigFile.eQuizAPIBase = "eQuizAPIBasePath";
+            var questions = new List<Question> {
+                new Question
+                {
+                    sequenceId= 1,
+                    Id="testid",
+                promptEn="English Prompt - Selector",
+                promptJa="English Prompt - Selector",
+                isRequired= true,
+                score= 20,
+                interfaceTag=InterfaceTags.Selector,
+                wordItem=new WordItem{ sequenceId=1, name="calary", fileName="Salary.mp4"}
+            } };
             Test test = new Test
             {
                 Id = "testId",
                 token = token,
                 name = "Test",
-                questions = new List<Question>()
+                questions = questions
             };
 
             _mockTestRepository.Setup(x => x.GetAsyncByToken(token, _userId))
                 .ReturnsAsync(test);
-            _mockTestRepository.Setup(x => x.GetAsyncByToken(testToken, _userId))
-                .ReturnsAsync(new Test { Id = "existingId" });
+            _mockTestRepository.Setup(x => x.GetAsyncByToken(testToken))
+                .ReturnsAsync(new Test { Id = "existingId", questions = questions });
+
+            _mockTestRepository.Setup(x => x.UpsertTestAsync(test)).ReturnsAsync(test.Id);
+
+            _mockAudioFilesRepository.Setup(x=>x.GetAsyncByQuestion("testid")).ReturnsAsync(new List<AudioFiles>());
 
             // Act
             TestCloneDto testCloneDto = new TestCloneDto
@@ -838,8 +905,9 @@ namespace EQuiz.Tests
             var result = await _testController.BatchCloneTest(token, testBatchCloneDto);
 
             // Assert
-            var statusCodeResult = Assert.IsType<ObjectResult>(result);
-            Assert.Equal(StatusCodes.Status500InternalServerError, statusCodeResult.StatusCode);
+            var okResult = Assert.IsType<OkObjectResult>(result);
+            var dto = Assert.IsType<TestDetailDto>(okResult.Value);
+            Assert.Equal(Resources.Resources.CMSTestBatchCloneFailureCode, dto.status_code);
         }
 
         [Fact]

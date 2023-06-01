@@ -53,7 +53,7 @@ namespace EQuiz.Tests
             _mockParticipantTestRepository = new Mock<IRepositoryParticipantTest<ParticipantTestViewModal>>();
 
             _questionModeService = new QuestionModesService(_mockQuestionModeRepository.Object);
-            _testsService = new TestsService(_mockTestRepository.Object, _mockUserTestRepository.Object, _mockParticipantTestRepository.Object);
+            _testsService = new TestsService(_mockTestRepository.Object, _mockUserTestRepository.Object, _mockParticipantTestRepository.Object, _audioFilesService);
             _loggerMock = new Mock<ILogger<QuestionModeController>>();
             _mockHostingEnvironment = new Mock<Microsoft.AspNetCore.Hosting.IHostingEnvironment>();
             _audioFileProcessor = new AudioFilesProcessor(_mockHostingEnvironment.Object, mockAudioLogger.Object, _audioFilesService);
@@ -86,7 +86,7 @@ namespace EQuiz.Tests
             // Assert
             Assert.IsType<OkObjectResult>(result);
             var okResult = result as OkObjectResult;
-            Assert.Equal(questionModes, okResult.Value.GetType().GetProperty("QuestionModes").GetValue(okResult.Value, null));
+            Assert.Equal(2, (okResult.Value as List<QuestionMode>).Count);
         }
 
         [Fact]

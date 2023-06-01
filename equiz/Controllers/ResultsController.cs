@@ -83,17 +83,18 @@ namespace EQuiz.Controllers
             }
             if ((response?.Submission?.completed ?? 0) == 0 && (response?.Submission?.inProgress ?? 0) == 0)
             {
-                return Ok(new UserTestDataResponseDto
+                UserTestDataResponseDto result = new UserTestDataResponseDto
                 {
                     data = new UserTestDataDto
                     {
                         token = token,
                         name = response?.TestName ?? string.Empty,
-                        totalNumOfQuestions = response?.Questions.ToList().Count,
+                        totalNumOfQuestions = response?.Questions?.ToList().Count,
                     },
                     status_code = Resources.Resources.CMSVisualizationGetNoResponseSuccessCode,
                     serverDateTime = DateTime.UtcNow
-                });
+                };
+                return Ok(result);
             }
 
             return Ok(new UserTestDataResponseDto
@@ -297,6 +298,7 @@ namespace EQuiz.Controllers
 
                     td.Cell(rowNo, 1).SetValue("Questions");
                     rowNo = rowNo + 2;
+
                     foreach (var item in resultTest.questions)
                     {
                         td.Cell(rowNo, 1).SetValue("promptEn");

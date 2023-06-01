@@ -21,6 +21,7 @@ namespace EQuiz.Tests
                         randomizedSequenceId = 1,
                         interfaceTag = InterfaceTags.Selector,
                         answer = "c",
+                        score = 10,
                         wordItem = new WordItem
                         {
                             name = "correctAnswer"

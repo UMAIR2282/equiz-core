@@ -488,7 +488,7 @@ namespace EQuiz.Controllers
         {
             try
             {
-                if (string.IsNullOrWhiteSpace(token))
+                if (string.IsNullOrWhiteSpace(token) || root == null)
                 {
                     return Ok(new UserTestDetailDto
                     {
@@ -503,6 +503,15 @@ namespace EQuiz.Controllers
                 UserTest usertest = await _testsService.GetUserTestAsyncByToken(token, userId);
 
                 UserTest response = usertest;
+                if (usertest == null)
+                {
+                    return Ok(new UserTestDetailDto
+                    {
+                        serverDateTime = DateTime.UtcNow.ToString("o"),
+                        message = Resources.Resources.FrontendResponsePutFailureMessage,
+                        status_code = Resources.Resources.FrontendResponsePutFailureCode
+                    });
+                }
 
                 List<UserTestQuestion> userTestQuestions = response.questions;
 

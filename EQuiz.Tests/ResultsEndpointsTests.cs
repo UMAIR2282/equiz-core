@@ -30,6 +30,7 @@ namespace EQuiz.Tests
         private Mock<ILogger<ParticipantController>> _loggerMock;
         private Mock<Microsoft.AspNetCore.Hosting.IHostingEnvironment> _mockHostingEnvironment;
         private AudioFilesProcessor _audioFileProcessor;
+        private AudioFilesService _audioFilesService;
 
         private ResultsController _controller;
         private IHttpContextAccessor _httpContextAccessor;
@@ -49,11 +50,11 @@ namespace EQuiz.Tests
             _mockTestRepository = new Mock<IRepositoryTest<Test>>();
             _mockParticipantTestRepository = new Mock<IRepositoryParticipantTest<ParticipantTestViewModal>>();
 
-            _testsService = new TestsService(_mockTestRepository.Object, _mockUserTestRepository.Object, _mockParticipantTestRepository.Object);
+            _testsService = new TestsService(_mockTestRepository.Object, _mockUserTestRepository.Object, _mockParticipantTestRepository.Object, _audioFilesService);
             _loggerMock = new Mock<ILogger<ParticipantController>>();
             _mockHostingEnvironment = new Mock<Microsoft.AspNetCore.Hosting.IHostingEnvironment>();
             _mockHostingEnvironment.Setup(x => x.ContentRootPath).Returns("testpath");
-            _audioFileProcessor = new AudioFilesProcessor(_mockHostingEnvironment.Object, mockAudioLogger.Object);
+            _audioFileProcessor = new AudioFilesProcessor(_mockHostingEnvironment.Object, mockAudioLogger.Object, _audioFilesService);
 
             _httpContextAccessor = new HttpContextAccessor();
             _controller = new ResultsController(
@@ -84,6 +85,28 @@ namespace EQuiz.Tests
             _mockUserTestRepository.Setup(s => s.GetInprogressSubmissionsCount(It.IsAny<string>()))
                             .ReturnsAsync(1);
 
+            var questions = new List<Question> { new Question { sequenceId= 1,
+                promptEn="English Prompt - Selector",
+                promptJa="English Prompt - Selector",
+                isRequired= true,
+                score= 20,
+                interfaceTag=InterfaceTags.Selector,
+                wordItem=new WordItem{ sequenceId=1, name="calary", fileName="Salary.mp4"}
+            } };
+            var additionalDetails = new AdditionalDetails { isRandomizeQuestions = true };
+
+            var test = new Test
+            {
+                name = "Test 1",
+                token = token,
+                lastModifiedDate = DateTime.Now,
+                additionalDetails = additionalDetails,
+                questions = questions
+            };
+
+            _mockTestRepository.Setup(x => x.GetAsyncByToken(token))
+                .ReturnsAsync(test);
+
             // Act
             var result = await _controller.CMSVisualization(token);
 
@@ -108,13 +131,35 @@ namespace EQuiz.Tests
             // Arrange
             var token = "someToken";
             var tests = new List<UserTest>();
+            //tests.Add(new UserTest() {  questions = new List<UserTestQuestion>() });
+
             _mockUserTestRepository.Setup(s => s.GetAsyncAllByToken(It.IsAny<string>()))
                             .ReturnsAsync(tests);
             _mockUserTestRepository.Setup(s => s.GetCompSubmissionsCount(It.IsAny<string>()))
                             .ReturnsAsync(0);
             _mockUserTestRepository.Setup(s => s.GetInprogressSubmissionsCount(It.IsAny<string>()))
                             .ReturnsAsync(0);
+            var questions = new List<Question> { new Question { sequenceId= 1,
+                promptEn="English Prompt - Selector",
+                promptJa="English Prompt - Selector",
+                isRequired= true,
+                score= 20,
+                interfaceTag=InterfaceTags.Selector,
+                wordItem=new WordItem{ sequenceId=1, name="calary", fileName="Salary.mp4"}
+            } };
+            var additionalDetails = new AdditionalDetails { isRandomizeQuestions = true };
 
+            var test = new Test
+            {
+                name = "Test 1",
+                token = token,
+                lastModifiedDate = DateTime.Now,
+                additionalDetails = additionalDetails,
+                questions = questions
+            };
+
+            _mockTestRepository.Setup(x => x.GetAsyncByToken(token))
+                .ReturnsAsync(test);
             // Act
             var result = await _controller.CMSVisualization(token);
 
@@ -137,11 +182,43 @@ namespace EQuiz.Tests
             }
             // Arrange
             var token = "someToken";
+            ConfigFile.ResourcesRootFolder = "testResultsRootFolderPath";
             ConfigFile.TestResultsFolder = "testResultsFolderPath";
             ConfigFile.eQuizAPIBase = "eQuizAPIBasePath";
+
+            //Path.Combine(ConfigFile.eQuizAPIBase, ConfigFile.ResourcesRootFolder, ConfigFile.AudioRootFolder);
             var tests = new List<ParticipantTestViewModal>();
-            tests.Add(new ParticipantTestViewModal() { isFinished = false, questions = new List<UserTestQuestion>() });
-            tests.Add(new ParticipantTestViewModal() { isFinished = true, questions = new List<UserTestQuestion>() });
+
+            var additionalDetails = new AdditionalDetails
+            {
+                timer = new Objects.Timer
+                {
+                    isEnabled = true,
+                    minutes = 0,
+                    seconds = 0
+                },
+                deadline = new Deadline
+                {
+                    isEnabled = true,
+                    dateTime = DateTime.UtcNow
+                },
+                isRandomizeQuestions = true,
+                isRandomizeChoices = false,
+                replaySoundLimit = 0,
+                isUnlimitedReplay = true
+            };
+            tests.Add(new ParticipantTestViewModal()
+            {
+                isFinished = false,
+                additionalDetails = additionalDetails,
+                questions = new List<UserTestQuestion>()
+            });
+            tests.Add(new ParticipantTestViewModal()
+            {
+                isFinished = true,
+                additionalDetails = additionalDetails,
+                questions = new List<UserTestQuestion>()
+            });
 
             var userTests = new List<UserTest>();
             userTests.Add(new UserTest() { isFinished = false, questions = new List<UserTestQuestion>() });

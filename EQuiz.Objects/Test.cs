@@ -89,6 +89,7 @@ namespace EQuiz.Objects
 
     public enum InterfaceTags
     {
+        [Description("Selector")]
         Selector = 0,
         Gamification = 1,
         Rhymification = 2,
