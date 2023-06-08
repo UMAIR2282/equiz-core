@@ -14,6 +14,7 @@ using Newtonsoft.Json.Linq;
 using System.Data;
 using System.Security.Claims;
 
+
 namespace EQuiz.Controllers
 {
     [Route("api")]
@@ -358,7 +359,7 @@ namespace EQuiz.Controllers
                             foreach (var header in item.firstHeaderItems)
                             {
                                 string number = Helper.NumberToWords(i);
-                                td.Cell(rowNo, 1).SetValue(number + " First Header Item:");
+                                td.Cell(rowNo, 1).SetValue("First Header Item:");
                                 rowNo++;
                                 td.Cell(rowNo, 1).SetValue("Name");
                                 td.Cell(rowNo, 2).SetValue(header.name);
@@ -372,7 +373,7 @@ namespace EQuiz.Controllers
                             foreach (var header in item.secondHeaderItems)
                             {
                                 string number = Helper.NumberToWords(i);
-                                td.Cell(rowNo, 1).SetValue(number + " Second Header Item:");
+                                td.Cell(rowNo, 1).SetValue("Second Header Item:");
                                 rowNo++;
                                 td.Cell(rowNo, 1).SetValue("Name");
                                 td.Cell(rowNo, 2).SetValue(header.name);
@@ -386,7 +387,7 @@ namespace EQuiz.Controllers
                             foreach (var header in item.thirdHeaderItems)
                             {
                                 string number = Helper.NumberToWords(i);
-                                td.Cell(rowNo, 1).SetValue(number + " Third Header Item:");
+                                td.Cell(rowNo, 1).SetValue("Third Header Item:");
                                 rowNo++;
                                 td.Cell(rowNo, 1).SetValue("Name");
                                 td.Cell(rowNo, 2).SetValue(header.name);
@@ -400,7 +401,7 @@ namespace EQuiz.Controllers
                             foreach (var header in item.fourthHeaderItems)
                             {
                                 string number = Helper.NumberToWords(i);
-                                td.Cell(rowNo, 1).SetValue(number + " Fourth Header Item:");
+                                td.Cell(rowNo, 1).SetValue("Fourth Header Item:");
                                 rowNo++;
                                 td.Cell(rowNo, 1).SetValue("Name");
                                 td.Cell(rowNo, 2).SetValue(header.name);
@@ -417,7 +418,7 @@ namespace EQuiz.Controllers
                             foreach (var headerItem in item.incorrectHeaderItems)
                             {
                                 string number = Helper.NumberToWords(i);
-                                td.Cell(rowNo, 1).SetValue(number + " Incorrect Header Item:");
+                                td.Cell(rowNo, 1).SetValue("Incorrect Header Item:");
                                 rowNo++;
                                 td.Cell(rowNo, 1).SetValue("Sequence Id");
                                 td.Cell(rowNo, 2).SetValue(headerItem.name);
@@ -670,18 +671,34 @@ namespace EQuiz.Controllers
                         }
                         if (item.incorrectTagsDNDPlain != null && item.incorrectTagsDNDPlain.Count > 0)
                         {
+                            /*Currently commented*/
 
-                            int i = 1;
-                            foreach (var tag in item.incorrectTagsDNDPlain)
-                            {
-                                string number = Helper.NumberToWords(i);
-                                td.Cell(rowNo, 1).SetValue(number + " Incorrect Tags DND Plain:");
-                                rowNo++;
-                                td.Cell(rowNo, 1).SetValue("Sequence Id");
-                                td.Cell(rowNo, 2).SetValue(tag.randomizedSequenceId);
-                                rowNo++;
-                                i++;
-                            }
+                            //td.Cell(rowNo, 1).SetValue(" Incorrect Tags DND Plain:");
+                            //rowNo++;
+                            //foreach (var ques in participantQuestionScores.Where(x => x.SequenceId == item.sequenceId && x.interfaceTag == item.interfaceTag))
+                            //{
+                            //    int attemptNo = 1;
+                            //    foreach (var incorrect in ques.incorrectAttempts ?? Enumerable.Empty<string>())
+                            //    {
+                            //        td.Cell(rowNo, 1).SetValue("Incorrect Attempt " + attemptNo);
+                            //        td.Cell(rowNo, 2).SetValue(incorrect);
+                            //        rowNo++;
+                            //        attemptNo = attemptNo + 1;
+                            //    }
+                            //    rowNo++;
+                            //}
+
+                            //int i = 1;
+                            //foreach (var tag in item.incorrectTagsDNDPlain)
+                            //{
+                            //    string number = Helper.NumberToWords(i);
+                            //    td.Cell(rowNo, 1).SetValue(number + " Incorrect Tags DND Plain:");
+                            //    rowNo++;
+                            //    td.Cell(rowNo, 1).SetValue("Sequence Id");
+                            //    td.Cell(rowNo, 2).SetValue(tag.randomizedSequenceId);
+                            //    rowNo++;
+                            //    i++;
+                            //}
                         }
                         rowNo++;
                     }
@@ -709,7 +726,7 @@ namespace EQuiz.Controllers
                             foreach (var header in item.firstHeaderItems)
                             {
                                 string number = Helper.NumberToWords(i);
-                                td.Cell(rowNo, 1).SetValue(number + " First Header Item:");
+                                td.Cell(rowNo, 1).SetValue("First Header Item:");
                                 rowNo++;
                                 td.Cell(rowNo, 1).SetValue("Name");
                                 td.Cell(rowNo, 2).SetValue(header.name);
@@ -723,7 +740,7 @@ namespace EQuiz.Controllers
                             foreach (var header in item.secondHeaderItems)
                             {
                                 string number = Helper.NumberToWords(i);
-                                td.Cell(rowNo, 1).SetValue(number + " Second Header Item:");
+                                td.Cell(rowNo, 1).SetValue("Second Header Item:");
                                 rowNo++;
                                 td.Cell(rowNo, 1).SetValue("Name");
                                 td.Cell(rowNo, 2).SetValue(header.name);
@@ -737,7 +754,7 @@ namespace EQuiz.Controllers
                             foreach (var header in item.thirdHeaderItems)
                             {
                                 string number = Helper.NumberToWords(i);
-                                td.Cell(rowNo, 1).SetValue(number + " Third Header Item:");
+                                td.Cell(rowNo, 1).SetValue("Third Header Item:");
                                 rowNo++;
                                 td.Cell(rowNo, 1).SetValue("Name");
                                 td.Cell(rowNo, 2).SetValue(header.name);
@@ -751,7 +768,7 @@ namespace EQuiz.Controllers
                             foreach (var header in item.fourthHeaderItems)
                             {
                                 string number = Helper.NumberToWords(i);
-                                td.Cell(rowNo, 1).SetValue(number + " Fourth Header Item:");
+                                td.Cell(rowNo, 1).SetValue("Fourth Header Item:");
                                 rowNo++;
                                 td.Cell(rowNo, 1).SetValue("Name");
                                 td.Cell(rowNo, 2).SetValue(header.name);
@@ -760,20 +777,20 @@ namespace EQuiz.Controllers
                             }
                         }
 
-                        if (item.unAttemptedTagsDNDBucket != null && item.unAttemptedTagsDNDBucket.Count > 0)
-                        {
-                            int i = 1;
-                            foreach (var tagsDNDBucket in item.unAttemptedTagsDNDBucket)
-                            {
-                                string number = Helper.NumberToWords(i);
-                                td.Cell(rowNo, 1).SetValue(number + " Un Attempted Tags DND Bucket:");
-                                rowNo++;
-                                td.Cell(rowNo, 1).SetValue("Sequence Id");
-                                td.Cell(rowNo, 2).SetValue(tagsDNDBucket.randomizedSequenceId);
-                                rowNo++;
-                                i++;
-                            }
-                        }
+                        //if (item.unAttemptedTagsDNDBucket != null && item.unAttemptedTagsDNDBucket.Count > 0)
+                        //{
+                        //    int i = 1;
+                        //    foreach (var tagsDNDBucket in item.unAttemptedTagsDNDBucket)
+                        //    {
+                        //        string number = Helper.NumberToWords(i);
+                        //        td.Cell(rowNo, 1).SetValue(number + " Un Attempted Tags DND Bucket:");
+                        //        rowNo++;
+                        //        td.Cell(rowNo, 1).SetValue("Sequence Id");
+                        //        td.Cell(rowNo, 2).SetValue(tagsDNDBucket.randomizedSequenceId);
+                        //        rowNo++;
+                        //        i++;
+                        //    }
+                        //}
 
                         if (item.incorrectHeaderItems != null && item.incorrectHeaderItems.Count > 0)
                         {
@@ -799,7 +816,11 @@ namespace EQuiz.Controllers
 
                 foreach (var item in questionsGroup)
                 {
-                    string WorksheetTitle = "Results-" + (item.SequenceId + 1);
+                    if (item.SequenceId == 0)
+                    {
+                        item.SequenceId = 1;
+                    }
+                    string WorksheetTitle = "Results-" + (item.SequenceId);
 
 
                     workbook.AddWorksheet(WorksheetTitle);
