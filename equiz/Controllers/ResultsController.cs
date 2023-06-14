@@ -1,4 +1,5 @@
 ﻿using ClosedXML.Excel;
+using DocumentFormat.OpenXml.Office2013.Word;
 using EQuiz.BAL.Services;
 using EQuiz.BAL.Utils;
 using EQuiz.DAL.Models;
@@ -13,7 +14,7 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System.Data;
 using System.Security.Claims;
-
+using System.Xml.Schema;
 
 namespace EQuiz.Controllers
 {
@@ -113,7 +114,7 @@ namespace EQuiz.Controllers
 
         [HttpGet]
         [Route("cms/test/result/{token}")]
-        //[Authorize(Roles = "Tester,Administrator,Teacher")]
+        [Authorize(Roles = "Tester,Administrator,Teacher")]
         public async Task<IActionResult> GetTestResult(string token)
         {
             try
@@ -517,7 +518,9 @@ namespace EQuiz.Controllers
                 }
             }
 
-            List<ParticipantQuestionScore> questionsGroup = participantQuestionScores.GroupBy(t => new { SequenceId = t.SequenceId }, (key, g) => g.OrderByDescending(y => y.SequenceId).First()).OrderBy(x => x.SequenceId).ToList();
+            List<ParticipantQuestionScore> questionsGroup1 = participantQuestionScores.GroupBy(t => new { SequenceId = t.SequenceId }, (key, g) => g.OrderByDescending(y => y.SequenceId).First()).OrderBy(x => x.SequenceId).ToList();
+
+            List<ParticipantQuestionScore> questionsGroup = participantQuestionScores.GroupBy(t => new { SequenceId = t.SequenceId }, (key, g) => g.OrderByDescending(y => y.SequenceId).First()).ToList();
 
             var questionTitlesGroup = participantQuestionScores.GroupBy(t => new { SequenceId = t.SequenceId, QuestionTitle = t.QuestionTitle }, (key, g) => g.OrderByDescending(y => y.SequenceId).First()).OrderBy(x => x.SequenceId).ToList();
 
@@ -617,10 +620,16 @@ namespace EQuiz.Controllers
                     td.Cell(rowNo, 2).SetValue(item.interfaceTag.ToString());
                     rowNo++;
 
-                    if (item.interfaceTag == InterfaceTags.Selector || item.interfaceTag == InterfaceTags.Gamification)
+                    if (item.interfaceTag == InterfaceTags.Selector)
                     {
                         td.Cell(rowNo, 1).SetValue("Answer:");
-                        td.Cell(rowNo, 2).SetValue(item.answer != null ? item.answer.ToString() : "");
+                        td.Cell(rowNo, 2).SetValue((item.wordItem != null ? item.wordItem.name : null) + (item.answer != null ? "(" + item.answer.ToString() + ")" : ""));
+                        rowNo = rowNo + 2;
+                    }
+                    else if (item.interfaceTag == InterfaceTags.Gamification)
+                    {
+                        td.Cell(rowNo, 1).SetValue("Answer:");
+                        td.Cell(rowNo, 2).SetValue((item.wordItems != null ? item.wordItems.name : null) + (item.answer != null ? "(" + item.answer.ToString() + ")" : ""));
                         rowNo = rowNo + 2;
                     }
                     else if (item.interfaceTag == InterfaceTags.Rhymification)
@@ -813,15 +822,15 @@ namespace EQuiz.Controllers
                 td.Columns().AdjustToContents();
                 td.Column(1).Style.Font.Bold = true;
 
+                bool isSequenceIdZero = questionsGroup.Any(x => x.SequenceId == 0);
+                if (isSequenceIdZero)
+                {
+                    questionsGroup.ForEach(x => x.SequenceId = (x.SequenceId + 1));
+                }
 
                 foreach (var item in questionsGroup)
                 {
-                    if (item.SequenceId == 0)
-                    {
-                        item.SequenceId = 1;
-                    }
                     string WorksheetTitle = "Results-" + (item.SequenceId);
-
 
                     workbook.AddWorksheet(WorksheetTitle);
                     var ws = workbook.Worksheet(WorksheetTitle);
