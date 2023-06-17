@@ -21,7 +21,8 @@ namespace EQuiz.Tests
                         randomizedSequenceId = 1,
                         interfaceTag = InterfaceTags.Selector,
                         answer = "c",
-                        wordItem = new WordItem
+                        score = 10,
+                        wordItems = new WordItems
                         {
                             name = "correctAnswer"
                         }
@@ -38,7 +39,7 @@ namespace EQuiz.Tests
                         sequenceId = 1,
                         interfaceTag = InterfaceTags.Selector,
                         score = 10,
-                        wordItem = new WordItem
+                        wordItems = new WordItems
                         {
                             name = "correctAnswer"
                         }
@@ -80,7 +81,7 @@ namespace EQuiz.Tests
                     new UserTestQuestion
                     {
                         sequenceId = 1,
-                        wordItem = new WordItem
+                        wordItems = new WordItems
                         {
                             name = "correctAnswer"
                         }
@@ -122,7 +123,7 @@ namespace EQuiz.Tests
                     new UserTestQuestion
                     {
                         sequenceId = 1,
-                        wordItem = new WordItem
+                        wordItems = new WordItems
                         {
                             name = "correctAnswer"
                         }
@@ -164,7 +165,7 @@ namespace EQuiz.Tests
                     new UserTestQuestion
                     {
                         sequenceId = 2,
-                        wordItem = new WordItem
+                        wordItems = new WordItems
                         {
                             name = "correctAnswer"
                         }

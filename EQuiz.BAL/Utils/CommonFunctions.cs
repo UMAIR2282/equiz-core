@@ -314,27 +314,27 @@ namespace EQuiz.BAL.Utils
                 {
                     List<unAttemptedTagsDNDBucket> unAttemptedTagsDNDBuckets = new List<unAttemptedTagsDNDBucket>();
                     unAttemptedTagsDNDBucket unAttemptedTagsDNDBucket = new unAttemptedTagsDNDBucket();
-                    foreach (var headerItems in itemQuestion.firstHeaderItems)
+                    foreach (var headerItems in itemQuestion.firstHeaderItems ?? new List<FirstHeaderItem>())
                     {
                         unAttemptedTagsDNDBucket.randomizedSequenceId = headerItems.sequenceId;
                         unAttemptedTagsDNDBuckets.Add(unAttemptedTagsDNDBucket);
                     }
-                    foreach (var headerItems in itemQuestion.secondHeaderItems)
+                    foreach (var headerItems in itemQuestion.secondHeaderItems ?? new List<SecondHeaderItem>())
                     {
                         unAttemptedTagsDNDBucket.randomizedSequenceId = headerItems.sequenceId;
                         unAttemptedTagsDNDBuckets.Add(unAttemptedTagsDNDBucket);
                     }
-                    foreach (var headerItems in itemQuestion.thirdHeaderItems)
+                    foreach (var headerItems in itemQuestion.thirdHeaderItems ?? new List<ThirdHeaderItem>())
                     {
                         unAttemptedTagsDNDBucket.randomizedSequenceId = headerItems.sequenceId;
                         unAttemptedTagsDNDBuckets.Add(unAttemptedTagsDNDBucket);
                     }
-                    foreach (var headerItems in itemQuestion.fourthHeaderItems)
+                    foreach (var headerItems in itemQuestion.fourthHeaderItems ?? new List<FourthHeaderItem>())
                     {
                         unAttemptedTagsDNDBucket.randomizedSequenceId = headerItems.sequenceId;
                         unAttemptedTagsDNDBuckets.Add(unAttemptedTagsDNDBucket);
                     }
-                    foreach (var headerItems in itemQuestion.incorrectHeaderItems)
+                    foreach (var headerItems in itemQuestion.incorrectHeaderItems ?? new List<IncorrectHeaderItem>())
                     {
                         unAttemptedTagsDNDBucket.randomizedSequenceId = headerItems.sequenceId;
                         unAttemptedTagsDNDBuckets.Add(unAttemptedTagsDNDBucket);
@@ -384,13 +384,32 @@ namespace EQuiz.BAL.Utils
             }
         }
 
+        public static void EnrichRequiredFields(TestDto test)
+        {
+            foreach (var question in test.questions)
+            {
+                if (question.interfaceTag == InterfaceTags.Buckets)
+                {
+                    question.secondHeaderItems = question.secondHeaderItems != null ? question.secondHeaderItems : new List<SecondHeaderItem>();
+                    question.thirdHeaderItems = question.thirdHeaderItems != null ? question.thirdHeaderItems : new List<ThirdHeaderItem>();
+                    question.fourthHeaderItems = question.fourthHeaderItems != null ? question.fourthHeaderItems : new List<FourthHeaderItem>();
+                    question.incorrectHeaderItems = question.incorrectHeaderItems != null ? question.incorrectHeaderItems : new List<IncorrectHeaderItem>();
+                }
+                if (question.interfaceTag == InterfaceTags.Doppler)
+                {
+                    question.targetItems = question.targetItems != null ? question.targetItems : new List<TargetItem>();
+                }
+            }
+        }
+
+
         public static Question RemoveAduoClipFromQuestion(Question question)
         {
             if (question != null && question.interfaceTag == InterfaceTags.Selector)
             {
-                if (question.wordItem != null)
+                if (question.wordItems != null)
                 {
-                    question.wordItem.audioClip = null;
+                    question.wordItems.audioClip = null;
                 }
 
             }

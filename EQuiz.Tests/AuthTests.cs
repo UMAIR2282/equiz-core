@@ -375,6 +375,17 @@ namespace EQuiz.Tests
             _mockRefreshTokenRepository.Setup(x => x.GetAsyncByToken(refreshToken)).ReturnsAsync(existingRefreshToken);
             _mockUserRepository.Setup(x => x.GetAsync(existingRefreshToken.UserId)).ReturnsAsync(_user);
 
+            Participant participant = new Participant
+            {
+                FullName = "participant",
+                Identifier = "participant",
+                Id="participant"
+            };
+
+            _mockParticipanRepository
+                .Setup(x => x.GetAsync(It.IsAny<string>()))
+                .ReturnsAsync(participant);
+
 
             // Act
             var result = await _authController.RegenrateFrontendTokenUsingRefreshToken(new AuthRefreshTokenDto { refreshToken = refreshToken });

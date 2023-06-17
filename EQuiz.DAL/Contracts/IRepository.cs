@@ -45,6 +45,24 @@ namespace EQuiz.DAL.Contracts
 
     }
 
+    public interface IRepositoryAudioFiles<T>
+    {
+        public Task<string> CreateAsync(T _object);
+
+        public Task RemoveAsync(string id);
+
+        public Task RemoveAsyncByQuestion(string questionId);
+
+        public Task UpdateAsync(string id, T _object);
+
+        public Task<List<T>> GetAsync();
+
+        public Task<T> GetAsync(string id);
+
+        public Task<List<T>> GetAsyncByQuestion(string questionId);
+
+    }
+
     public interface IRepositoryUser<T>
     {
         public Task CreateAsync(T _object);
@@ -107,6 +125,8 @@ namespace EQuiz.DAL.Contracts
         public Task<string> UpsertTestAsync(T _object);
 
         public Task UpdateTestQuestion(T _object);
+
+        public Task<T> GetMappedTestQuestion(T _object);
 
         public Task CreateAsync(T _object);
 
