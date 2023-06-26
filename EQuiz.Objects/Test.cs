@@ -612,6 +612,13 @@ namespace EQuiz.Objects
         public bool? isFinished { get; set; } = false;
         public DateTime? finishedOn { get; set; }
 
+        public override string ToString()
+        {
+            if(this == null)
+                return base.ToString();
+            return System.Text.Json.JsonSerializer.Serialize(this);
+        }
+
     }
     public class UserTestViewModel
     {

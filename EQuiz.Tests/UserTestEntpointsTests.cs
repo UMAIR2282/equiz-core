@@ -286,6 +286,45 @@ namespace EQuiz.Tests
         }
 
         [Fact]
+        public async Task UserTest_Stringify_Test()
+        {
+            if (_controller == null)
+            {
+                InitializeController();
+            }
+            // Arrange
+            string token = "some_token";
+            //UserTest userTest = null;
+
+            var questions = new List<UserTestQuestion> { new UserTestQuestion { sequenceId= 1,
+                promptEn="English Prompt - Selector",
+                promptJa="English Prompt - Selector",
+                isRequired= true,
+                score= 20,
+                interfaceTag=InterfaceTags.Selector,
+                wordItem=new WordItem{ sequenceId=1, name="Salary", fileName="Salary.mp4"}
+            } };
+            var additionalDetails = new AdditionalDetails { isRandomizeQuestions = true };
+
+            UserTest response = new UserTest
+            {
+                name = "Test 1",
+                token = token,
+                lastModifiedDate = DateTime.Now,
+                additionalDetails = additionalDetails,
+                questions = questions
+            };
+
+            // Act
+            string log = "HttpPost frontend/response Token:: " + token + " ::Response:: " + response;
+
+
+            // Assert
+            Assert.NotNull(log);
+            Assert.Equal(672, log.Length);
+        }
+
+        [Fact]
         public async Task CreateTest_ReturnsFailure_WhenUserTestTokenIsNull()
         {
             if (_controller == null)

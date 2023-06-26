@@ -386,6 +386,10 @@ namespace EQuiz.BAL.Utils
 
         public static void EnrichRequiredFields(TestDto test)
         {
+            if(test == null || test.questions == null)
+            {
+                return;
+            }
             foreach (var question in test.questions)
             {
                 if (question.interfaceTag == InterfaceTags.Buckets)
